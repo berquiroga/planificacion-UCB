@@ -1,0 +1,230 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.7cm, top=1.9cm, bottom=1.8cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage[american]{circuitikz}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\newcommand{\phasor}[1]{\widetilde{#1}}
+\newcommand{\chkbox}{$\square$}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} $\mid$ Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-121 Circuitos Electrónicos I $\mid$ Guía de Estudio Final}
+\lfoot{Gestión 2-2026 $\mid$ Material de práctica (no es examen)}
+\rfoot{Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{IMT-121 — GUÍA DE ESTUDIO PARA LA EVALUACIÓN FINAL INTEGRADORA}]
+  \centering
+  \textbf{Circuitos Electrónicos I $\cdot$ UCB Sede Tarija $\cdot$ Gestión 2-2026}\\[2pt]
+  \footnotesize\textbf{Cobertura:} EC1 (nodos CC), EC2 (Thévenin/carga), EC3 (transitorio RC), EC4 (filtro RC senoidal) y decisión de ingeniería.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue!70, boxrule=0.5pt]
+  \footnotesize
+  \textbf{Carácter:} material de práctica; \textbf{no} es examen final ni banco de preguntas de dicho examen. Todos los valores son hipotéticos, no mediciones de laboratorio.\\
+  \textbf{Uso:} resolver primero sin mirar el solucionario separado. Se recomienda utilizar calculadora científica convencional y el formulario común, si su empleo queda autorizado también para la evaluación final.\\
+  \textbf{Alcance:} sin Bode avanzado, matrices de cuadripolos, diseño RLC extenso, LTspice obligatorio ni defensa de un PFI no ejecutado.
+\end{tcolorbox}
+
+\section*{Orientaciones y objetivos de estudio}
+
+Los ejercicios E1 y E2 emplean una red CC común. Los siguientes cambian de circuito de forma explícita y \textbf{pueden resolverse independientemente}. Una parte de esta guía ofrece pasos orientadores; los problemas posteriores exigen mayor autonomía. Lo importante no es memorizar resultados, sino elegir el modelo, justificar supuestos y comprobar unidades y sentido físico. Las cifras fueron elegidas para \textbf{no reproducir las configuraciones ni los datos del examen final preparado}.
+
+\textbf{Objetivos de estudio:} identificar nodos y aplicar KCL; calcular un equivalente de Thévenin y una carga; resolver la continuidad y evolución de tensión de un capacitor; analizar impedancia, magnitud y fase de un filtro RC; seleccionar una configuración a partir de requisitos y diferenciar predicción, simulación y medición.
+
+\begin{tcolorbox}[colback=ucbblue!3!white, colframe=ucbblue!80, title=\textbf{Formulario de práctica (referencial; no sustituye al oficial)}]
+  \footnotesize
+  \begin{itemize}\setlength\itemsep{2pt}
+    \item \textbf{CC:} $V = IR$; $\sum I_{\text{nodo}} = 0$; $I_{a\to b} = (V_a - V_b)/R$; $G = 1/R$; $R_{\text{serie}} = \sum R_i$; $1/R_{\text{par}} = \sum(1/R_i)$; $P = VI = V^2/R = I^2 R$.
+    \item \textbf{Thévenin:} $V_{\text{th}} = V_{\text{oc}}$; fuentes independientes de tensión ideales $\to$ cortocircuito al calcular $R_{\text{th}}$; fuentes independientes de corriente ideales $\to$ circuito abierto; $V_L = V_{\text{th}} R_L/(R_{\text{th}}+R_L)$; $P_L = V_L^2/R_L$; máxima potencia resistiva CC si $R_L = R_{\text{th}}$.
+    \item \textbf{Transitorio RC:} $v_C(0^+) = v_C(0^-)$; $\tau = R_{\text{eq}} C$; $v_C(t) = V_f + (V_i - V_f)e^{-t/\tau}$; a una $\tau$ se recorre $1 - e^{-1} \approx 0.6321$ del cambio total.
+    \item \textbf{AC:} $v(t) = V_m\cos(\omega t + \varphi) \leftrightarrow \phasor{V} = V_m\angle\varphi$ (pico); $\omega = 2\pi f$; $T = 1/f$; $Z_R = R$; $Z_L = j\omega L$; $Z_C = 1/(j\omega C)$.
+    \item \textbf{Filtro RC pasabajos ideal (salida en $C$):} $H(j\omega) = 1/(1+j\omega RC)$; $f_c = 1/(2\pi RC)$; $x = f/f_c = \omega RC$; $|H| = 1/\sqrt{1+x^2}$; $\varphi_H = -\arctan(x)$; $V_{\text{out,pico}} = |H|V_{\text{in,pico}}$; $\varphi_{\text{out}} = \varphi_{\text{in}} + \varphi_H$.
+    \item \textbf{Prefijos:} $\mathrm{k} = 10^3$, $\mu = 10^{-6}$, $\mathrm{n} = 10^{-9}$, $\mathrm{ms} = 10^{-3}\,\mathrm{s}$. Ajustar la calculadora al modo \textbf{grados} para fases en grados.
+  \end{itemize}
+\end{tcolorbox}
+
+% =========================================================================
+% E1 — MODELADO NODAL
+% =========================================================================
+\section*{E1 — Modelado nodal de un puerto \hfill {\normalsize\normalfont(EC1, guiado)}}
+
+Una fuente ideal de $15.0\,\mathrm{V}$ tiene su terminal negativo en \texttt{GND} y el positivo en el nodo \textbf{S}. Cuatro resistores se conectan así: $R_1 = 2.00\,\mathrm{k\Omega}$ entre \texttt{S} y \texttt{a}; $R_2 = 4.00\,\mathrm{k\Omega}$ entre \texttt{a} y \texttt{GND}; $R_3 = 2.00\,\mathrm{k\Omega}$ entre \texttt{a} y \texttt{b}; $R_4 = 4.00\,\mathrm{k\Omega}$ entre \texttt{b} y \texttt{GND}. El puerto de salida es \texttt{b}--\texttt{GND}; \textbf{no hay carga externa}.
+
+\begin{center}
+\begin{circuitikz}[scale=0.82, transform shape, thick]
+  \draw (0,0) to[V, l={$15.0\,\mathrm{V}$}, invert] (0,2.3) node[above left]{\textbf{S}}
+        to[R, l={$R_1 = 2.00\,\mathrm{k\Omega}$}, *-*] (3.3,2.3) coordinate(na) node[above]{\textbf{a}}
+        to[R, l={$R_3 = 2.00\,\mathrm{k\Omega}$}, *-*] (6.6,2.3) coordinate(nb) node[above]{\textbf{b}}
+        to[short, -o] (7.9,2.3) node[right]{\footnotesize $+$\,puerto};
+  \draw (na) to[R, l_={$R_2 = 4.00\,\mathrm{k\Omega}$}, *-*] (3.3,0);
+  \draw (nb) to[R, l_={$R_4 = 4.00\,\mathrm{k\Omega}$}, *-*] (6.6,0);
+  \draw (0,0) -- (6.6,0) to[short, -o] (7.9,0) node[right]{\footnotesize $-$\,puerto};
+  \draw (3.3,0) node[ground]{} node[below right=4pt]{\footnotesize\texttt{GND}};
+\end{circuitikz}
+\end{center}
+
+\begin{enumerate}\setlength\itemsep{1.5pt}
+  \item Defina los potenciales conocidos e incógnitos.
+  \item Formule KCL en \texttt{a} y \texttt{b}. Puede multiplicar las ecuaciones para eliminar denominadores o presentar una matriz de conductancias.
+  \item Resuelva $V_a$ y $V_b$.
+  \item Calcule la corriente $\texttt{a} \to \texttt{b}$ por $R_3$. Verifique KCL en \texttt{a} mediante corrientes numéricas.
+  \item Explique por qué la tensión en \texttt{b} podría cambiar cuando se conecta una carga externa.
+\end{enumerate}
+\textbf{Autochequeo cualitativo:} ambos nodos deben quedar entre $0$ y $15\,\mathrm{V}$; por $R_3$ la corriente debe ir de \texttt{a} hacia \texttt{b} si $V_a > V_b$.
+
+% =========================================================================
+% E2 — THÉVENIN Y CARGA
+% =========================================================================
+\section*{E2 — El mismo puerto con carga \hfill {\normalsize\normalfont(EC2, parcialmente guiado)}}
+
+Mantenga \textbf{exactamente la red de E1}, incluyendo $R_4$ como parte de la red interna.
+\begin{enumerate}\setlength\itemsep{1.5pt}
+  \item Obtenga $V_{\text{th}}$ desde \texttt{b}--\texttt{GND} con el puerto externo abierto.
+  \item Desactive la fuente ideal de $15\,\mathrm{V}$ y obtenga $R_{\text{th}}$. Muestre cómo se combinan $R_1$--$R_4$.
+  \item Conecte ahora una carga externa $R_L = 5.00\,\mathrm{k\Omega}$ entre \texttt{b} y \texttt{GND}. Determine $V_L$, $I_L$ y $P_L$.
+  \item Explique con una oración por qué no se usa $V_{\text{th}}$ directamente en $P_L = V^2/R_L$ cuando la carga está conectada.
+  \item Verificación opcional: plantee nuevamente KCL con $R_L$ y compruebe que resulta el mismo $V_L$.
+\end{enumerate}
+\textbf{Pista conceptual:} la fuente independiente de tensión se anula sustituyéndola por un cable, pero $R_4$ no desaparece.
+
+% =========================================================================
+% E3 — MÁXIMA TRANSFERENCIA
+% =========================================================================
+\section*{E3 — Máxima transferencia resistiva \hfill {\normalsize\normalfont(EC2, aplicación independiente)}}
+
+\textbf{Circuito diferente:} un suministro de $10.0\,\mathrm{V}$ alimenta $R_1 = 2.00\,\mathrm{k\Omega}$ en serie hasta el nodo \texttt{p}. Entre \texttt{p} y \texttt{GND} existe $R_2 = 3.00\,\mathrm{k\Omega}$. La salida accesible está en \texttt{p}--\texttt{GND}; $R_2$ pertenece a la red interna.
+\begin{enumerate}\setlength\itemsep{1.5pt}
+  \item Calcule $V_{\text{th}}$ y $R_{\text{th}}$ en \texttt{p}--\texttt{GND}.
+  \item Elija $R_L$ para maximizar la potencia disipada en una carga resistiva variable y calcule esa potencia.
+  \item Si se instala en cambio $R_L = 2.40\,\mathrm{k\Omega}$, determine $V_L$ y $P_L$.
+  \item Interprete por qué una carga mayor puede elevar $V_L$ y, al mismo tiempo, disminuir $P_L$ respecto de su máximo.
+\end{enumerate}
+
+% =========================================================================
+% E4 — CONMUTACIÓN Y TRANSITORIO RC
+% =========================================================================
+\section*{E4 — Conmutación y estado del capacitor \hfill {\normalsize\normalfont(EC3, parcialmente guiado)}}
+
+\textbf{Etapa nueva, independiente de E1--E3.} Un capacitor ideal $C = 5.00\,\mu\mathrm{F}$ tiene $v_C(0^-) = +2.00\,\mathrm{V}$ respecto de \texttt{GND}. En $t = 0$ se desconecta de su circuito de precarga y se conecta a una fuente de Thévenin $V_{\text{th}} = +8.00\,\mathrm{V}$, con resistencia interna $R_{\text{th}} = 1.50\,\mathrm{k\Omega}$, y un resistor adicional de conexión $R_s = 0.50\,\mathrm{k\Omega}$ en serie. No hay otras cargas.
+
+\begin{center}
+\begin{circuitikz}[scale=0.82, transform shape, thick]
+  \draw (0,0) to[V, l={$V_{\text{th}}=+8.00\,\mathrm{V}$}, invert] (0,2.1)
+        to[R, l={$R_{\text{th}}=1.50\,\mathrm{k\Omega}$}] (3.0,2.1)
+        to[R, l={$R_s=0.50\,\mathrm{k\Omega}$}] (6.0,2.1) node[above]{\textbf{c}}
+        to[C, l={$C=5.00\,\mu\mathrm{F}$}, v={$v_C(t)$}] (6.0,0) -- (0,0);
+  \draw (3.0,0) node[ground]{} node[below right=4pt]{\footnotesize\texttt{GND}};
+  \node[font=\footnotesize, align=left] at (8.3, 1.05) {Desde $t=0$\\$v_C(0^-)=+2.00\,\mathrm{V}$};
+\end{circuitikz}
+\end{center}
+
+\begin{enumerate}\setlength\itemsep{1.5pt}
+  \item Establezca $v_C(0^+)$ y $v_C(\infty)$ y justifique continuidad y valor final.
+  \item Determine $R_{\text{eq}}$ vista por $C$ con la fuente independiente desactivada y calcule $\tau$.
+  \item Deduzca $v_C(t)$ para $t \ge 0$, con el tiempo expresado en segundos.
+  \item Calcule $v_C(10.0\,\mathrm{ms})$ y $v_C(20.0\,\mathrm{ms})$.
+  \item Determine cuánto tiempo transcurre hasta completar el 90\% del \textbf{cambio} de tensión, no el 90\% de la tensión final absoluta.
+  \item Dibuje una curva cualitativa e identifique los valores inicial/final y sentido del cambio.
+\end{enumerate}
+
+% =========================================================================
+% E5 — FASORES Y FILTRO RC
+% =========================================================================
+\section*{E5 — Fasores y filtro RC pasabajos \hfill {\normalsize\normalfont(EC4, aplicación independiente)}}
+
+\textbf{Circuito nuevo:} una fuente \textbf{ideal} sin resistencia interna alimenta $R = 2.20\,\mathrm{k\Omega}$ desde \texttt{IN} hasta \texttt{OUT}. Un capacitor \textbf{no polarizado ideal} $C = 220\,\mathrm{nF}$ conecta \texttt{OUT} a \texttt{GND}. La tensión de salida se toma \textbf{sobre $C$}. Entrada: $v_{\text{in}}(t) = 4.00\cos(1000\pi t - 20^\circ)\,\mathrm{V}$.
+
+\begin{center}
+\begin{circuitikz}[scale=0.80, transform shape, thick]
+  \draw (0,0) to[sV, l={Fuente ideal $v_{\text{in}}(t)$}] (0,2.0) node[above]{\textbf{IN}}
+        to[R, l={$R = 2.20\,\mathrm{k\Omega}$}, *-*] (3.8,2.0) coordinate(no) node[above]{\textbf{OUT}}
+        to[short, -o] (5.0,2.0) node[right]{\footnotesize $+$};
+  \draw (no) to[C, l_={$C = 220\,\mathrm{nF}$}] (3.8,0);
+  \draw (0,0) -- (3.8,0) to[short, -o] (5.0,0) node[right]{\footnotesize $-$};
+  \draw (1.9,0) node[ground]{} node[below right=4pt]{\footnotesize\texttt{GND}};
+  \node[font=\footnotesize] at (6.0, 1.0) {$v_{\text{out}}(t) = v_C(t)$};
+\end{circuitikz}
+\end{center}
+
+\begin{enumerate}\setlength\itemsep{1.5pt}
+  \item Determine la frecuencia en Hz y el fasor pico de entrada.
+  \item Calcule la impedancia capacitiva $Z_C$ a esa frecuencia.
+  \item Derive $H(j\omega)$ por divisor fasorial; no omita el paso de simplificación.
+  \item Calcule $\tau$, $f_c$, $x = f/f_c$, $|H|$ y la fase relativa $\varphi_H$.
+  \item Determine la amplitud pico de salida, su fase absoluta y escriba $v_{\text{out}}(t)$.
+  \item Indique qué permanece igual entre entrada y salida (frecuencia) y qué cambia (amplitud y fase); explique el efecto de aumentar mucho $f$.
+\end{enumerate}
+\textbf{Nota:} la fase relativa $\varphi_H$ no es necesariamente la fase absoluta de $v_{\text{out}}$.
+
+% =========================================================================
+% E6 — DECISIÓN CON DOS FILTROS
+% =========================================================================
+\section*{E6 — Decisión con dos filtros \hfill {\normalsize\normalfont(integración, independiente)}}
+
+Se desea conservar una señal útil de $100\,\mathrm{Hz}$ y suprimir una componente no deseada de $1000\,\mathrm{Hz}$. Dos filtros RC ideales de salida sobre $C$ comparten $C = 330\,\mathrm{nF}$ y fuente senoidal ideal, pero difieren en la resistencia: \textbf{Filtro A:} $R_A = 1.00\,\mathrm{k\Omega}$; \textbf{Filtro B:} $R_B = 4.70\,\mathrm{k\Omega}$. Un diseño es aceptable solamente si cumple \textbf{ambas} condiciones: en $100\,\mathrm{Hz}$, $|H| \ge 0.95$; en $1000\,\mathrm{Hz}$, $|H| \le 0.50$.
+\begin{enumerate}\setlength\itemsep{1.5pt}
+  \item Calcule $f_c$ de cada filtro.
+  \item Calcule las ganancias de A y B a $100\,\mathrm{Hz}$ y a $1000\,\mathrm{Hz}$. Organice una tabla de cuatro valores.
+  \item Seleccione el filtro que satisface simultáneamente las dos condiciones y justifique por qué rechaza el otro.
+  \item Describa una verificación por simulación y otra por medición física futura, sin afirmar que se ejecutaron.
+  \item Indique dos fuentes realistas de discrepancia entre modelo ideal y medición.
+\end{enumerate}
+
+% =========================================================================
+% E7 — AUDITORÍA DE DATOS Y PROCEDENCIA
+% =========================================================================
+\section*{E7 — Auditoría de datos y procedencia \hfill {\normalsize\normalfont(transversal, independiente)}}
+
+Un informe hipotético presenta, a una frecuencia de ensayo, los siguientes datos etiquetados como ``medición'': $V_{\text{in,pp}} = 2.00\,\mathrm{V}$, $V_{\text{out,pp}} = 1.36\,\mathrm{V}$, $T = 4.00\,\mathrm{ms}$ y retraso entre cruces ascendentes homólogos $\Delta t = 0.600\,\mathrm{ms}$.
+\begin{enumerate}\setlength\itemsep{1.5pt}
+  \item Calcule la ganancia lineal, la frecuencia en Hz y la fase de salida respecto de la entrada.
+  \item ¿Es correcto afirmar que ese valor de fase es igual al ángulo absoluto de la salida si la entrada tiene fase inicial $+15^\circ$? Explique.
+  \item Señale qué documentación necesitaría para comprobar que estos números fueron realmente medidos, y no calculados o simulados.
+  \item Si una gráfica procede de LTspice, ¿qué etiqueta de procedencia debe llevar?
+\end{enumerate}
+
+% =========================================================================
+% ENSAYO Y AUTORREVISIÓN
+% =========================================================================
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue, title=\textbf{Ensayo autónomo y lista de autorrevisión}]
+  \footnotesize
+  \textbf{Ensayo autónomo:} Después de resolver E1--E7, realice una práctica cronometrada de \textbf{80 minutos efectivos} usando una selección de partes de E1/E2, E4, E5 y E6, reservando 10 minutos adicionales para leer y revisar (90 min totales). Este ejercicio no replica el examen ni garantiza su dificultad exacta.\\[4pt]
+  \textbf{Autorrevisión antes de consultar las soluciones:}
+  \begin{itemize}\setlength\itemsep{1pt}
+    \item[\chkbox] Identifiqué \texttt{GND}, nodos y polaridades antes de operar.
+    \item[\chkbox] Escribí KCL o relaciones de puerto antes de sustituir números.
+    \item[\chkbox] Distinguí $R_{\text{th}}$ de $R_L$ y resistencia interna de resistencia externa.
+    \item[\chkbox] Respeté continuidad del capacitor, unidades y valor final.
+    \item[\chkbox] Utilicé fasores pico y ángulos con la convención coseno.
+    \item[\chkbox] Distinguí fase relativa y fase absoluta.
+    \item[\chkbox] Justifiqué una elección por \textbf{todos} los criterios y no por uno solamente.
+    \item[\chkbox] No llamé ``experimental'' a una predicción o simulación.
+  \end{itemize}
+  \textit{El solucionario desarrollado se entrega en un documento independiente para permitir autoevaluación posterior.}
+\end{tcolorbox}
+
+\end{document}

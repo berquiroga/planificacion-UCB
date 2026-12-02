@@ -1,0 +1,74 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.7cm]{geometry}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} | Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-121 Circuitos Electrónicos I | W17S3 — Artefacto A0 (Formulario Común)}
+\lfoot{Prof: M.Sc. Ing. Bernardo Quiroga Turdera}
+\rfoot{Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\newcommand{\phasor}[1]{\widetilde{#1}}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{A0 — FORMULARIO COMÚN AUTORIZADO (EC3 y EC4)}]
+    \centering
+    \textbf{ENTREGAR IDÉNTICO A TODOS LOS ESTUDIANTES (VERSIONES M, 3 Y 4)} \quad$\cdot$\quad IMT-121 \quad$\cdot$\quad 27/11/2026
+\end{tcolorbox}
+
+% =========================================================================
+% A. TRANSITORIOS RC Y RLC (EC3)
+% =========================================================================
+\begin{tcolorbox}[colback=white, colframe=ucbblue, colbacktitle=ucbblue, coltitle=white, fonttitle=\bfseries\small, title={A. Transitorios RC y RLC (EC3)}]
+\small
+\begin{itemize}\setlength\itemsep{3pt}
+    \item Continuidad en conmutación ordinaria no impulsiva: \quad $v_C(0^+) = v_C(0^-)$; \qquad $i_L(0^+) = i_L(0^-)$.
+    \item Régimen DC estacionario: $C$ ideal equivale a circuito abierto; $L$ ideal equivale a cortocircuito.
+    \item Divisor resistivo: $V_a = V_s\,\dfrac{R_2}{R_1 + R_2}$ si $R_1$ y $R_2$ están en serie y $a$ es el nodo sobre $R_2$ respecto a retorno.
+    \item Resistencias en paralelo: $R_a \parallel R_b = \dfrac{R_a R_b}{R_a + R_b}$.
+    \item Respuesta de primer orden: $v_C(t) = V_f + (V_i - V_f)e^{-(t - t_s)/\tau}$, \quad $\tau = R_{\text{eq}} C$ \quad ($t \ge t_s$).
+    \item Fracción del recorrido tras una $\tau$: $1 - e^{-1} \approx 0.6321$.
+    \item Energías y disipación: $w_C = \dfrac{1}{2}Cv_C^2$; \quad $w_L = \dfrac{1}{2}Li_L^2$; \quad $p_R = R\,i^2$.
+    \item Leyes de elemento: $v_R = R\,i$, \quad $v_L = L\,\dfrac{di}{dt}$, \quad $i_C = C\,\dfrac{dv_C}{dt}$.
+    \item EDO de RLC serie: $LC\,v_C'' + R_{\text{total}}C\,v_C' + v_C = v_s(t)$.
+    \item Parámetros RLC serie: $\omega_0 = \dfrac{1}{\sqrt{LC}}$, \quad $f_0 = \dfrac{\omega_0}{2\pi}$, \quad $R_{\text{crit}} = 2\sqrt{\dfrac{L}{C}}$, \quad $\alpha = \dfrac{R_{\text{total}}}{2L}$, \quad $\zeta = \dfrac{R_{\text{total}}}{R_{\text{crit}}} = \dfrac{\alpha}{\omega_0}$.
+    \item Regímenes: $\zeta < 1$ subamortiguado; $\zeta = 1$ crítico; $\zeta > 1$ sobreamortiguado; \quad $\omega_d = \omega_0\sqrt{1 - \zeta^2}$ solo si $\zeta < 1$.
+\end{itemize}
+\end{tcolorbox}
+
+% =========================================================================
+% B. FASORES, IMPEDANCIAS Y RC PASABAJOS (EC4)
+% =========================================================================
+\begin{tcolorbox}[colback=white, colframe=ucbblue, colbacktitle=ucbblue, coltitle=white, fonttitle=\bfseries\small, title={B. Fasores, impedancias y RC pasabajos (EC4)}]
+\small
+\begin{itemize}\setlength\itemsep{3pt}
+    \item $v(t) = V_m\cos(\omega t + \varphi)$; \quad $\omega = 2\pi f$, \quad $T = \dfrac{1}{f}$; \quad fasor \textbf{pico y referencia coseno} $\phasor{V} = V_m\angle\varphi = V_m(\cos\varphi + j\sin\varphi)$; \quad $V_{\text{rms}} = \dfrac{V_m}{\sqrt{2}}$ para senoide pura sin \textit{offset}.
+    \item $j^2 = -1$; \quad $|a + jb| = \sqrt{a^2 + b^2}$; \quad $\arg(a + jb) = \operatorname{atan2}(b, a)$.
+    \item $Z_R = R$, \quad $Z_L = j\omega L$, \quad $Z_C = \dfrac{1}{j\omega C} = -\dfrac{j}{\omega C}$; \quad $\phasor{V} = Z\,\phasor{I}$; \quad divisor serie $\phasor{V}_k = \phasor{V}_{\text{in}}\,\dfrac{Z_k}{\sum Z}$.
+    \item Filtro RC serie, salida sobre $C$, sin carga: $H(j\omega) = \dfrac{\phasor{V}_{\text{out}}}{\phasor{V}_{\text{in}}} = \dfrac{1}{1 + j\omega RC}$.
+    \item $\tau = RC$, \quad $\omega_c = \dfrac{1}{RC}$, \quad $f_c = \dfrac{1}{2\pi RC}$, \quad $x = \omega RC = \dfrac{f}{f_c}$.
+    \item $H = \dfrac{1 - jx}{1 + x^2}$, \quad $|H| = \dfrac{1}{\sqrt{1 + x^2}}$, \quad $\varphi_H = -\arctan(x)$; \quad $\phasor{V}_{\text{out}} = H\,\phasor{V}_{\text{in}}$.
+    \item $G_{\text{dB}} = 20\log_{10}|H|$. Para medidas hipotéticas comparables: $|H| = \dfrac{V_{\text{out,pp}}}{V_{\text{in,pp}}}$ y $\varphi_H \approx -360^\circ\dfrac{\Delta t}{T}$ si la salida está retrasada, $\Delta t > 0$, cruces homólogos y mismo ciclo.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue!70, boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+    \footnotesize
+    \textbf{Instrucción común:} Usar unidades del SI y expresar fases en grados o radianes de manera coherente; en todo problema el circuito es ideal salvo que se indique otra cosa. \textbf{Este formulario muestra relaciones finales; toda deducción solicitada debe desarrollarse paso a paso, no copiarse.} Material autorizado propuesto: calculadora científica sin Internet y sin CAS, y este formulario.
+\end{tcolorbox}
+
+\end{document}

@@ -1,0 +1,158 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.7cm]{geometry}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} | Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-121 Circuitos Electrónicos I | W17S3 — Artefacto A4 (RESERVADO)}
+\lfoot{Prof: M.Sc. Ing. Bernardo Quiroga Turdera}
+\rfoot{Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{warnred}{RGB}{170, 20, 20}
+\newcommand{\phasor}[1]{\widetilde{#1}}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=warnred!5!white, colframe=warnred, title=\textbf{A4 — SOLUCIONARIOS RESERVADOS AL DOCENTE (VERSIONES M, 3 Y 4)}]
+    \centering \textbf{ARCHIVO RESERVADO DOCENTE — NO IMPRIMIR NI DISTRIBUIR CON ENUNCIADOS ESTUDIANTILES}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5, colframe=warnred!80, title=\textbf{Política Transversal de Corrección}]
+    \footnotesize
+    \begin{itemize}\setlength\itemsep{2pt}
+        \item Calificar solo la versión asignada; distribuir crédito parcial por planteamiento, sustitución, unidades, procedimiento y explicación.
+        \item \textbf{Error arrastrado:} conceder crédito cuando un resultado anterior incorrecto se utiliza correctamente después; no recompensar una metodología físicamente errónea.
+        \item \textbf{Tolerancias:} diferencias próximas a $\pm 1\,\%$ en magnitudes numéricas y $\pm 0.5^\circ$ en fases con procedimiento correcto; revisar redondeos acumulados.
+        \item \textbf{Separación en Versión M:} corregir dos bloques separados \textbf{sobre 50 cada uno} y registrar por separado ($\text{EC3}_{\text{rec}} = (\text{pts EC3}/50)\times 100$; $\text{EC4}_{\text{rec}} = (\text{pts EC4}/50)\times 100$); en Versiones 3 y 4 corregir sobre 100.
+        \item Todas las respuestas numéricas corresponden a modelos ideales o datos hipotéticos, no a resultados experimentales.
+    \end{itemize}
+\end{tcolorbox}
+
+% =========================================================================
+% CLAVE VERSIÓN M (EC3 50 + EC4 50)
+% =========================================================================
+\section*{1. Clave Versión M — EC3 (50 puntos)}
+
+\textbf{M1 (25 pts):}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item $v_C(0^+) = +1\,\mathrm{V}$ por continuidad ordinaria; $v_C(\infty) = 12\,\dfrac{4}{2 + 4} = 8\,\mathrm{V}$ (capacitor en circuito abierto en DC estacionario) \textbf{(6 pts)}.
+    \item Anulando la fuente ideal (cortocircuito): $R_{\text{eq}} = 2\,\mathrm{k\Omega} \parallel 4\,\mathrm{k\Omega} = \dfrac{8}{6}\,\mathrm{k\Omega} \approx 1.3333\,\mathrm{k\Omega}$; \quad $\tau = R_{\text{eq}}C = 1333.333 \times 50\times 10^{-6} = 0.0666667\,\mathrm{s} = 66.667\,\mathrm{ms}$ \textbf{(7 pts)}.
+    \item $v_C(t) = 8 + (1 - 8)e^{-t/0.0666667} = 8 - 7e^{-t/0.0666667}\,\mathrm{V}$ para $t \ge 0$ \textbf{(7 pts)}.
+    \item $v_C(\tau) = 8 - 7/e \approx 5.425\,\mathrm{V}$; la variación $7(1 - e^{-1}) \approx 4.425\,\mathrm{V}$ equivale al $63.2\,\%$ del recorrido total de $7\,\mathrm{V}$ \textbf{(5 pts)}.
+\end{enumerate}
+
+\textbf{M2 (25 pts):}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item Estados continuos en conmutación ordinaria: $v_C$ e $i_L$; $C$ almacena energía eléctrica, $L$ almacena energía magnética y $R$ disipa calor \textbf{(6 pts)}.
+    \item KVL: $v_s = v_R + v_L + v_C = R_{\text{total}}i + L\dfrac{di}{dt} + v_C$; sustituyendo $i = C\dfrac{dv_C}{dt}$ se obtiene $LC\,v_C'' + R_{\text{total}}C\,v_C' + v_C = v_s$ \textbf{(5 pts)}.
+    \item $LC = 0.02 \times 2\times 10^{-6} = 4\times 10^{-8}\,\mathrm{s}^2 \implies \sqrt{LC} = 2\times 10^{-4}\,\mathrm{s}$; \quad $\omega_0 = 5000\,\mathrm{rad/s}$; \quad $f_0 = \dfrac{5000}{2\pi} \approx 795.775\,\mathrm{Hz}$; \quad $R_{\text{crit}} = 2\sqrt{\dfrac{0.02}{2\times 10^{-6}}} = 200\,\Omega$ \textbf{(7 pts)}.
+    \item Para $R_{\text{total}} = 80\,\Omega$: $\alpha = 2000\,\mathrm{s}^{-1}$, $\zeta = 80/200 = 0.4 < 1$ (\textbf{subamortiguado}, presenta oscilación amortiguada). Para $R_{\text{total}} = 300\,\Omega$: $\alpha = 7500\,\mathrm{s}^{-1}$, $\zeta = 300/200 = 1.5 > 1$ (\textbf{sobreamortiguado}, sin oscilación libre) \textbf{(7 pts)}.
+\end{enumerate}
+
+\section*{2. Clave Versión M — EC4 (50 puntos)}
+
+\textbf{M3 (25 pts):}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item $V_m = 3\,\mathrm{V}$, $\omega = 800\pi \approx 2513.274\,\mathrm{rad/s}$, $f = 400\,\mathrm{Hz}$, $T = 2.50\,\mathrm{ms}$, $\varphi = +\pi/3\,\mathrm{rad} = +60^\circ$; $\phasor{V}_s = 3\angle 60^\circ\,\mathrm{V} = (1.500 + j2.59808)\,\mathrm{V}$ pico \textbf{(9 pts)}.
+    \item $Z_R = 470\,\Omega = 470\angle 0^\circ\,\Omega$; \quad $Z_L = j(800\pi)(0.015) \approx j37.6991\,\Omega$ ($+90^\circ$); \quad $Z_C = -\dfrac{j}{800\pi(10^{-6})} \approx -j397.887\,\Omega$ ($-90^\circ$) \textbf{(12 pts)}.
+    \item Al duplicar $f$: $|Z_L|$ se duplica ($\approx 75.398\,\Omega$) y $|Z_C|$ se reduce a la mitad ($\approx 198.944\,\Omega$), por proporcionalidad directa con $f$ e inversa con $1/f$ \textbf{(4 pts)}.
+\end{enumerate}
+
+\textbf{M4 (25 pts):}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item Conexión $\texttt{IN}\to R\to\texttt{OUT}\to C\to\texttt{GND}$; salida sobre $C$: $H(j\omega) = \dfrac{Z_C}{R + Z_C} = \dfrac{1}{1 + j\omega RC}$ \textbf{(5 pts)}.
+    \item $\tau = 2000 \times 500\times 10^{-9} = 0.001\,\mathrm{s} = 1.00\,\mathrm{ms}$, $\omega_c = 1000\,\mathrm{rad/s}$, $f_c = \dfrac{1000}{2\pi} \approx 159.155\,\mathrm{Hz}$, $f = f_c/2 \approx 79.5775\,\mathrm{Hz}$ ($\omega = 500\,\mathrm{rad/s}$) \textbf{(6 pts)}.
+    \item $x = 0.5$; $H = \dfrac{1}{1 + j0.5} = \dfrac{1 - j0.5}{1.25} = 0.8 - j0.4$; $|H| \approx 0.894427$; $\varphi_H = -\arctan(0.5) \approx -26.5651^\circ$ \textbf{(7 pts)}.
+    \item $\phasor{V}_{\text{in}} = 5\angle -10^\circ\,\mathrm{V} \implies \phasor{V}_{\text{out}} \approx 4.47214\angle -36.5651^\circ\,\mathrm{V}$ pico; $v_{\text{out}}(t) \approx 4.47214\cos(500t - 36.5651^\circ)\,\mathrm{V}$ \textbf{(5 pts)}.
+    \item Al aumentar $f$ disminuye $|Z_C|$, reduciendo la fracción de tensión sobre $C$; la salida conserva la frecuencia de entrada \textbf{(2 pts)}.
+\end{enumerate}
+
+% =========================================================================
+% CLAVE VERSIÓN 3 — EC3 (100 PTS)
+% =========================================================================
+\newpage
+\section*{3. Clave Versión 3 — Solo EC3 (100 puntos)}
+
+\textbf{EC3-R1 (30 pts):}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item $v_C(0^+) = -1.0\,\mathrm{V}$; \quad $v_C(\infty) = 9\,\dfrac{12}{4 + 12} = 6.75\,\mathrm{V}$ \textbf{(7 pts)}.
+    \item $R_{\text{eq}} = 4\,\mathrm{k\Omega} \parallel 12\,\mathrm{k\Omega} = 3\,\mathrm{k\Omega}$; \quad $\tau = 3000 \times 20\times 10^{-6} = 0.060\,\mathrm{s} = 60\,\mathrm{ms}$ \textbf{(8 pts)}.
+    \item $v_C(t) = 6.75 - 7.75e^{-t/0.060}\,\mathrm{V}$ ($t \ge 0$); \quad $v_C(\tau) = 6.75 - 7.75/e \approx 3.899\,\mathrm{V}$ \textbf{(9 pts)}.
+    \item $5.0 = 6.75 - 7.75e^{-t/0.060} \implies e^{-t/0.060} = \dfrac{1.75}{7.75} \implies t = 0.060\ln\!\left(\dfrac{7.75}{1.75}\right) \approx 0.08928\,\mathrm{s} = 89.28\,\mathrm{ms} > \tau$ (después de una $\tau$) \textbf{(6 pts)}.
+\end{enumerate}
+
+\textbf{EC3-R2 (20 pts):}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item $v_C(t) = 14 - 12e^{-t/0.040}\,\mathrm{V}$: \quad $v_C(40\,\mathrm{ms}) = 14 - 12/e \approx 9.585\,\mathrm{V}$; \quad $v_C(80\,\mathrm{ms}) = 14 - 12e^{-2} \approx 12.376\,\mathrm{V}$ \textbf{(8 pts)}.
+    \item En una $\tau$, del cambio total de $12\,\mathrm{V}$ han ocurrido $12(1 - e^{-1}) \approx 7.585\,\mathrm{V}$ ($63.2\,\%$) y faltan $12/e \approx 4.415\,\mathrm{V}$ ($36.8\,\%$) \textbf{(5 pts)}.
+    \item Datos sintéticos no acreditan adquisición: indicar modelo/ID de instrumento, escalas y canales, archivo original, fecha/estación; en el modelo ideal exponencial nunca alcanza exactamente $14\,\mathrm{V}$ en tiempo finito \textbf{(7 pts)}.
+\end{enumerate}
+
+\textbf{EC3-R3 (25 pts):}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item $v_C$ e $i_L$ continuos en conmutación ordinaria; $C$ almacena energía eléctrica, $L$ magnética y $R$ disipa \textbf{(7 pts)}.
+    \item KVL: $v_s = R_{\text{total}}i + L\dfrac{di}{dt} + v_C$; con $i = Cv_C'$ y $\dfrac{di}{dt} = Cv_C'' \implies LC\,v_C'' + R_{\text{total}}C\,v_C' + v_C = v_s(t)$ \textbf{(12 pts)}.
+    \item No existe solución temporal única sin especificar la excitación $v_s(t)$, dos condiciones iniciales ($v_C(0)$, $i_L(0)$) y los valores del circuito \textbf{(6 pts)}.
+\end{enumerate}
+
+\textbf{EC3-R4 (25 pts):}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item $LC = 0.008 \times 2\times 10^{-6} = 1.6\times 10^{-8}\,\mathrm{s}^2$, $\sqrt{LC} \approx 1.26491\times 10^{-4}\,\mathrm{s}$; \quad $\omega_0 \approx 7905.694\,\mathrm{rad/s}$; \quad $f_0 \approx 1258.23\,\mathrm{Hz}$; \quad $R_{\text{crit}} = 2\sqrt{0.008 / (2\times 10^{-6})} \approx 126.491\,\Omega$ \textbf{(9 pts)}.
+    \item $R_A = 40\,\Omega$: $\alpha = 40 / 0.016 = 2500\,\mathrm{s}^{-1}$, $\zeta \approx 0.316228$ (\textbf{subamortiguado}), $\omega_d = \omega_0\sqrt{1 - 0.1} = 7500\,\mathrm{rad/s}$. \quad $R_B = 160\,\Omega$: $\alpha = 10\,000\,\mathrm{s}^{-1}$, $\zeta \approx 1.26491$ (\textbf{sobreamortiguado}, sin $\omega_d$ real) \textbf{(10 pts)}.
+    \item El caso subamortiguado ($R_A = 40\,\Omega$) presenta sobreimpulso ante escalón desde reposo; variar $R$ modifica la disipación/amortiguamiento pero no cambia $\omega_0 = 1/\sqrt{LC}$ si $L$ y $C$ permanecen constantes \textbf{(6 pts)}.
+\end{enumerate}
+
+% =========================================================================
+% CLAVE VERSIÓN 4 — EC4 (100 PTS)
+% =========================================================================
+\newpage
+\section*{4. Clave Versión 4 — Solo EC4 (100 puntos)}
+
+\textbf{EC4-F1 (20 pts):}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item $V_m = 8\,\mathrm{V}$, $\omega = 600\pi \approx 1884.956\,\mathrm{rad/s}$, $f = 300\,\mathrm{Hz}$, $T \approx 3.333\,\mathrm{ms}$, $\varphi = -\pi/6 = -30^\circ$, $\phasor{V} = 8\angle -30^\circ \approx (6.9282 - j4.0000)\,\mathrm{V}$ pico \textbf{(8 pts)}.
+    \item $Z_R = 330\,\Omega\angle 0^\circ$; \quad $Z_L = j(600\pi)(0.012) \approx j22.6195\,\Omega$ ($+90^\circ$); \quad $Z_C = -\dfrac{j}{600\pi(820\times 10^{-9})} \approx -j646.971\,\Omega$ ($-90^\circ$) \textbf{(9 pts)}.
+    \item $|Z_C| = 1/(2\pi f C) \propto 1/f$, por lo que disminuye al aumentar la frecuencia \textbf{(3 pts)}.
+\end{enumerate}
+
+\textbf{EC4-F2 (25 pts):}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item Diagrama $\texttt{IN}$--$R$--$\texttt{OUT}$--$C$--$\texttt{GND}$, salida sobre $C$ respecto a \texttt{GND}, polaridades consistentes y corriente de referencia \textbf{(6 pts)}.
+    \item KVL: $\phasor{V}_{\text{in}} = \phasor{I}(R + Z_C)$, $\phasor{V}_{\text{out}} = \phasor{I}Z_C$ \textbf{(7 pts)}.
+    \item Cociente $H = Z_C/(R + Z_C)$, sustitución $Z_C = 1/(j\omega C)$ y simplificación multiplicando por $j\omega C$ hasta $H(j\omega) = 1/(1 + j\omega RC)$ \textbf{(9 pts)}.
+    \item $H$ adimensional; límites $|H(0^+)| \to 1$ y $|H(\infty)| \to 0$ \textbf{(3 pts)}.
+\end{enumerate}
+
+\textbf{EC4-F3 (35 pts):}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item $\tau = 3000 \times 250\times 10^{-9} = 0.000750\,\mathrm{s} = 0.750\,\mathrm{ms}$; \quad $\omega_c \approx 1333.333\,\mathrm{rad/s}$; \quad $f_c \approx 212.207\,\mathrm{Hz}$; \quad $f = 3f_c \approx 636.620\,\mathrm{Hz}$ ($\omega = 4000\,\mathrm{rad/s}$) \textbf{(9 pts)}.
+    \item $x = 3$; \quad $H = \dfrac{1}{1 + j3} = \dfrac{1 - j3}{10} = 0.1 - j0.3$; \quad $|H| = \dfrac{1}{\sqrt{10}} \approx 0.316228$; \quad $\varphi_H = -\arctan(3) \approx -71.5651^\circ$ \textbf{(12 pts)}.
+    \item $\phasor{V}_{\text{in}} = 4\angle 25^\circ\,\mathrm{V} \implies \phasor{V}_{\text{out}} \approx 1.26491\angle -46.5651^\circ\,\mathrm{V}$ pico; \quad $v_{\text{out}}(t) \approx 1.26491\cos(4000t - 46.5651^\circ)\,\mathrm{V}$ \textbf{(10 pts)}.
+    \item En $f_c$, $|H| \approx 0.7071 > 0.3162$; fase de $H$ negativa implica retraso y la salida conserva la frecuencia de excitación \textbf{(4 pts)}.
+\end{enumerate}
+
+\textbf{EC4-F4 (20 pts):}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item $|H| = 2.40 / 4.00 = 0.600$ (atenuación del $40\,\%$ respecto a la amplitud de entrada) \textbf{(6 pts)}.
+    \item $\varphi = -360^\circ(0.738 / 5.00) = -53.136^\circ$, signo negativo por retraso de \texttt{OUT} comparando cruces homólogos \textbf{(6 pts)}.
+    \item $f_{\text{out}} = 200\,\mathrm{Hz}$ (respuesta lineal estacionaria de igual frecuencia); atenuación con retraso es cualitativamente compatible con pasabajos RC \textbf{(4 pts)}.
+    \item Tabla sintética sin respaldo instrumental; requisitos concretos: ID de osciloscopio, fecha, escalas/canales, archivo original y operador \textbf{(4 pts)}.
+\end{enumerate}
+
+\noindent{\footnotesize\textit{\textbf{Control de consistencia F4:} $\Delta t = 0.738\,\mathrm{ms}$ produce $\varphi \approx -53.136^\circ$; para un RC ideal con $|H| = 0.6$, $\varphi = -\arccos(0.6) \approx -53.130^\circ$ (discrepancia $\approx 0.006^\circ$ por redondeo temporal; datos sintéticos coherentes).}}
+
+\end{document}

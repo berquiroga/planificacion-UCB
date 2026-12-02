@@ -1,0 +1,120 @@
+\documentclass[10.5pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage[american]{circuitikz}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} | Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-121 Circuitos Electrónicos I | W17S3 — Recuperatorio Versión 3 (EC3)}
+\lfoot{Prof: M.Sc. Ing. Bernardo Quiroga Turdera}
+\rfoot{Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{A2 — VERSIÓN 3: RECUPERATORIO SOLO EC3 (W17S3)}]
+    \centering
+    \textbf{Universidad Católica Boliviana ``San Pablo'' — Sede Tarija} \quad$\cdot$\quad IMT-121 Circuitos Electrónicos I \quad$\cdot$\quad \textbf{27/11/2026}
+\end{tcolorbox}
+
+\noindent\textbf{Estudiante:} \hrulefill \quad \textbf{Fecha:} 27/11/2026
+
+\vspace{0.1cm}
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue!70, boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+    \footnotesize
+    \textbf{Tiempo efectivo:} 75 minutos. \quad \textbf{Total:} 100 puntos de EC3 escrito. \quad \textbf{Material:} calculadora científica (sin Internet/CAS) y formulario común A0. \textbf{Todos los datos son hipotéticos.} Muestre procedimiento, unidades y justificación.
+\end{tcolorbox}
+
+% =========================================================================
+% EC3-R1 (30 PTS)
+% =========================================================================
+\section*{EC3-R1. RC con red de Thévenin (30 puntos)}
+
+Un capacitor $C = 20\,\mu\mathrm{F}$ tiene $v_C(0^-) = -1.0\,\mathrm{V}$ (polaridad positiva definida arriba). En $t = 0$ se conecta entre nodo $a$ y \texttt{GND} de una fuente ideal de $9\,\mathrm{V}$ con $R_1 = 4\,\mathrm{k\Omega}$ entre fuente y nodo $a$, y $R_2 = 12\,\mathrm{k\Omega}$ entre $a$ y \texttt{GND}. La red previa se desconecta totalmente.
+
+\begin{center}
+\begin{circuitikz}[scale=0.82, transform shape, thick]
+    \draw (0,0) to[V, l={$9\,\mathrm{V}$}] (0,2.4)
+          to[R, l={$R_1 = 4\,\mathrm{k\Omega}$}] (3.4,2.4) coordinate(na) node[above]{\texttt{a}}
+          to[short, *-] (5.4,2.4)
+          to[C, l={$C = 20\,\mu\mathrm{F}$}, v={$v_C(t)$}] (5.4,0);
+    \draw (na) to[R, l_={$R_2 = 12\,\mathrm{k\Omega}$}] (3.4,0);
+    \draw (0,0) -- (5.4,0);
+    \draw (2.7,0) node[ground]{};
+    \node[font=\scriptsize, align=left] at (8.8, 1.2) {Red para $t \ge 0$\\$v_C(0^-) = -1.0\,\mathrm{V}$};
+\end{circuitikz}
+\end{center}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item Determine $v_C(0^+)$ y el valor final de $v_C$. \hfill \textbf{(7 pts)}
+    \item Determine $R_{\text{eq}}$ y $\tau$ con fuentes independientes anuladas. \hfill \textbf{(8 pts)}
+    \item Desarrolle $v_C(t)$ para $t \ge 0$ y obtenga su valor en $t = \tau$. \hfill \textbf{(9 pts)}
+    \item Obtenga el tiempo para alcanzar $v_C = 5.0\,\mathrm{V}$ y explique si se alcanza antes o después de una $\tau$. \hfill \textbf{(6 pts)}
+\end{enumerate}
+
+% =========================================================================
+% EC3-R2 (20 PTS)
+% =========================================================================
+\section*{EC3-R2. Diagnóstico de una respuesta RC (20 puntos)}
+
+\textbf{DATOS SINTÉTICOS, NO EXPERIMENTALES.} Un modelo RC ideal parte de $v_C(0) = 2\,\mathrm{V}$ y tiende a $v_C(\infty) = 14\,\mathrm{V}$, con $\tau = 40\,\mathrm{ms}$.
+
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item Obtenga $v_C(40\,\mathrm{ms})$ y $v_C(80\,\mathrm{ms})$, justificando ambas cifras. \hfill \textbf{(8 pts)}
+    \item Determine cuánto del cambio total ha ocurrido al cabo de una $\tau$ y cuánto falta por recorrer. \hfill \textbf{(5 pts)}
+    \item Explique dos indicadores que diferenciarían una curva matemática de una adquisición física trazable; indique si el capacitor alcanza exactamente $14\,\mathrm{V}$ en tiempo finito. \hfill \textbf{(7 pts)}
+\end{enumerate}
+
+% =========================================================================
+% EC3-R3 (25 PTS)
+% =========================================================================
+\newpage
+\section*{EC3-R3. RLC: modelo y estados (25 puntos)}
+
+Considere un circuito RLC serie ideal con resistencia total $R_{\text{total}}$, inductancia $L$ y capacitancia $C$ en serie, excitado por $v_s(t)$. Se define $v_C$ positiva en el capacitor siguiendo la corriente de referencia.
+
+\begin{center}
+\begin{circuitikz}[scale=0.82, transform shape, thick]
+    \draw (0,0) to[V, l={$v_s(t)$}] (0,2.2)
+          to[R, l={$R_{\text{total}}$}, i={$i(t)$}] (2.6,2.2)
+          to[L, l={$L$}] (5.2,2.2)
+          to[C, l={$C$}, v={$v_C(t)$}] (5.2,0) -- (0,0);
+    \draw (2.6,0) node[ground]{};
+\end{circuitikz}
+\end{center}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item Identifique las variables de estado, continuidad ordinaria y almacenamiento/disipación. \hfill \textbf{(7 pts)}
+    \item Parta de KVL, aplique leyes de elemento y obtenga $LC\,v_C'' + R_{\text{total}}C\,v_C' + v_C = v_s(t)$. Muestre cada paso. \hfill \textbf{(12 pts)}
+    \item Explique por qué esta EDO y un valor de $\omega_0$ no bastan para producir una forma de onda única sin condiciones iniciales y excitación. \hfill \textbf{(6 pts)}
+\end{enumerate}
+
+% =========================================================================
+% EC3-R4 (25 PTS)
+% =========================================================================
+\section*{EC3-R4. Parámetros y régimen RLC (25 puntos)}
+
+Para un circuito RLC serie con $L = 8\,\mathrm{mH}$, $C = 2\,\mu\mathrm{F}$ y resistencias totales alternativas $R_A = 40\,\Omega$ y $R_B = 160\,\Omega$:
+
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item Calcule $\omega_0$, $f_0$ y $R_{\text{crit}}$. \hfill \textbf{(9 pts)}
+    \item Calcule $\alpha$ y $\zeta$ en ambos casos, clasifique el amortiguamiento y, cuando aplique, calcule $\omega_d$. \hfill \textbf{(10 pts)}
+    \item Indique cuál respuesta tendría sobreimpulso ante escalón desde reposo y por qué; explique por qué variar $R$ no altera $\omega_0$ ideal del par $LC$. \hfill \textbf{(6 pts)}
+\end{enumerate}
+
+\end{document}

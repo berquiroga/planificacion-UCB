@@ -1,0 +1,136 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.7cm]{geometry}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} | Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-121 Circuitos Electrónicos I | W17S3 — Artefacto A5 (RESERVADO)}
+\lfoot{Prof: M.Sc. Ing. Bernardo Quiroga Turdera}
+\rfoot{Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{warnred}{RGB}{170, 20, 20}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=warnred!5!white, colframe=warnred, title=\textbf{A5 — RÚBRICA, EQUIVALENCIA Y CONTROL DOCENTE (W17S3)}]
+    \centering \textbf{ARCHIVO RESERVADO DOCENTE — IMT-121 · RECUPERATORIO EC3/EC4 (27/11/2026)}
+\end{tcolorbox}
+
+% =========================================================================
+% 1. CRITERIO DE EQUIVALENCIA Y USO
+% =========================================================================
+\section*{1. Criterio de Equivalencia y Registro Separado}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.28}
+\noindent\begin{tabularx}{\textwidth}{@{}l X r r r r@{}}
+    \toprule
+    \textbf{Versión} & \textbf{Destinatario} & \textbf{EC3} & \textbf{EC4} & \textbf{Puntaje hoja} & \textbf{Tiempo} \\
+    \midrule
+    \textbf{M: mixta} & Reprobó EC3 y EC4 & 50 pts & 50 pts & 100 & 75 min \\
+    \textbf{3: EC3} & Reprobó solo EC3 & 100 pts & --- & 100 & 75 min \\
+    \textbf{4: EC4} & Reprobó solo EC4 & --- & 100 pts & 100 & 75 min \\
+    \bottomrule
+\end{tabularx}}
+
+\vspace{4pt}
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+    \footnotesize
+    \textbf{Regla obligatoria de registro para Versión M:}
+    \[\mathrm{EC3}_{\mathrm{rec}} = \frac{\text{puntos EC3}}{50}\times 100, \qquad \mathrm{EC4}_{\mathrm{rec}} = \frac{\text{puntos EC4}}{50}\times 100.\]
+    \textbf{No interpretar la suma de 100 puntos de M como nota única sustitutiva de ambas EC.} Esta regla establece únicamente la equivalencia del \textbf{componente escrito recuperatorio}: \textbf{no} acredita por sí sola laboratorio experimental ni presupone ponderaciones de EC4.
+\end{tcolorbox}
+
+% =========================================================================
+% 2. DESGLOSE POR VERSIÓN
+% =========================================================================
+\section*{2. Desglose de Puntajes por Versión}
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}X r@{}}
+    \toprule
+    \textbf{Versión M: EC3 (50) + EC4 (50)} & \textbf{Pts} \\
+    \midrule
+    M1 RC (6+7+7+5) & 25 \\
+    M2 RLC (6+5+7+7) & 25 \\
+    \midrule
+    M3 Fasores/$Z$ (9+12+4) & 25 \\
+    M4 Filtro RC (5+6+7+5+2) & 25 \\
+    \midrule
+    \textbf{Total hoja M (2 notas separadas)} & \textbf{100} \\
+    \bottomrule
+\end{tabularx}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}X r X r@{}}
+    \toprule
+    \textbf{Versión 3 (EC3)} & \textbf{Pts} & \textbf{Versión 4 (EC4)} & \textbf{Pts} \\
+    \midrule
+    R1 RC (7+8+9+6) & 30 & F1 Señales/$Z$ (8+9+3) & 20 \\
+    R2 RC/datos (8+5+7) & 20 & F2 Topología/$H$ (6+7+9+3) & 25 \\
+    R3 RLC/EDO (7+12+6) & 25 & F3 Filtro (9+12+10+4) & 35 \\
+    R4 RLC/rég. (9+10+6) & 25 & F4 Datos (6+6+4+4) & 20 \\
+    \midrule
+    \textbf{Total} & \textbf{100} & \textbf{Total} & \textbf{100} \\
+    \bottomrule
+\end{tabularx}
+\end{minipage}
+
+% =========================================================================
+% 3. REGISTRO DE CALIFICACIONES (IMPRIMIBLE)
+% =========================================================================
+\section*{3. Registro de Calificaciones del Recuperatorio}
+
+{\scriptsize
+\renewcommand{\arraystretch}{1.85}
+\noindent\begin{tabularx}{\textwidth}{|>{\hsize=1.35\hsize\raggedright\arraybackslash}X|c|c|c|c|c|>{\hsize=0.95\hsize\raggedright\arraybackslash}X|}
+    \hline
+    \textbf{Alumno} & \textbf{Ver.} & \textbf{EC3 pts} & \textbf{EC3 rec /100} & \textbf{EC4 pts} & \textbf{EC4 rec /100} & \textbf{Observaciones} \\ \hline
+    & M & \quad /50 & \quad /100 & \quad /50 & \quad /100 & \\ \hline
+    & M & \quad /50 & \quad /100 & \quad /50 & \quad /100 & \\ \hline
+    & 3 & \quad /100 & \quad /100 & --- & --- & \\ \hline
+    & 3 & \quad /100 & \quad /100 & --- & --- & \\ \hline
+    & 4 & --- & --- & \quad /100 & \quad /100 & \\ \hline
+    & 4 & --- & --- & \quad /100 & \quad /100 & \\ \hline
+\end{tabularx}}
+
+% =========================================================================
+% 4. CHECKLIST PREIMPRESIÓN Y VALIDACIONES ADMINISTRATIVAS
+% =========================================================================
+\section*{4. Checklist Preimpresión y Validaciones Pendientes}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+    \footnotesize
+    \item Asignar versión (M, 3 o 4) estrictamente según EC pendientes, no según conveniencia subjetiva.
+    \item Mantener el formulario común A0 idéntico para todos los estudiantes.
+    \item Verificar que F4 (Versión 4) conserva $\Delta t = 0.738\,\mathrm{ms}$ en enunciado y clave (dato sintético coherente).
+    \item Imprimir hojas de soluciones (A4) y esta ficha (A5) solo para docentes, nunca junto a enunciados.
+    \item Controlar disponibilidad de calculadoras, legibilidad, espacio de procedimiento y distribución de 75 min efectivos (en sesión de 90 min: 10 min instrucciones, 75 min resolución, 5 min recolección).
+    \item Ratificar con coordinación el registro separado de EC3 y EC4 en la Versión M.
+    \item Revisar que no se sumen los resultados EC3 y EC4 de M como una sola nota.
+\end{enumerate}
+
+\begin{tcolorbox}[colback=gray!5, colframe=warnred!70, boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+    \footnotesize
+    \textbf{Validaciones administrativas pendientes:} confirmar duración efectiva institucional, convocatoria, requisito para aprobar cada EC, mecanismo oficial de reemplazo sobre el escrito inicial, si existe nota máxima de recuperación, condiciones de inasistencia, ponderación de EC4 y necesidad de reevaluación de práctica/informe. \textbf{La recuperación escrita no acredita por sí sola laboratorio experimental.}
+\end{tcolorbox}
+
+\end{document}

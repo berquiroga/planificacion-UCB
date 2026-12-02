@@ -1,0 +1,125 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage[american]{circuitikz}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} | Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-121 Circuitos Electrónicos I | W17S3 — Recuperatorio Versión M}
+\lfoot{Prof: M.Sc. Ing. Bernardo Quiroga Turdera}
+\rfoot{Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\newcommand{\phasor}[1]{\widetilde{#1}}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{A1 — VERSIÓN M: RECUPERATORIO CONJUNTO EC3 + EC4 (W17S3)}]
+    \centering
+    \textbf{Universidad Católica Boliviana ``San Pablo'' — Sede Tarija} \quad$\cdot$\quad IMT-121 Circuitos Electrónicos I \quad$\cdot$\quad \textbf{27/11/2026}
+\end{tcolorbox}
+
+\noindent\textbf{Estudiante:} \hrulefill \quad \textbf{Fecha:} 27/11/2026
+
+\vspace{0.1cm}
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue!70, boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+    \footnotesize
+    \textbf{Tiempo efectivo:} 75 minutos. \quad \textbf{Total:} 100 puntos (\textbf{EC3: 50 puntos} + \textbf{EC4: 50 puntos}; evaluados y escalados por separado).\\
+    \textbf{Distribución orientativa:} M1 18 min, M2 17 min, M3 18 min, M4 22 min. \quad \textbf{Material:} calculadora científica (sin Internet/CAS) y formulario común A0. \textbf{Todos los datos son hipotéticos.} Muestre procedimiento, unidades y justificación.
+\end{tcolorbox}
+
+% =========================================================================
+% EC3 — M1 (25 PTS)
+% =========================================================================
+\section*{EC3 — M1. RC con conmutación (25 puntos)}
+
+Antes de $t = 0$, un capacitor $C = 50\,\mu\mathrm{F}$ tiene $v_C(0^-) = +1\,\mathrm{V}$, con polaridad positiva en su terminal superior. En $t = 0$ se desconecta totalmente la red previa y se conecta su terminal superior al nodo $a$ de una red: fuente DC ideal $12\,\mathrm{V} \to$ resistor $R_1 = 2\,\mathrm{k\Omega} \to$ nodo $a \to$ resistor $R_2 = 4\,\mathrm{k\Omega} \to \texttt{GND}$. El capacitor queda entre $a$ y \texttt{GND}.
+
+\begin{center}
+\begin{circuitikz}[scale=0.82, transform shape, thick]
+    \draw (0,0) to[V, l={$12\,\mathrm{V}$}] (0,2.4)
+          to[R, l={$R_1 = 2\,\mathrm{k\Omega}$}] (3.4,2.4) coordinate(na) node[above]{\texttt{a}}
+          to[short, *-] (5.4,2.4)
+          to[C, l={$C = 50\,\mu\mathrm{F}$}, v={$v_C(t)$}] (5.4,0);
+    \draw (na) to[R, l_={$R_2 = 4\,\mathrm{k\Omega}$}] (3.4,0);
+    \draw (0,0) -- (5.4,0);
+    \draw (2.7,0) node[ground]{};
+    \node[font=\scriptsize, align=left] at (8.8, 1.2) {Red para $t \ge 0$\\$v_C(0^-) = +1\,\mathrm{V}$};
+\end{circuitikz}
+\end{center}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item Obtenga $v_C(0^+)$ y $v_C(\infty)$ e interprete continuidad y estado estacionario. \hfill \textbf{(6 pts)}
+    \item Obtenga $R_{\text{eq}}$ vista por $C$ anulando la fuente independiente y calcule $\tau$. \hfill \textbf{(7 pts)}
+    \item Escriba $v_C(t)$ para $t \ge 0$, con valores y unidades. \hfill \textbf{(7 pts)}
+    \item Calcule $v_C(\tau)$ y explique el $63.2\%$ del recorrido. \hfill \textbf{(5 pts)}
+\end{enumerate}
+
+% =========================================================================
+% EC3 — M2 (25 PTS)
+% =========================================================================
+\section*{EC3 — M2. RLC y amortiguamiento (25 puntos)}
+
+Considere un circuito RLC \textbf{serie} con $L = 20\,\mathrm{mH}$, $C = 2\,\mu\mathrm{F}$, resistencia total del lazo $R_{\text{total}}$ variable y fuente de escalón $v_s(t)$. Las leyes de elementos están en el formulario A0.
+
+\begin{center}
+\begin{circuitikz}[scale=0.82, transform shape, thick]
+    \draw (0,0) to[V, l={$v_s(t)$}] (0,2.2)
+          to[R, l={$R_{\text{total}}$}] (2.6,2.2)
+          to[L, l={$L = 20\,\mathrm{mH}$}] (5.2,2.2)
+          to[C, l={$C = 2\,\mu\mathrm{F}$}, v={$v_C(t)$}] (5.2,0) -- (0,0);
+    \draw (2.6,0) node[ground]{};
+\end{circuitikz}
+\end{center}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item Identifique los estados continuos y los elementos que almacenan/disipan energía. \hfill \textbf{(6 pts)}
+    \item Escriba KVL y construya la EDO diferencial para $v_C(t)$ mostrando las sustituciones centrales. \hfill \textbf{(5 pts)}
+    \item Calcule $\omega_0$, $f_0$ y $R_{\text{crit}}$. \hfill \textbf{(7 pts)}
+    \item Para $R_{\text{total}} = 80\,\Omega$ y $R_{\text{total}} = 300\,\Omega$, obtenga $\zeta$ y clasifique ambos regímenes; justifique si se espera oscilación amortiguada. \hfill \textbf{(7 pts)}
+\end{enumerate}
+
+% =========================================================================
+% EC4 — M3 (25 PTS)
+% =========================================================================
+\newpage
+\section*{EC4 — M3. Señal e impedancias (25 puntos)}
+
+Una fuente tiene $v_s(t) = 3\cos(800\pi t + \pi/3)\,\mathrm{V}$. A su frecuencia se analizan \textbf{por separado} elementos ideales $R = 470\,\Omega$, $L = 15\,\mathrm{mH}$ y $C = 1\,\mu\mathrm{F}$.
+
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item Determine $V_m$, $\omega$, $f$, $T$, fase y fasor pico en forma polar y rectangular. \hfill \textbf{(9 pts)}
+    \item Calcule $Z_R$, $Z_L$ y $Z_C$ en forma rectangular, con módulos y fases. \hfill \textbf{(12 pts)}
+    \item Si la frecuencia se duplica, ¿cómo cambian $|Z_L|$ y $|Z_C|$? Justifique. \hfill \textbf{(4 pts)}
+\end{enumerate}
+
+% =========================================================================
+% EC4 — M4 (25 PTS)
+% =========================================================================
+\section*{EC4 — M4. Filtro RC y predicción (25 puntos)}
+
+Un filtro ideal RC serie tiene $R = 2\,\mathrm{k\Omega}$, $C = 500\,\mathrm{nF}$, salida \textbf{sobre $C$}. La entrada es $v_{\text{in}}(t) = 5\cos(2\pi f t - 10^\circ)\,\mathrm{V}$ con $f = f_c/2$. Sin carga adicional.
+
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item Identifique nodos \texttt{IN}, \texttt{OUT}, \texttt{GND} y escriba $H(j\omega)$ explicando brevemente el divisor correcto. \hfill \textbf{(5 pts)}
+    \item Calcule $\tau$, $\omega_c$, $f_c$ y frecuencia de operación $f$, con unidades. \hfill \textbf{(6 pts)}
+    \item Calcule $x$, $H$ rectangular, $|H|$ y $\varphi_H$. \hfill \textbf{(7 pts)}
+    \item Obtenga el fasor y la señal temporal $v_{\text{out}}(t)$. \hfill \textbf{(5 pts)}
+    \item Explique por qué es pasabajos y si cambia la frecuencia a la salida. \hfill \textbf{(2 pts)}
+\end{enumerate}
+
+\end{document}

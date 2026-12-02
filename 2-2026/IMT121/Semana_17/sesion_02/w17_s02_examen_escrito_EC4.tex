@@ -1,0 +1,159 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage{ragged2e}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage[american]{circuitikz}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} | Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-121 Circuitos Electrónicos I | W17S2 — Examen EC4 (A1)}
+\lfoot{Prof: M.Sc. Ing. Bernardo Quiroga Turdera}
+\rfoot{Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{warnred}{RGB}{170, 20, 20}
+
+\newcommand{\phasor}[1]{\widetilde{#1}}
+
+\newcommand{\espaciores}[2]{%
+    \vspace{0.15cm}
+    \begin{tcolorbox}[colback=white, colframe=black!45, boxrule=0.5pt, arc=1mm, height=#1]
+        \hfill {\tiny\color{black!45} #2}
+    \end{tcolorbox}
+}
+
+\begin{document}
+
+% =========================================================================
+% CABECERA DEL EXAMEN ESTUDIANTIL (A1 — SIN CLAVES)
+% =========================================================================
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{EC4 — EVALUACIÓN ESCRITA INDIVIDUAL — W17S2 (Artefacto A1)}]
+    \centering
+    \textbf{Universidad Católica Boliviana ``San Pablo'' — Sede Tarija}\\[2pt]
+    Ingeniería Mecatrónica — \textbf{IMT-121 Circuitos Electrónicos I} \quad$\cdot$\quad \textbf{Fecha:} miércoles 25/11/2026
+\end{tcolorbox}
+
+\noindent
+\textbf{Nombre:} \hrulefill
+
+\vspace{0.15cm}
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue!70, boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+    \small
+    \textbf{Duración efectiva prevista:} 75 minutos \quad$\mid$\quad \textbf{Total:} 60 puntos.\\[2pt]
+    \textbf{Material permitido:} calculadora científica sin Internet ni cálculo simbólico y formulario matemático común adjunto (A3). Prohibidos apuntes, teléfonos, software, guías y soluciones.\\[2pt]
+    \textbf{Instrucciones:} convención de \textbf{fasor pico} y \textbf{coseno}. Muestre procedimiento, referencias de voltaje, unidades, signos y justificación física; se reconoce razonamiento correcto ante un error aritmético arrastrado. Las cifras de P4 son hipotéticas, no mediciones reales.
+\end{tcolorbox}
+
+% =========================================================================
+% P1 — SEÑAL E IMPEDANCIAS (12 PUNTOS)
+% =========================================================================
+\section*{P1 — Señal e impedancias \hfill {\normalsize\normalfont(12 puntos; sugeridos 15 min)}}
+
+Se aplica la señal
+\[v_s(t) = 4\cos\!\left(2000\pi t - \frac{\pi}{4}\right)\;\mathrm{V}.\]
+Se consideran, \textbf{por separado}, tres elementos ideales: una resistencia $R = 680\,\Omega$, un inductor $L = 25\,\mathrm{mH}$ y un capacitor $C = 2\,\mu\mathrm{F}$, todos evaluados a la frecuencia de $v_s$ y bajo convención pasiva.
+
+\begin{itemize}\setlength\itemsep{3pt}
+    \item[\textbf{P1a (5 pts).}] Determine $V_m$, $\omega$, $f$, $T$ y $\varphi$ (rad y grados). Represente el fasor pico de $v_s$ en forma polar y rectangular. Indique unidades.
+    \item[\textbf{P1b (5 pts).}] Calcule $Z_R$, $Z_L$ y $Z_C$ en forma rectangular e indique el ángulo de cada impedancia. Muestre cómo se obtuvo $\omega$.
+    \item[\textbf{P1c (2 pts).}] Al duplicar la frecuencia de la señal, manteniendo los mismos componentes, determine qué ocurre con los módulos $|Z_L|$ y $|Z_C|$. Justifique mediante sus dependencias con la frecuencia.
+\end{itemize}
+
+% =========================================================================
+% P2 — DE LAS CONEXIONES A LA TRANSFERENCIA (18 PUNTOS)
+% =========================================================================
+\section*{P2 — De las conexiones a la transferencia \hfill {\normalsize\normalfont(18 puntos; sugeridos 22 min)}}
+
+Considere el siguiente circuito \textbf{ideal}, sin carga adicional conectada a \texttt{OUT} ($v_{\text{in}}$: \texttt{IN} respecto a \texttt{GND}; $v_{\text{out}}$: \texttt{OUT} respecto a \texttt{GND}, tensión sobre $C$):
+
+% V1 — Circuito P2: blanco y negro, sin flecha de corriente ni polaridades v_R / v_C (parte de P2a)
+\begin{center}
+\begin{circuitikz}[scale=0.92, transform shape, thick]
+    \draw (0,0) to[sV, l_={$v_{\text{in}}(t)$}] (0,2.8)
+          to[short, -*] (1.2,2.8) node[above]{\texttt{IN}}
+          to[R, l={$R$}] (4.4,2.8)
+          to[short, -*] (5.6,2.8) node[above]{\texttt{OUT}};
+    \draw (5.6,2.8) to[C, l={$C$}] (5.6,0);
+    \draw (5.6,2.8) to[short, -o] (6.8,2.8);
+    \draw (5.6,0) to[short, -o] (6.8,0);
+    \node[right] at (6.95, 1.4) {$v_{\text{out}}(t)$};
+    \draw (0,0) -- (5.6,0);
+    \draw (2.8,0) node[ground]{} node[below=0.55cm]{\scriptsize \texttt{GND} (retorno común)};
+\end{circuitikz}
+\end{center}
+
+\begin{itemize}\setlength\itemsep{3pt}
+    \item[\textbf{P2a (4 pts).}] Marque sobre el esquema el sentido de referencia de corriente $I$ en la rama $R$--$C$ y las polaridades de $v_R$ y $v_C$. Explique por qué $v_{\text{out}} = v_C$, y no $v_R$.
+    \item[\textbf{P2b (4 pts).}] Escriba KVL del lazo en fasores y las relaciones de impedancia para obtener expresiones de $\phasor{V}_{\text{in}}$ y $\phasor{V}_{\text{out}}$ en función de $\phasor{I}$, $R$ y $Z_C$.
+    \item[\textbf{P2c (8 pts).}] A partir de sus expresiones anteriores, construya $H(j\omega) = \phasor{V}_{\text{out}}/\phasor{V}_{\text{in}}$. Sustituya $Z_C = 1/(j\omega C)$ y simplifique mostrando los pasos algebraicos. \textbf{La ecuación final figura en el formulario; se evalúa su deducción desde el circuito.}
+    \item[\textbf{P2d (2 pts).}] ¿Qué unidades tiene $H$? Justifique su respuesta y describa sus límites de magnitud para frecuencia muy baja y muy alta.
+\end{itemize}
+
+
+% =========================================================================
+% P3 — FRECUENCIA DE CORTE, GANANCIA, FASE Y SALIDA (20 PUNTOS)
+% =========================================================================
+\section*{P3 — Frecuencia de corte, ganancia, fase y salida \hfill {\normalsize\normalfont(20 puntos; sugeridos 25 min)}}
+
+Un filtro RC pasabajos ideal de la topología P2 emplea $R = 5.0\,\mathrm{k\Omega}$ y $C = 400\,\mathrm{nF}$. Su entrada es
+\[v_{\text{in}}(t) = 6\cos(2\pi f t + 15^\circ)\;\mathrm{V},\]
+con \textbf{amplitud pico} de $6\,\mathrm{V}$ y frecuencia de operación $f = 2f_c$, donde $f_c$ es la frecuencia de corte del propio filtro.
+
+\begin{itemize}\setlength\itemsep{3pt}
+    \item[\textbf{P3a (6 pts).}] Determine la constante de tiempo $\tau$, la frecuencia angular de corte $\omega_c$ y la frecuencia de corte $f_c$. Obtenga después el valor numérico de la frecuencia de operación $f$. Incluya unidades.
+    \item[\textbf{P3b (7 pts).}] Calcule $x = \omega RC$, $H(j\omega)$ en forma rectangular, su magnitud y su fase en grados, para $f = 2f_c$.
+    \item[\textbf{P3c (5 pts).}] Determine el fasor pico de salida y escriba $v_{\text{out}}(t)$ en régimen sinusoidal permanente. Conserve la fase inicial de la entrada.
+    \item[\textbf{P3d (2 pts).}] Compare la magnitud de la transferencia a $f = 2f_c$ con la correspondiente a $f = f_c$. Explique por qué la salida se atenúa, sin cambiar la frecuencia de la senoide.
+\end{itemize}
+
+% =========================================================================
+% P4 — INTERPRETACIÓN DE SEÑALES Y EVIDENCIA (10 PUNTOS)
+% =========================================================================
+
+\section*{P4 — Interpretación de señales y evidencia \hfill {\normalsize\normalfont(10 puntos; sugeridos 13 min)}}
+
+La siguiente información se ha \textbf{GENERADO CON FINES DIDÁCTICOS} para representar dos senoides de igual frecuencia de un RC pasabajos. Son \textbf{DATOS SINTÉTICOS/HIPOTÉTICOS — NO EXPERIMENTALES}. $\Delta t > 0$ indica que el cruce ascendente homólogo de \texttt{OUT} ocurre \textbf{después} del de \texttt{IN}, dentro del mismo ciclo identificado.
+
+\begin{center}
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}rrrrr@{}}
+    \toprule
+    \multicolumn{5}{c}{\textbf{DATOS SINTÉTICOS / HIPOTÉTICOS — NO EXPERIMENTALES}} \\
+    \midrule
+    \textbf{$f$} & \textbf{$T$} & \textbf{$V_{\text{in,pp}}$} & \textbf{$V_{\text{out,pp}}$} & \textbf{$\Delta t$ (retraso \texttt{OUT})} \\
+    \midrule
+    $125\,\mathrm{Hz}$ & $8.00\,\mathrm{ms}$ & $3.00\,\mathrm{V}$ & $2.40\,\mathrm{V}$ & $0.819\,\mathrm{ms}$ \\
+    \bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}\setlength\itemsep{3pt}
+    \item[\textbf{P4a (3 pts).}] Calcule la razón de amplitud $|H|$ a partir de los valores pico a pico; indique si hay atenuación y qué representa físicamente el valor obtenido.
+    \item[\textbf{P4b (3 pts).}] Calcule el desfase de \texttt{OUT} respecto de \texttt{IN} con el signo correspondiente. Justifique la selección del signo y la necesidad de cruces homólogos.
+    \item[\textbf{P4c (2 pts).}] ¿Cuál es la frecuencia de \texttt{OUT}? Explique si la relación de amplitudes modifica la frecuencia y si el retraso concuerda cualitativamente con un filtro RC pasabajos.
+    \item[\textbf{P4d (2 pts).}] Explique por qué la tabla no acredita una medición física. Indique \textbf{dos} metadatos o registros que harían falta para considerar una captura de osciloscopio auténtica y trazable.
+\end{itemize}
+
+\vspace{0.25cm}
+\begin{center}
+    \rule{0.7\textwidth}{0.4pt}\\[3pt]
+    {\small\textbf{FIN DEL EXAMEN ESTUDIANTIL.}}
+\end{center}
+
+\end{document}

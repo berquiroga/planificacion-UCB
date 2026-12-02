@@ -1,0 +1,95 @@
+\documentclass[10.5pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} | Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-121 Circuitos Electrónicos I | W17S2 — Artefacto A3 (Formulario)}
+\lfoot{Prof: M.Sc. Ing. Bernardo Quiroga Turdera}
+\rfoot{Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\newcommand{\phasor}[1]{\widetilde{#1}}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{FORMULARIO MATEMÁTICO AUTORIZADO — EC4 (Artefacto A3)}]
+    \centering
+    \textbf{IDÉNTICO PARA TODA LA COHORTE} \quad$\cdot$\quad IMT-121 Circuitos Electrónicos I \quad$\cdot$\quad Miércoles 25/11/2026
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue!70, boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+    \small
+    \textbf{Convención obligatoria:} coseno; fasores de amplitud \textbf{pico}; $j^2 = -1$; para comparar fase, señales de una misma $\omega > 0$. Usar unidades del SI al sustituir.
+\end{tcolorbox}
+
+% =========================================================================
+% 1. SENOIDES Y FASORES
+% =========================================================================
+\begin{tcolorbox}[colback=white, colframe=ucbblue, colbacktitle=ucbblue, coltitle=white, fonttitle=\bfseries\small, title={1. Senoides y fasores}]
+\small
+\begin{itemize}\setlength\itemsep{4pt}
+    \item $v(t) = V_m\cos(\omega t + \varphi)$, \quad $\omega = 2\pi f$, \quad $f = \dfrac{1}{T}$, \quad $\phasor{V} = V_m e^{j\varphi} = V_m\angle\varphi$.
+    \item $\phasor{V} = a + jb$, \quad $|\phasor{V}| = \sqrt{a^2 + b^2}$, \quad $\arg\phasor{V} = \operatorname{atan2}(b, a)$; \quad $a = |\phasor{V}|\cos\varphi$, \quad $b = |\phasor{V}|\sin\varphi$.
+    \item Para senoide pura sin \textit{offset}: \quad $V_{\text{rms}} = \dfrac{V_m}{\sqrt{2}}$, \quad $V_{\text{pp}} = 2V_m$.
+    \item En régimen permanente sinusoidal: derivación temporal $\longleftrightarrow j\omega$.
+\end{itemize}
+\end{tcolorbox}
+
+% =========================================================================
+% 2. COMPONENTES IDEALES
+% =========================================================================
+\begin{tcolorbox}[colback=white, colframe=ucbblue, colbacktitle=ucbblue, coltitle=white, fonttitle=\bfseries\small, title={2. Componentes ideales}]
+\small
+\begin{itemize}\setlength\itemsep{4pt}
+    \item Ley resistiva: $v_R = R\,i$. \qquad Ley inductiva: $v_L = L\,\dfrac{di}{dt}$. \qquad Ley capacitiva: $i_C = C\,\dfrac{dv_C}{dt}$.
+    \item $Z = \dfrac{\phasor{V}}{\phasor{I}}$; \qquad $Z_R = R$, \qquad $Z_L = j\omega L$, \qquad $Z_C = \dfrac{1}{j\omega C} = -\dfrac{j}{\omega C}$.
+    \item KVL fasorial: suma algebraica de tensiones de lazo $= 0$; \quad divisor serie $\phasor{V}_k = \phasor{V}_{\text{in}}\,\dfrac{Z_k}{\sum Z}$.
+\end{itemize}
+\end{tcolorbox}
+
+% =========================================================================
+% 3. RC PASABAJOS IDEAL (SIN PASOS DE DERIVACIÓN KVL -> H)
+% =========================================================================
+\begin{tcolorbox}[colback=white, colframe=ucbblue, colbacktitle=ucbblue, coltitle=white, fonttitle=\bfseries\small, title={3. RC pasabajos ideal, salida sobre $C$ y sin carga adicional}]
+\small
+\begin{itemize}\setlength\itemsep{4pt}
+    \item $H(j\omega) = \dfrac{\phasor{V}_{\text{out}}}{\phasor{V}_{\text{in}}} = \dfrac{1}{1 + j\omega RC}$.
+    \item $\tau = RC$; \qquad $\omega_c = \dfrac{1}{RC}$; \qquad $f_c = \dfrac{1}{2\pi RC}$.
+    \item $x = \omega RC = \dfrac{f}{f_c}$.
+    \item $H = \dfrac{1 - jx}{1 + x^2}$, \qquad $|H| = \dfrac{1}{\sqrt{1 + x^2}}$, \qquad $\varphi_H = -\arctan(x)$.
+    \item $\phasor{V}_{\text{out}} = H\,\phasor{V}_{\text{in}}$ \quad y \quad $\varphi_{\text{out}} = \varphi_{\text{in}} + \varphi_H$.
+    \item $G_{\text{dB}} = 20\log_{10}|H|$ \quad (solo interpretación elemental).
+\end{itemize}
+\end{tcolorbox}
+
+% =========================================================================
+% 4. INTERPRETACIÓN DE DOS SENOIDES COMPARABLES
+% =========================================================================
+\begin{tcolorbox}[colback=white, colframe=ucbblue, colbacktitle=ucbblue, coltitle=white, fonttitle=\bfseries\small, title={4. Interpretación de dos senoides comparables}]
+\small
+\begin{itemize}\setlength\itemsep{4pt}
+    \item $|H| \approx \dfrac{V_{\text{out,pp}}}{V_{\text{in,pp}}}$.
+    \item $\varphi_H \approx -360^\circ\left(\dfrac{\Delta t}{T}\right) = -360^\circ f\,\Delta t$ \quad si \texttt{OUT} se retrasa, $\Delta t > 0$ y se comparan eventos homólogos sin error de ciclo.
+\end{itemize}
+\end{tcolorbox}
+
+\vfill
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue!70, boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+    \footnotesize
+    \textbf{Material y autoría:} calculadora científica no conectada y sin CAS, este formulario; ningún otro apoyo. Responder en las hojas del examen y mostrar procedimientos. \textbf{Duración efectiva prevista:} 75 minutos. El docente comunicará cualquier corrección formal a todos por igual.
+\end{tcolorbox}
+
+\end{document}

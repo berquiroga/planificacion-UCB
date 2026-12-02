@@ -1,0 +1,172 @@
+\documentclass[10.5pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.85cm]{geometry}
+\usepackage{ragged2e}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage[american]{circuitikz}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} | Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-121 Circuitos Electrónicos I | W17S2 — Artefacto A2 (RESERVADO)}
+\lfoot{Prof: M.Sc. Ing. Bernardo Quiroga Turdera}
+\rfoot{Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{warnred}{RGB}{170, 20, 20}
+
+\newcommand{\phasor}[1]{\widetilde{#1}}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=warnred!5!white, colframe=warnred, title=\textbf{Artefacto A2: Solucionario Desarrollado y Rúbrica Analítica EC4 (W17S2)}]
+    \centering \textbf{ARCHIVO RESERVADO DOCENTE — NO DISTRIBUIR A ESTUDIANTES ANTES DE LA APLICACIÓN}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5, colframe=warnred!80, title=\textbf{Política Transversal de Corrección (60 puntos)}]
+    \footnotesize
+    \begin{itemize}\setlength\itemsep{2pt}
+        \item Corregir selección de relaciones, pasos, resultado, unidades y explicación física según el desglose indicado, hasta \textbf{60 puntos} (P1: 12; P2: 18; P3: 20; P4: 10).
+        \item \textbf{Error de arrastre:} si una equivocación aritmética temprana produce números posteriores distintos pero se usa correctamente el método con esos números, no descontar dos veces el mismo error. No aplica si el error altera el modelo físico y el procedimiento deja de ser válido.
+        \item Aceptar resultados equivalentes en notación rectangular/polar y grados/radianes bien convertidos. Tolerar diferencias de redondeo de alrededor del 1 por ciento en valores calculados y $\pm 0.5^\circ$ en fases, siempre con procedimiento coherente; evaluar valores exactos antes de redondear.
+        \item Si una fase se calcula con signo incorrecto pero el cálculo de magnitud es correcto, preservar puntos de magnitud. Un error en un subinciso no invalida automáticamente una explicación independiente adecuada.
+        \item El formulario (A3) contiene $H$ final por decisión docente: \textbf{P2c evalúa el desarrollo de KVL/divisor y la simplificación}, no recordar de memoria la fórmula.
+    \end{itemize}
+\end{tcolorbox}
+
+% =========================================================================
+% P1 — 12 PUNTOS (WE1 + RÚBRICA)
+% =========================================================================
+\section*{P1 — Señal e impedancias (12 puntos)}
+
+\textbf{Señal:} $v_s(t) = 4\cos(2000\pi t - \pi/4)\,\mathrm{V}$; \quad $R = 680\,\Omega$, $L = 25\,\mathrm{mH}$, $C = 2\,\mu\mathrm{F}$.
+
+\begin{itemize}\setlength\itemsep{3pt}
+    \item[\textbf{P1a (5 pts):}]
+    $V_m = 4\,\mathrm{V}$ pico \textbf{(0.5)}; \quad
+    $\omega = 2000\pi \approx 6283.185\,\mathrm{rad/s}$ \textbf{(0.5)}; \quad
+    $f = \omega/(2\pi) = 1000\,\mathrm{Hz}$ \textbf{(1.0)}; \quad
+    $T = 1/f = 0.001\,\mathrm{s} = 1.00\,\mathrm{ms}$ \textbf{(0.5)}; \quad
+    $\varphi = -\pi/4\,\mathrm{rad} = -45^\circ$ \textbf{(0.5)}; \quad
+    $\phasor{V}_s = 4\angle -45^\circ\,\mathrm{V}$ pico \textbf{(1.0)}; \quad
+    $\phasor{V}_s = 4\cos(-45^\circ) + j4\sin(-45^\circ) \approx (2.828 - j2.828)\,\mathrm{V}$ \textbf{(1.0)}.
+
+    \item[\textbf{P1b (5 pts):}]
+    $\omega = 6283.185\,\mathrm{rad/s}$ claramente aplicado \textbf{(0.5)};
+    \begin{align*}
+        Z_R &= 680\,\Omega = 680\angle 0^\circ\,\Omega \quad \text{\textbf{(1.0)}}, \\
+        Z_L &= j\omega L = j(6283.185)(0.025) = j157.080\,\Omega = 157.080\angle +90^\circ\,\Omega \quad \text{\textbf{(1.5)}}, \\
+        Z_C &= \frac{1}{j\omega C} = -\frac{j}{6283.185(2\times 10^{-6})} = -j79.577\,\Omega = 79.577\angle -90^\circ\,\Omega \quad \text{\textbf{(1.5)}}.
+    \end{align*}
+    Unidades consistentes ($\Omega$, grados) \textbf{(0.5)}.
+
+    \item[\textbf{P1c (2 pts):}]
+    Al duplicar $f$ ($2000\,\mathrm{Hz}$): $|Z_L|$ se duplica a $314.159\,\Omega$ \textbf{(0.75)}; $|Z_C|$ se reduce a la mitad a $39.789\,\Omega$ \textbf{(0.75)}; $R$ permanece en $680\,\Omega$. Justificación por proporcionalidad directa ($|Z_L| \propto f$) e inversa ($|Z_C| \propto 1/f$) \textbf{(0.5)}.
+\end{itemize}
+
+% =========================================================================
+% P2 — 18 PUNTOS (WE2 + RÚBRICA + CIRCUITO RESUELTO)
+% =========================================================================
+\section*{P2 — De las conexiones a la transferencia (18 puntos)}
+
+\begin{center}
+\begin{circuitikz}[scale=0.82, transform shape, thick]
+    \draw (0,0) to[sV, l_={$\phasor{V}_{\text{in}}$}] (0,2.6)
+          to[short, -*] (1.1,2.6) node[above]{\texttt{IN}}
+          to[R, l={$R$}, i={$\phasor{I}$}, v_={$v_R$}] (4.2,2.6)
+          to[short, -*] (5.3,2.6) node[above]{\texttt{OUT}};
+    \draw (5.3,2.6) to[C, l={$C$}, v={$\phasor{V}_{\text{out}}=\phasor{V}_C$}] (5.3,0);
+    \draw (0,0) -- (5.3,0);
+    \draw (2.65,0) node[ground]{} node[below=0.5cm]{\scriptsize \texttt{GND}};
+\end{circuitikz}
+\end{center}
+
+\begin{itemize}\setlength\itemsep{3pt}
+    \item[\textbf{P2a (4 pts):}] Corriente continua $\texttt{IN}\to R\to\texttt{OUT}\to C\to\texttt{GND}$ \textbf{(1)}; $v_R$ con caída de \texttt{IN} a \texttt{OUT} \textbf{(1)}; $v_C$ positiva en \texttt{OUT} respecto a \texttt{GND} \textbf{(1)}; identificación de $v_{\text{out}} = v_C$ explicada por nodos (\texttt{OUT}--\texttt{GND} coincide con terminales de $C$, no con $R$) \textbf{(1)}.
+
+    \item[\textbf{P2b (4 pts):}] KVL fasorial $\phasor{V}_{\text{in}} = \phasor{V}_R + \phasor{V}_C$ \textbf{(1)}; $\phasor{V}_R = \phasor{I}R$ \textbf{(1)}; $\phasor{V}_C = \phasor{I}Z_C$ \textbf{(1)}; expresiones consistentes $\phasor{V}_{\text{in}} = \phasor{I}(R + Z_C)$ y $\phasor{V}_{\text{out}} = \phasor{I}Z_C$ \textbf{(1)}.
+
+    \item[\textbf{P2c (8 pts):}]
+    \[H(j\omega) = \frac{\phasor{V}_{\text{out}}}{\phasor{V}_{\text{in}}} = \frac{\phasor{I}Z_C}{\phasor{I}(R + Z_C)} = \frac{Z_C}{R + Z_C} = \frac{\frac{1}{j\omega C}}{R + \frac{1}{j\omega C}} = \frac{1}{1 + j\omega RC}.\]
+    Desglose: construir cociente cancelando $\phasor{I}$ \textbf{(2)}; obtener $Z_C/(R+Z_C)$ \textbf{(2)}; sustituir $Z_C = 1/(j\omega C)$ \textbf{(2)}; multiplicar numerador y denominador por $j\omega C$ hasta $1/(1+j\omega RC)$ \textbf{(2)}. \textit{Nota:} la mera copia de $H$ desde el formulario sin desarrollo vale como máximo la parte del resultado final, nunca los 8 puntos.
+
+    \item[\textbf{P2d (2 pts):}] $H$ es adimensional (cociente de tensiones y $\omega RC$ adimensional) \textbf{(1)}; límites: para $f \to 0^+$ resulta $|H| \to 1$, y para $f \to \infty$ resulta $|H| \to 0$ \textbf{(1)}.
+\end{itemize}
+
+% =========================================================================
+% P3 — 20 PUNTOS (WE3 + RÚBRICA)
+% =========================================================================
+\newpage
+\section*{P3 — Frecuencia de corte, ganancia, fase y salida (20 puntos)}
+
+\textbf{Datos:} $R = 5.0\,\mathrm{k\Omega} = 5000\,\Omega$, $C = 400\,\mathrm{nF} = 400\times 10^{-9}\,\mathrm{F}$, $v_{\text{in}}(t) = 6\cos(2\pi f t + 15^\circ)\,\mathrm{V}$, $f = 2f_c$.
+
+\begin{itemize}\setlength\itemsep{3pt}
+    \item[\textbf{P3a (6 pts):}] Conversión de $R$ y $C$ al SI \textbf{(1)};
+    \[\tau = RC = 5000(400\times 10^{-9}) = 0.00200\,\mathrm{s} = 2.00\,\mathrm{ms}\;\text{\textbf{(1.5)}}, \qquad \omega_c = \frac{1}{RC} = 500\,\mathrm{rad/s}\;\text{\textbf{(1)}},\]
+    \[f_c = \frac{500}{2\pi} \approx 79.57747\,\mathrm{Hz}\;\text{\textbf{(1.5)}}, \qquad f = 2f_c \approx 159.15494\,\mathrm{Hz}\;\text{\textbf{(1)}}.\]
+
+    \item[\textbf{P3b (7 pts):}] $\omega = 2\pi f = 1000\,\mathrm{rad/s}$ y $x = \omega RC = 1000(0.002) = 2$ \textbf{(2)};
+    \[H(j\omega) = \frac{1}{1 + j2} = \frac{1 - j2}{5} = 0.2 - j0.4\;\text{\textbf{(2)}},\]
+    \[|H| = \sqrt{0.2^2 + 0.4^2} = \frac{1}{\sqrt{5}} \approx 0.4472136\;\text{\textbf{(1.5)}}, \qquad \varphi_H = -\arctan(2) \approx -63.43495^\circ\;\text{\textbf{(1.5)}}.\]
+
+    \item[\textbf{P3c (5 pts):}] $\phasor{V}_{\text{in}} = 6\angle 15^\circ\,\mathrm{V}$ pico \textbf{(1)}; multiplicación módulo/fase con $H$ \textbf{(1.5)}:
+    \[\phasor{V}_{\text{out}} = (0.4472136\angle -63.43495^\circ)(6\angle 15^\circ) \approx 2.68328\angle -48.43495^\circ\,\mathrm{V}\;\text{pico}\;\text{\textbf{(1)}},\]
+    \[v_{\text{out}}(t) \approx 2.6833\cos(2\pi\cdot 159.155\,t - 48.435^\circ)\,\mathrm{V}\;\text{\textbf{(1.5)}}.\]
+    \textit{Equivalente aceptado:} $1000t$ en radianes con fase correctamente convertida.
+
+    \item[\textbf{P3d (2 pts):}] Comparación $|H(2f_c)| \approx 0.4472 < |H(f_c)| = 1/\sqrt{2} \approx 0.7071$ \textbf{(1)}; explicación física de menor tensión en $C$ al disminuir $|Z_C|$ con la frecuencia, conservando la frecuencia de excitación $2f_c$ \textbf{(1)}.
+\end{itemize}
+
+% =========================================================================
+% P4 — 10 PUNTOS (WE4 + RÚBRICA)
+% =========================================================================
+\section*{P4 — Interpretación de señales y evidencia (10 puntos)}
+
+\begin{itemize}\setlength\itemsep{3pt}
+    \item[\textbf{P4a (3 pts):}] $|H| = 2.40 / 3.00 = 0.800$ \textbf{(2)}; atenuación relativa de amplitud del $20\%$ explicada como cociente de amplitudes a igual frecuencia \textbf{(1)}.
+    \item[\textbf{P4b (3 pts):}] $\varphi = -360^\circ(0.819 / 8.00) = -36.855^\circ$ \textbf{(2)}; signo negativo por retraso de \texttt{OUT} y necesidad de cruces homólogos del mismo ciclo \textbf{(1)}. \textit{(Verificación interna: para un RC ideal con $|H|=0.8$, $x = \sqrt{1/0.8^2 - 1} = 0.75$ y $-\arctan(0.75) = -36.8699^\circ$; diferencia $\approx 0.015^\circ$ por redondeo de $\Delta t$.)}
+    \item[\textbf{P4c (2 pts):}] Frecuencia de \texttt{OUT}: $125\,\mathrm{Hz}$ ($1/8.00\,\mathrm{ms}$) \textbf{(1)}; la razón de amplitudes no altera la frecuencia, y el retraso con atenuación concuerda cualitativamente con un RC pasabajos \textbf{(1)}.
+    \item[\textbf{P4d (2 pts):}] Tabla declarada explícitamente como sintética, no adquisición física \textbf{(1)}; dos metadatos o registros trazables (p. ej., modelo/ID de osciloscopio, fecha, escalas V/div y Time/div, tipo/atenuación de sonda, archivo original, estación/grupo) \textbf{(0.5 c/u)}.
+\end{itemize}
+
+% =========================================================================
+% MAPA DE ERRORES Y ACCIONES DE CORRECCIÓN
+% =========================================================================
+\section*{Mapa de Errores Observables y Acciones de Corrección}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\noindent
+\begin{tabularx}{\textwidth}{@{}p{4.3cm} c X@{}}
+    \toprule
+    \textbf{Error observable} & \textbf{Bloque} & \textbf{Interpretación / criterio de corrección} \\
+    \midrule
+    $\omega$ en Hz, $f$ en rad/s & P1/P3 & Penalizar conversión y unidades una vez; preservar método posterior coherente \\
+    Fasor RMS aunque se exige pico & P1/P3 & Penalizar convención; no volver a penalizar conversión correcta basada en ese fasor \\
+    $Z_C = j\omega C$ & P1/P2 & Error de modelo (es admitancia); valorar pasos independientes correctos \\
+    Signo de fase capacitiva positivo & P1/P3 & Separar puntuación de módulo y de fase \\
+    Salida colocada sobre $R$ & P2 & Error de topología, cambia $H$; revisar validez de todo el desarrollo \\
+    Copiar $H$ sin KVL & P2 & Respuesta final conocida no sustituye deducción solicitada \\
+    $f_c = 1/(RC)$ en Hz & P3 & Confunde $\omega_c$ y $f_c$; respetar error arrastrado cuando consistente \\
+    Sumar fase sin fase de entrada & P3 & Diferenciar fase de $H$ de fase absoluta de \texttt{OUT} \\
+    $\varphi = +36.855^\circ$ para retraso & P4 & Descuento de signo; conservar cálculo temporal si es correcto \\
+    $f_{\text{out}} = 100\,\mathrm{Hz}$ por ganancia $0.8$ & P4 & Confunde amplitud y frecuencia \\
+    Sintético presentado como medido & P4 & Error de trazabilidad; no inventar comprobantes \\
+    \bottomrule
+\end{tabularx}}
+
+\end{document}

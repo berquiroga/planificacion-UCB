@@ -1,0 +1,151 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.7cm, top=1.9cm, bottom=1.8cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\newcommand{\phasor}[1]{\widetilde{#1}}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} $\mid$ Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-121 Circuitos Electrónicos I $\mid$ Solucionario Guía de Estudio}
+\lfoot{Gestión 2-2026 $\mid$ Documento de autoestudio}
+\rfoot{Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{IMT-121 — SOLUCIONARIO DESARROLLADO DE LA GUÍA DE ESTUDIO}]
+  \centering
+  \textbf{Documento de autoestudio:} utilizar \textbf{después} de resolver la guía de estudio.\\
+  \footnotesize\textit{No es el solucionario del examen final ni contiene sus resultados. Casos enteramente hipotéticos.}
+\end{tcolorbox}
+
+\section*{E1 — Análisis nodal}
+
+Potenciales conocidos: $V_S = +15\,\mathrm{V}$ y $\texttt{GND} = 0\,\mathrm{V}$; incógnitas: $V_a$ y $V_b$.
+KCL en \texttt{a} y \texttt{b} (corrientes salientes):
+\[
+  \frac{V_a - 15}{2000} + \frac{V_a}{4000} + \frac{V_a - V_b}{2000} = 0, \qquad
+  \frac{V_b - V_a}{2000} + \frac{V_b}{4000} = 0.
+\]
+Multiplicando por $4000$: $5V_a - 2V_b = 30$ y $-2V_a + 3V_b = 0$. De la segunda, $V_b = \frac{2}{3}V_a$; sustituyendo en la primera:
+\[
+  5V_a - \frac{4}{3}V_a = 30 \implies \frac{11}{3}V_a = 30 \implies \mathbf{V_a = \frac{90}{11} \approx 8.1818\,\mathrm{V}}, \qquad \mathbf{V_b = \frac{60}{11} \approx 5.4545\,\mathrm{V}}.
+\]
+Corriente por $R_3$ de \texttt{a} hacia \texttt{b}: $I_{R3} = (V_a - V_b)/R_3 = (30/11)/2000 = \mathbf{1.3636\,\mathrm{mA}}$.
+
+\textbf{Verificación KCL:} en \texttt{a}, desde la fuente entran $(15 - 90/11)/2\,\mathrm{k\Omega} \approx 3.4091\,\mathrm{mA}$; hacia $R_2$ salen $(90/11)/4\,\mathrm{k\Omega} \approx 2.0455\,\mathrm{mA}$ y hacia $R_3$ salen $1.3636\,\mathrm{mA}$ (suma $= 3.4091\,\mathrm{mA}$). En \texttt{b}, entran $1.3636\,\mathrm{mA}$ por $R_3$ y salen $V_b/4\,\mathrm{k\Omega} \approx 1.3636\,\mathrm{mA}$ hacia \texttt{GND}. Conectar $R_L$ cambia las ecuaciones porque añade corriente desde \texttt{b} hacia \texttt{GND}. \textbf{Resultados a retener:} $V_a \approx 8.182\,\mathrm{V}$, $V_b \approx 5.455\,\mathrm{V}$, $I_{R3} \approx 1.364\,\mathrm{mA}$.
+
+\section*{E2 — Thévenin del circuito E1}
+
+Con el puerto exterior abierto, $V_{\text{th}} = V_b = 60/11 \approx \mathbf{5.4545\,\mathrm{V}}$. Anulando la fuente ideal de $15\,\mathrm{V}$ (cortocircuito):
+\[
+  R_1 \parallel R_2 = \frac{2\times 4}{2+4} = \frac{4}{3}\,\mathrm{k\Omega}, \qquad
+  R_3 + (R_1 \parallel R_2) = 2 + \frac{4}{3} = \frac{10}{3}\,\mathrm{k\Omega}, \qquad
+  R_{\text{th}} = \frac{(10/3)\times 4}{(10/3) + 4} = \mathbf{\frac{20}{11}\,\mathrm{k\Omega} \approx 1.8182\,\mathrm{k\Omega}}.
+\]
+Con $R_L = 5\,\mathrm{k\Omega}$:
+\[
+  V_L = \frac{60}{11}\cdot\frac{5}{5 + 20/11} = \mathbf{4.00\,\mathrm{V}}, \qquad
+  I_L = \frac{4}{5000} = \mathbf{0.800\,\mathrm{mA}}, \qquad
+  P_L = \frac{4^2}{5000} = \mathbf{3.20\,\mathrm{mW}}.
+\]
+La tensión cargada es menor que $V_{\text{th}}$ por la caída sobre $R_{\text{th}}$. Comprobación directa con KCL: añadir $V_b/5\,\mathrm{k\Omega}$ en el nodo \texttt{b} produce $V_b = 4\,\mathrm{V}$.
+
+\section*{E3 — Máxima transferencia}
+
+Circuito abierto en \texttt{p}: $V_{\text{th}} = 10\cdot\frac{3}{2+3} = \mathbf{6\,\mathrm{V}}$. Con fuente anulada: $R_{\text{th}} = R_1\parallel R_2 = \frac{2\times 3}{2+3} = \mathbf{1.20\,\mathrm{k\Omega}}$.
+Potencia máxima para $R_L = R_{\text{th}} = \mathbf{1.20\,\mathrm{k\Omega}}$: $V_L = 6\cdot\frac{1.2}{1.2+1.2} = 3\,\mathrm{V}$, $P_{\max} = 3^2/1200 = \mathbf{7.50\,\mathrm{mW}}$.
+Para $R_L = 2.40\,\mathrm{k\Omega}$: $V_L = 6\cdot\frac{2.4}{1.2+2.4} = \mathbf{4\,\mathrm{V}}$, $P_L = 4^2/2400 = \mathbf{6.667\,\mathrm{mW}}$. Aunque $V_L$ sube, la potencia disminuye porque el aumento de $R_L$ predomina en $P = V_L^2/R_L$. No usar $V_{\text{th}}^2/R_L$ con carga conectada.
+
+\section*{E4 — Transitorio RC}
+
+Por continuidad ideal, $V_i = v_C(0^+) = v_C(0^-) = \mathbf{2\,\mathrm{V}}$. En estado estacionario CC, $C$ es circuito abierto y $V_f = \mathbf{8\,\mathrm{V}}$. Con fuente desactivada: $R_{\text{eq}} = R_{\text{th}} + R_s = 1.5 + 0.5 = \mathbf{2.0\,\mathrm{k\Omega}}$, luego $\tau = 2000\times 5\times 10^{-6} = \mathbf{0.010\,\mathrm{s} = 10\,\mathrm{ms}}$.
+\[
+  v_C(t) = 8 + (2 - 8)e^{-t/0.010} = \mathbf{8 - 6\,e^{-t/0.010}\,\mathrm{V}} \quad (t\text{ en segundos}).
+\]
+Evaluaciones: $v_C(10\,\mathrm{ms}) = 8 - 6e^{-1} = \mathbf{5.7927\,\mathrm{V}}$; $v_C(20\,\mathrm{ms}) = 8 - 6e^{-2} = \mathbf{7.1880\,\mathrm{V}}$.
+Para completar el 90\% del \textbf{cambio de $6\,\mathrm{V}$}, queda pendiente el 10\%: $e^{-t/\tau} = 0.1 \implies t = \tau\ln(10) = \mathbf{23.026\,\mathrm{ms}}$ (en ese instante $v_C = 2 + 0.9\times 6 = 7.4\,\mathrm{V}$). La curva crece monótonamente de $2\,\mathrm{V}$ a $8\,\mathrm{V}$ sin saltar en $t = 0$.
+
+\section*{E5 — Filtro RC y senoide}
+
+De $v_{\text{in}}(t) = 4\cos(1000\pi t - 20^\circ)\,\mathrm{V}$: $\omega = 1000\pi\,\mathrm{rad/s}$, $f = \omega/(2\pi) = \mathbf{500\,\mathrm{Hz}}$, fasor pico $\phasor{V}_{\text{in}} = \mathbf{4\angle(-20^\circ)\,\mathrm{V}}$.
+Con $C = 220\times 10^{-9}\,\mathrm{F}$: $Z_C = 1/(j\omega C) = -j/(1000\pi\cdot 220\times 10^{-9}) \approx \mathbf{-j\,1446.86\,\Omega}$.
+Divisor: $H = Z_C/(R + Z_C) = 1/(1 + j\omega RC)$ al multiplicar numerador y denominador por $j\omega C$.
+\[
+  \tau = 2200\times 220\times 10^{-9} = \mathbf{0.484\,\mathrm{ms}}, \qquad
+  f_c = \frac{1}{2\pi\tau} = \mathbf{328.833\,\mathrm{Hz}}, \qquad
+  x = \frac{500}{328.833} = \mathbf{1.52053}.
+\]
+\[
+  |H| = \frac{1}{\sqrt{1+x^2}} = \mathbf{0.549483}, \qquad
+  \varphi_H = -\arctan(x) = \mathbf{-56.6685^\circ}.
+\]
+Pico de salida $V_{\text{out},m} = 4\times 0.549483 = \mathbf{2.19793\,\mathrm{V}}$; fase absoluta $\varphi_{\text{out}} = -20^\circ - 56.6685^\circ = \mathbf{-76.6685^\circ}$:
+\[
+  \mathbf{v_{\text{out}}(t) = 2.198\cos(1000\pi t - 76.668^\circ)\,\mathrm{V}}.
+\]
+La frecuencia sigue siendo $500\,\mathrm{Hz}$. Al aumentar mucho $f$, $|H|$ disminuye y $\varphi_H \to -90^\circ$.
+
+\section*{E6 — Selección por dos condiciones}
+
+Con $C = 330\,\mathrm{nF}$: $f_{c,A} = 1/[2\pi(1000)(330\times 10^{-9})] \approx \mathbf{482.29\,\mathrm{Hz}}$ y $f_{c,B} = 1/[2\pi(4700)(330\times 10^{-9})] \approx \mathbf{102.62\,\mathrm{Hz}}$.
+
+\begin{center}
+\small
+\begin{tabular}{lrrl}
+  \toprule
+  \textbf{Frecuencia} & \textbf{Ganancia A} & \textbf{Ganancia B} & \textbf{Requisito} \\
+  \midrule
+  $100\,\mathrm{Hz}$ & $0.97917$ & $0.71617$ & $\ge 0.95$ \\
+  $1000\,\mathrm{Hz}$ & $0.43441$ & $0.10208$ & $\le 0.50$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Elegir A:} satisface ambos criterios; B atenúa más la frecuencia no deseada, pero suprime demasiado la señal útil.
+\textbf{Verificación simulada:} representar fuentes y $C$ idénticos en ambos filtros, barrer frecuencia y observar $V(\text{out})/V(\text{in})$ en $100$ y $1000\,\mathrm{Hz}$.
+\textbf{Verificación física futura:} medir CH1/CH2 a ambas frecuencias, obtener $V_{pp}$ y comprobar $|H|$, verificando antes seguridad, instrumento y capacitor no polarizado. Posibles discrepancias: tolerancia real R/C, impedancia de fuente, carga de sondas o errores de amplitud. Los cuatro valores calculados son \textbf{predicciones}, no resultados experimentales.
+
+\section*{E7 — Procesamiento y evidencia}
+
+$|H| = 1.36/2.00 = \mathbf{0.680}$; $f = 1/0.004 = \mathbf{250\,\mathrm{Hz}}$; $\varphi_H = -360^\circ \times (0.600/4.00) = \mathbf{-54.0^\circ}$.
+Si la fase absoluta de la entrada es $+15^\circ$, la fase absoluta de salida sería $15^\circ - 54^\circ = \mathbf{-39^\circ}$, no $-54^\circ$, porque $\varphi_H$ es una fase \textbf{relativa}.
+Para afirmar que es medición se exigen condiciones y procedencia comprobables: configuración y valores montados, fecha/estación, registro auténtico de CH1 y CH2, escalas, cursores homólogos, frecuencia, $V_{pp}$ y trazabilidad de operadores. Si procede de LTspice, rotular \textbf{SIMULACIÓN} con parámetros y configuración; nunca etiquetar como MEDICIÓN FÍSICA.
+
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue, title=\textbf{Errores frecuentes y cómo corregirlos}]
+  \footnotesize
+  \begin{itemize}\setlength\itemsep{1.5pt}
+    \item \textbf{KCL:} un signo incorrecto altera ambos nodos; comprobar con corrientes independientes al final.
+    \item \textbf{Thévenin:} quitar solamente la carga externa, no resistencias internas; una fuente ideal de tensión anulada es cortocircuito.
+    \item \textbf{RC:} valor inicial conservado inmediatamente tras conmutar; $R_{\text{eq}}$ incluye todas las resistencias relevantes posconmutación.
+    \item \textbf{Fasores:} distinguir pico, eficaz y pico a pico; conservar referencia coseno.
+    \item \textbf{Filtro:} $Z_C = 1/(j\omega C)$, no $j\omega C$ (que es admitancia).
+    \item \textbf{Ángulos:} usar modo grados y sumar la fase del filtro a la fase inicial de entrada.
+    \item \textbf{Decisión:} comprobar \textbf{cada} restricción, no elegir por un único resultado.
+    \item \textbf{Evidencia:} cálculo y simulación no equivalen a mediciones propias.
+  \end{itemize}
+\end{tcolorbox}
+
+\textbf{Control editorial y fuente:} El desarrollo responde al alcance de \texttt{content-spec-\allowbreak evaluacion-final-\allowbreak imt121-v2(1).md} y del paquete de evaluación final, \textbf{sin reproducir sus números ni sus preguntas}. Los contenidos se basan en teoría estándar de Kirchhoff, Thévenin, RC temporal y fasores de primer orden; no se asignan referencias bibliográficas inexistentes ni se presentan datos hipotéticos como evidencia física. El formulario definitivo y las condiciones de uso en el examen final deben ratificarse institucionalmente.
+
+\end{document}
