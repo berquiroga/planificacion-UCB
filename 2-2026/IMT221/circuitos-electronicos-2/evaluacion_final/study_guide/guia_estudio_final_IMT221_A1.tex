@@ -1,0 +1,122 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.7cm, top=1.9cm, bottom=1.8cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} $\mid$ Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-221 $\mid$ Guía de Estudio Autónoma (A1)}
+\lfoot{Material de práctica — No es el examen final}
+\rfoot{Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{A1 — IMT-221: GUÍA DE ESTUDIO AUTÓNOMO PARA LA EVALUACIÓN FINAL INTEGRADORA}]
+  \centering
+  \textbf{Universidad Católica Boliviana ``San Pablo'' — Sede Tarija} \quad$\cdot$\quad \textbf{IMT-221}\\
+  \footnotesize\textbf{Modalidad aprobada por el docente:} examen final individual, \textbf{100\% teórico y escrito}, con calculadora y formulario común.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue!70, boxrule=0.5pt]
+  \footnotesize
+  \textbf{Carácter:} este cuadernillo es una \textbf{práctica}, no el examen definitivo. Los parámetros de los ejercicios son \textbf{hipotéticos} para estudiar; no constituyen mediciones ni características garantizadas de circuitos construidos.\\
+  \textbf{Tiempo sugerido:} 100--130 minutos para los cinco problemas; revisa con el solucionario separado (A2) después de un intento individual. Puedes utilizar el formulario común (A3) y calculadora científica.
+\end{tcolorbox}
+
+\section*{Qué estudiar y cómo organizarte}
+
+La evaluación relaciona Hito 1 (puente NTC y Twin-T \textit{notch}), Hito 2 (In-Amp), Lab 5 (diodo y rectificador de precisión) y Lab 6 (filtro Sallen--Key). \textbf{En la guía de Hito 1 hay una portadora de $10\,\mathrm{kHz}$ y ruido de $50\,\mathrm{Hz}$; el filtro de Lab 6 es un pasa-bajos de aproximadamente $10\,\mathrm{Hz}$, no un filtro para dejar pasar directamente la portadora.} La integración exige pensar qué señal ingresa a cada bloque y cómo se prepara la salida de medida.
+
+\textbf{Estrategia de resolución:} (1) dibuja nodos y referencias; (2) identifica señal útil, banda, modo común e interferencia; (3) especifica modelo y supuestos; (4) calcula con unidades; (5) interpreta; (6) di qué prueba faltaría para afirmar un resultado físico. Marca cualquier dato como \textit{dado, predicho, simulado o medido}.
+
+\section*{Ejercicio 1 — Hito 1: ¿qué sucede al conectar el \textit{notch}? \hfill {\normalsize\normalfont(20 min)}}
+
+Se trabaja con un equivalente de Thévenin \textbf{hipotético} del puente de Wheatstone a una frecuencia de interés: tensión de circuito abierto de $150\,\mathrm{mV}$ pico e impedancia real aproximada de $7{,}5\,\mathrm{k\Omega}$. A esa misma frecuencia, la impedancia de entrada aproximada de la etapa conectada vale $5{,}0\,\mathrm{k\Omega}$. La cadena transporta una portadora de $10\,\mathrm{kHz}$ y está expuesta a ruido de $50\,\mathrm{Hz}$.
+\begin{enumerate}\setlength\itemsep{1.5pt}
+  \item Calcula la amplitud pico recibida por la etapa siguiente y el factor de carga $K_L$ en $\mathrm{V/V}$.
+  \item Expresa la pérdida por carga en $\mathrm{dB}$, relativa a la tensión de Thévenin.
+  \item Explica qué función realiza el Twin-T y por qué esta conexión pasiva puede alterar la amplitud útil.
+  \item Propón dos medidas que distinguirían una pérdida por carga de un error de sintonización del \textit{notch}. No presentes los números del ejercicio como mediciones del grupo.
+\end{enumerate}
+
+\section*{Ejercicio 2 — Hito 2: In-Amp y modo común \hfill {\normalsize\normalfont(20 min)}}
+
+Para un modelo lineal didáctico, $v_o = A_d v_d + A_{\text{cm}} v_{\text{cm}} + V_{\text{os}}$, con $A_d = 25\,\mathrm{V/V}$, $A_{\text{cm}} = 0{,}010\,\mathrm{V/V}$, $V_{\text{os}} = 0\,\mathrm{V}$. Un par de entradas, respecto a la misma referencia, tiene $v_+ = 1{,}006\,\mathrm{V}$, $v_- = 0{,}994\,\mathrm{V}$. El enunciado supone que la salida permanece en región lineal.
+\begin{enumerate}\setlength\itemsep{1.5pt}
+  \item Calcula $v_d$, $v_{\text{cm}}$ y las contribuciones diferencial y común a $v_o$.
+  \item Calcula $\mathrm{CMRR}$ en $\mathrm{dB}$.
+  \item Las entradas cambian a $v_+ = 1{,}010\,\mathrm{V}$ y $v_- = 0{,}990\,\mathrm{V}$. Calcula la nueva salida y estima $A_d$ por variaciones incrementales.
+  \item ¿Qué límites del circuito real faltaría verificar antes de convertir estos cálculos en una predicción fiable de hardware? ¿Una salida de banco coincide automáticamente con la ganancia calculada?
+\end{enumerate}
+
+\section*{Ejercicio 3 — Lab 5: diodo convencional y superdiodo \hfill {\normalsize\normalfont(20 min)}}
+
+Dos rectificadores de media onda positiva reciben $v_i(t) = 0{,}25\sin(2\pi\cdot 100t)\,\mathrm{V}$. El convencional se aproxima mediante $v_{o,D} = \max(v_i - V_\gamma, 0)$ con $V_\gamma = 0{,}40\,\mathrm{V}$ \textbf{solo para este modelo ficticio}. El segundo es un superdiodo no inversor idealizado, con salida interna del operacional $v_a$, diodo entre $v_a$ y la salida rectificada $v_{o,P}$, y entrada inversora sensando $v_{o,P}$.
+\begin{enumerate}\setlength\itemsep{1.5pt}
+  \item Calcula el pico de la salida convencional y el pico idealizado del rectificador de precisión.
+  \item Para $v_i > 0$ y $v_i < 0$, indica conducción del diodo, apertura/cierre del lazo y comportamiento esperado de $v_a / v_{o,P}$.
+  \item Explica por qué no puede suponerse $v_+ = v_-$ en ambos semiciclos.
+  \item Un compañero propone conectar el rectificador de precisión empleado a $100\,\mathrm{Hz}$ directamente a la portadora de $10\,\mathrm{kHz}$ del puente: ¿qué información falta para garantizar que funcione como detector de amplitud? ¿Bastaría comprobar el \textit{slew rate}?
+\end{enumerate}
+
+\section*{Ejercicio 4 — Lab 6: frecuencia, $Q$, Bode y compatibilidad \hfill {\normalsize\normalfont(25--30 min)}}
+
+Se ofrece como \textbf{modelo ideal didáctico} un filtro pasa-bajos Sallen--Key de ganancia unitaria (entrada inversora conectada a la salida). Sus componentes son $R_1 = R_2 = 20\,\mathrm{k\Omega}$, $C_1 = C_2 = 1\,\mu\mathrm{F}$, con la topología correcta de la guía revisada: $V_{\text{in}}$--$R_1$--$x$--$R_2$--$y$, $C_2$ de $y$ a tierra, $C_1$ de $x$ a la salida y $y$ a la entrada no inversora. Supón operacional ideal y condiciones lineales.
+\begin{enumerate}\setlength\itemsep{1.5pt}
+  \item Escribe $H(s)$ para la topología y calcula $\omega_0$, $f_0$ y $Q$.
+  \item ¿Es Butterworth? Determina la ganancia y fase en $f = f_0$.
+  \item Calcula $f_{-3\,\mathrm{dB}}$ del sistema ideal y explica por qué no coincide con $f_0$.
+  \item Calcula la ganancia ideal a $50\,\mathrm{Hz}$ en $\mathrm{dB}$. ¿Una sola sección satisface una reducción superior a $40\,\mathrm{dB}$ a esa frecuencia en este modelo?
+  \item Estima la ganancia ideal a $10\,\mathrm{kHz}$. ¿Qué ocurriría si conectaras el filtro \textit{directamente} a la portadora del Hito 1? \textbf{No interpretes el valor numérico ideal como una especificación de atenuación física de un LM358N a $10\,\mathrm{kHz}$.}
+\end{enumerate}
+
+\section*{Ejercicio 5 — Caso integrador: diagnóstico y rediseño \hfill {\normalsize\normalfont(20--30 min)}}
+
+Un grupo propone la cadena:
+\begin{center}
+  \footnotesize\texttt{Puente NTC excitado a 10 kHz} $\rightarrow$ \texttt{Twin-T 50 Hz} $\rightarrow$ \texttt{In-Amp} $\rightarrow$ \texttt{Sallen--Key LP de $\sim$10 Hz} $\rightarrow$ \texttt{superdiodo Lab 5} $\rightarrow$ \texttt{voltímetro}
+\end{center}
+La meta es recuperar una variable asociada a \textbf{cambios lentos de temperatura}, sin pérdida arbitraria de la información del puente, frente a interferencia de $50\,\mathrm{Hz}$. Los circuitos \textbf{no han sido demostrados conjuntamente}.
+\begin{enumerate}\setlength\itemsep{1.5pt}
+  \item Señala al menos \textbf{tres riesgos o incompatibilidades} y explica su mecanismo.
+  \item Redibuja una \textbf{arquitectura candidata de bloques}, sin diseñar desde cero un demodulador. Ubica un paso explícito de \textit{recuperación/detección de amplitud} y justifica dónde tiene sentido el pasa-bajos lento.
+  \item Explica qué verificaciones serían necesarias para decidir la ubicación del Twin-T frente al In-Amp y/o la detección; no existe un orden automáticamente correcto para todas las señales.
+  \item Propón \textbf{cuatro pruebas} con entrada conocida, salida esperada y evidencia a registrar. Incluye: carga, ganancia, respuesta del detector a $10\,\mathrm{kHz}$ y comportamiento del pasa-bajos después de recuperar una señal lenta.
+  \item Distingue entre ``circuito construido'', ``simulación compatible'', ``etapa física medida'' y ``cadena completa validada''.
+\end{enumerate}
+
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue, title=\textbf{Autochequeo antes del examen y alcance}]
+  \footnotesize
+  \begin{itemize}\setlength\itemsep{1.5pt}
+    \item ¿Mi solución declara qué frecuencias transporta cada señal y qué función realiza cada etapa?
+    \item ¿Distingo ganancia de voltaje de calidad de medida, y rechazo de $50\,\mathrm{Hz}$ de rechazo de $10\,\mathrm{kHz}$?
+    \item ¿Uso $\mathrm{dB}$ con razón de amplitudes y unidades consistentes?
+    \item ¿Sé cuándo es legítimo escribir $v_+ \approx v_-$ y cuándo el lazo está abierto?
+    \item ¿Evito atribuir a un LM358N real resultados de un modelo ideal?
+    \item ¿Mi rediseño identifica qué falta comprobar sin exigir contenidos de PID ni control térmico?
+  \end{itemize}
+  \textbf{Alcance:} no se requerirán PID, margen de fase de control, osciladores, clase AB, cálculo térmico ni la construcción física de un PFI en esta evaluación teórica. El examen real utilizará otro caso o valores diferentes.
+\end{tcolorbox}
+
+\end{document}

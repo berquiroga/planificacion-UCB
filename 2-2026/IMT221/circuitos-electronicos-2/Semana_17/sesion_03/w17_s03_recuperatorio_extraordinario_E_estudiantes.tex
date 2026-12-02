@@ -1,0 +1,257 @@
+\PassOptionsToPackage{table,xcdraw}{xcolor}
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage{tgcursor}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, positioning, arrows.meta}
+\usepackage[american]{circuitikz}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.6cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+\setlength{\headheight}{16pt}
+\setlength{\emergencystretch}{2em}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{neutralbg}{RGB}{246, 248, 251}
+\definecolor{warnamber}{RGB}{180, 100, 0}
+\definecolor{amberbg}{RGB}{255, 250, 238}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textbf{IMT-221 --- Circuitos Electrónicos II}}
+\chead{Recuperatorio Extraordinario EC2 (Forma E)}
+\rhead{27/11/2026}
+\cfoot{\footnotesize Página \thepage\ de \pageref{LastPage} \quad|\quad Versión E --- Instrumento de 100 puntos}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{center}
+    {\large\textbf{\textcolor{ucbblue}{Universidad Católica Boliviana ``San Pablo'' --- Sede Tarija}}}\\[0.08cm]
+    {\Large\textbf{IMT-221 --- Circuitos Electrónicos II}}\\
+    {\normalsize\textbf{Segundo Recuperatorio Extraordinario EC2} \quad$\cdot$\quad viernes 27 de noviembre de 2026 \quad$\cdot$\quad \textbf{Versión E}}
+\end{center}
+
+\begin{tcolorbox}[colback=neutralbg, colframe=ucbblue, boxrule=0.8pt, arc=1.5mm, left=6pt, right=6pt, top=5pt, bottom=5pt]
+    \small
+    \renewcommand{\arraystretch}{1.42}
+    \begin{tabularx}{\textwidth}{@{}lX lX@{}}
+        \textbf{Nombre y apellidos:} & \hrulefill\\
+        \textbf{Duración propuesta:} & \texttt{90 minutos} {\scriptsize(confirmar normativa)} & \textbf{Versión:} & \textbf{E} \quad (Total: \textbf{100 puntos}, $4 \times 25$) \\
+        \textbf{Calculadora:} & \texttt{Científica} & \textbf{Material:} & Formulario EC2 suministrado \\
+    \end{tabularx}
+    \vspace{0.12cm}
+    \hrule
+    \vspace{0.12cm}
+    \footnotesize
+    \textbf{Caso integrador --- Módulo de acondicionamiento de un sensor de presión oscilante:} Un módulo experimental se organiza como \textbf{sensor diferencial $\to$ In-Amp $\to$ amplificador no inversor $\to$ rectificador de precisión $\to$ filtro pasa-bajos Sallen--Key}. Debe identificar qué afirmaciones son correctas, qué pruebas no son viables y qué información falta. Cada tarea incluye datos de referencia propios para resolverse de forma independiente. Las pruebas y valores son \textbf{ficticios/autocontenidos} y no describen circuitos reales del curso.\\[2pt]
+    \textbf{Importante:} la salida rectificada \textbf{no} es una sola senoide; el barrido Bode de la etapa final se obtiene mediante una \textbf{fuente sinusoidal independiente conectada directamente a la entrada del filtro}. No calcular la salida total del sistema para una forma de onda rectificada mediante una sola magnitud $|H(j\omega)|$.
+\end{tcolorbox}
+
+% V1 adaptado a Caso E
+\begin{center}
+\begin{tikzpicture}[>=Stealth, thick, scale=0.84, transform shape,
+    blk/.style={draw=ucbblue, fill=neutralbg, rounded corners=2pt, minimum width=2.45cm, minimum height=0.95cm, align=center, font=\scriptsize\bfseries}]
+    \node[blk] (s)  at (0,0)    {Sensor de\\presión};
+    \node[blk] (ia) at (3.2,0)  {E1: Etapa\\In-Amp};
+    \node[blk] (oa) at (6.4,0)  {E2: Op-amp\\no inversor};
+    \node[blk] (rc) at (9.6,0)  {E3: Rectificador\\(D vs. P)};
+    \node[blk] (sk) at (13.0,0) {E4: Filtro\\Sallen--Key};
+    \draw[->] (s)  -- (ia);
+    \draw[->] (ia) -- (oa);
+    \draw[->] (oa) -- (rc);
+    \draw[->] (rc) -- (sk);
+    \node[draw=warnamber, fill=amberbg, rounded corners=2pt, font=\tiny, align=center, text width=4.6cm] (bode) at (11.3, -1.25) {%
+        \textbf{Inyección independiente para E4:} senoide pura directo a entrada del filtro (no aplicar $|H|$ a la señal rectificada).
+    };
+    \draw[->, warnamber, dashed] (bode.north east) -- (sk.south);
+\end{tikzpicture}
+\end{center}
+
+% =========================================================================
+% E1 — IN-AMP ANTE PERTURBACIÓN COMÚN (25 PTS)
+% =========================================================================
+\section*{E1 --- Comprobación del In-Amp ante perturbación común (25 puntos)}
+
+En un instante de ensayo, el sensor entrega $v_+ = 1.010\,\mathrm{V}$ y $v_- = 0.990\,\mathrm{V}$ respecto de $0\,\mathrm{V}$. Modelo lineal hipotético del In-Amp: $A_d = 80\,\mathrm{V/V}$, $A_{cm} = 0.020\,\mathrm{V/V}$, $V_{\mathrm{offset}} = 0$. Luego aparece una interferencia que suma \textbf{$+0.30\,\mathrm{V}$ a ambas entradas}, sin cambiar la componente diferencial. El intervalo de salida lineal disponible declarado para el bloque es $\pm 3.0\,\mathrm{V}$.
+
+\begin{center}
+    \begin{tikzpicture}[>=stealth, thick, scale=0.86, transform shape]
+        \draw[fill=neutralbg, draw=ucbblue, rounded corners=2pt] (0,0) rectangle (4.2,2.2);
+        \node[align=center, font=\small\bfseries, text=ucbblue] at (2.1, 1.45) {Bloque In-Amp (lineal)};
+        \node[align=center, font=\scriptsize] at (2.1, 0.55) {$v_o = A_d v_d + A_{cm} v_{cm}$};
+        \draw[->] (-2.2, 1.65) node[left, font=\scriptsize]{$v_+ = 1.010\,\mathrm{V}\;(+\,0.30\,\mathrm{V})$} -- (0, 1.65) node[right, font=\footnotesize]{$+$};
+        \draw[->] (-2.2, 0.55) node[left, font=\scriptsize]{$v_- = 0.990\,\mathrm{V}\;(+\,0.30\,\mathrm{V})$} -- (0, 0.55) node[right, font=\footnotesize]{$-$};
+        \draw[->] (4.2, 1.1) -- (5.6, 1.1) node[right]{$v_o$};
+        \draw (2.1, 0) -- (2.1, -0.5) node[ground]{};
+        \node[draw=black!40, fill=white, rounded corners, font=\scriptsize, align=left] at (8.3, 1.1) {%
+            $A_d = 80\,\mathrm{V/V}$, $A_{cm} = 0.020\,\mathrm{V/V}$\\
+            $V_{\mathrm{offset}} = 0\,\mathrm{V}$\\
+            Salida lineal: $\pm 3.0\,\mathrm{V}$
+        };
+    \end{tikzpicture}
+\end{center}
+
+\begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item Hallar $v_d$, $v_{cm}$ y $v_o$ antes de la perturbación, separando aportes. \hfill \textbf{(8 pts)}
+    \item Hallar $v_d$, $v_{cm}$ y $v_o$ después; calcular $\Delta v_o$ e indicar si el límite de excursión de $\pm 3.0\,\mathrm{V}$ se sobrepasa. \hfill \textbf{(8 pts)}
+    \item Calcular $\mathrm{CMRR}$ en escala lineal y en $\mathrm{dB}$. \hfill \textbf{(5 pts)}
+    \item Un compañero afirma: ``la interferencia común se cancela exactamente porque las dos entradas crecieron lo mismo''. Evaluar la afirmación bajo el modelo y mencionar una comprobación necesaria para una etapa física. \hfill \textbf{(4 pts)}
+\end{enumerate}
+
+\noindent{\footnotesize\textit{\textbf{Referencia independiente para E2:} la entrada al amplificador es una senoide de $0.80\,\mathrm{V_p}$ sin offset, bajo un ensayo distinto del estado DC de E1; no se requiere utilizar $v_o$ de E1.}}
+
+% =========================================================================
+% E2 — SELECCIÓN DE RÉGIMEN PARA OP-AMP REAL (25 PTS)
+% =========================================================================
+\section*{E2 --- Selección de régimen para un op-amp real (25 puntos)}
+
+El amplificador no inversor tiene $R_f = 20\,\mathrm{k\Omega}$ y $R_g = 10\,\mathrm{k\Omega}$. Modelo hipotético: $f_T = 600\,\mathrm{kHz}$, $\mathrm{SR} = 0.40\,\mathrm{V/\mu s}$, rieles $\pm 6\,\mathrm{V}$ y excursión lineal permitida $\pm 3.0\,\mathrm{V}$. Entrada senoide de $0.80\,\mathrm{V_p}$. Dos modos: modo \textbf{L} a $10\,\mathrm{kHz}$; modo \textbf{H} a $40\,\mathrm{kHz}$.
+
+\begin{center}
+    \begin{circuitikz}[>=stealth, thick, scale=0.84, transform shape]
+        \draw (0,0) node[op amp, yscale=-1] (op) {};
+        \draw (op.+) to[short, -o] ++(-1.6,0) node[left]{$v_i$ ($0.80\,\mathrm{V_p}$)};
+        \draw (op.out) to[short, *-o] ++(1.6,0) node[right]{$v_o$};
+        \draw (op.-) -- ++(-0.5,0) -- ++(0,-1.6) coordinate(ninv);
+        \draw (ninv) to[R, l=$R_g$] ++(0,-1.6) node[ground]{};
+        \node[left, font=\footnotesize] at ([xshift=-0.35cm, yshift=-0.8cm]ninv) {$10\,\mathrm{k\Omega}$};
+        \draw (ninv) to[short, *-] ++(0.6,0) to[R, l=$R_f$] ++(2.2,0) -| (op.out);
+        \node[below, font=\footnotesize] at ([xshift=1.7cm, yshift=-0.35cm]ninv) {$20\,\mathrm{k\Omega}$};
+        \draw (op.down) -- ++(0,0.5) node[above]{\footnotesize $+6\,\mathrm{V}$};
+        \draw (op.up) -- ++(0,-0.5) node[below]{\footnotesize $-6\,\mathrm{V}$};
+        \node[draw=ucbblue!60, fill=neutralbg, rounded corners, font=\scriptsize, align=left] at (5.6, -0.4) {%
+            \textbf{Modelo hipotético:}\\
+            $f_T = 600\,\mathrm{kHz}$, $\mathrm{SR} = 0.40\,\mathrm{V/\mu s}$\\
+            Rieles: $\pm 6\,\mathrm{V}$ $\mid$ Excursión: $\pm 3.0\,\mathrm{V}$\\
+            Modo L: $10\,\mathrm{kHz}$ $\mid$ Modo H: $40\,\mathrm{kHz}$
+        };
+    \end{circuitikz}
+\end{center}
+
+\begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item Hallar ganancia, amplitud de salida ideal y verificar excursión. \hfill \textbf{(7 pts)}
+    \item Hallar el ancho de banda estimado y determinar qué información aporta. \hfill \textbf{(5 pts)}
+    \item Calcular $\mathrm{SR}_{\mathrm{req}}$ para cada modo en $\mathrm{V/\mu s}$. \hfill \textbf{(7 pts)}
+    \item Seleccionar qué modo(s) no incumplen ninguno de los tres chequeos. Una colega propone simplemente ``aumentar los rieles a $\pm 9\,\mathrm{V}$ para arreglar H'': ¿resolvería el problema que detectó? Justificar. \hfill \textbf{(6 pts)}
+\end{enumerate}
+
+\noindent{\footnotesize\textit{\textbf{Referencia independiente para E3:} para probar por separado los rectificadores, se inyecta senoide de $0.80\,\mathrm{V_p}$ y $100\,\mathrm{Hz}$; no se usa la amplitud de E2. Para diagnóstico de muestras, se da la tabla siguiente.}}
+
+% =========================================================================
+% E3 — INVESTIGACIÓN DE RECTIFICACIÓN IMPERFECTA (25 PTS)
+% =========================================================================
+\newpage
+\section*{E3 --- Investigación de una rectificación imperfecta (25 puntos)}
+
+Un rectificador convencional (diodo aproximado $V_\gamma = 0.50\,\mathrm{V}$) y un superdiodo de media onda positiva se alimentan por separado. Se entregan registros \textbf{hipotéticos de muestras simultáneas}, no mediciones reales; ambas salidas poseen carga a tierra.
+
+\begin{center}
+    \begin{minipage}[c]{0.44\textwidth}
+        \centering
+        \footnotesize
+        \begin{tabular}{@{}rrrr@{}}
+            \toprule
+            \textbf{Muestra} & \textbf{$v_i$ (V)} & \textbf{Conv. D (V)} & \textbf{Prec. P (V)} \\
+            \midrule
+            1 & $-0.50$ & $0.00$ & $0.01$ \\
+            2 & $0.00$  & $0.00$ & $0.00$ \\
+            3 & $+0.20$ & $0.00$ & $0.19$ \\
+            4 & $+0.60$ & $0.10$ & $0.57$ \\
+            5 & $+1.00$ & $0.50$ & $0.96$ \\
+            \bottomrule
+        \end{tabular}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[c]{0.53\textwidth}
+        \centering
+        \begin{circuitikz}[>=stealth, thick, scale=0.78, transform shape]
+            \node[font=\footnotesize\bfseries, text=ucbblue] at (2.0, 2.35) {Superdiodo no inversor (Circuito P)};
+            \draw (0.5, 0.7) node[op amp] (op) {};
+            \draw (op.+) to[short, -o] ++(-1.1,0) node[left]{$v_i$};
+            \draw (op.out) to[short, *-] ++(0.5,0) coordinate(va) node[above]{\footnotesize $v_a$} to[D, l=$D_2$] ++(2.0,0) coordinate(vo) to[short, *-o] ++(0.7,0) node[right]{$v_{o,P}$};
+            \node[below, font=\scriptsize] at ([xshift=0.55cm, yshift=-0.15cm]va) {A};
+            \node[below, font=\scriptsize] at ([xshift=1.45cm, yshift=-0.15cm]va) {K};
+            \draw (vo) to[R, l=$R_L$] ++(0,-1.6) node[ground]{};
+            \draw (op.-) -- ++(0,1.0) -| (vo);
+        \end{circuitikz}
+    \end{minipage}
+\end{center}
+
+\begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item Calcular referencia ideal $v_{\mathrm{ref}}[k]$ y \textbf{los dos $E_{\mathrm{MAE}}$ discretos} de cinco muestras. \hfill \textbf{(9 pts)}
+    \item Decidir si D y P cumplen exactamente la media onda ideal, e identificar cuál reproduce mejor la señal pequeña. \hfill \textbf{(4 pts)}
+    \item En términos de $v_a$, diodo y realimentación, explicar por qué P puede mostrar aproximadamente $0\,\mathrm{V}$ de salida en entrada negativa, aunque $v_a$ no sea aproximadamente $0\,\mathrm{V}$. \hfill \textbf{(7 pts)}
+    \item Un técnico observa $+0.01\,\mathrm{V}$ en P con entrada negativa y concluye ``$D_2$ conduce en sentido inverso''. ¿Está demostrada la causa? Proponer \textbf{una} comprobación concreta. \hfill \textbf{(5 pts)}
+\end{enumerate}
+
+\noindent{\footnotesize\textit{\textbf{Referencia independiente para E4:} inyectar senoide pura directamente al filtro; no analizar el contenido armónico de la salida rectificada.}}
+
+% =========================================================================
+% E4 — AUDITORÍA DE UN FILTRO SALLEN-KEY (25 PTS)
+% =========================================================================
+\section*{E4 --- Auditoría de un filtro Sallen--Key (25 puntos)}
+
+Se propone un Sallen--Key seguidor unitario con conexión correcta ($-$) a $v_o$, $R_1 = R_2 = 10\,\mathrm{k\Omega}$, $C_1 = C_2 = 1.0\,\mu\mathrm{F}$. Un estudiante informa que \textbf{la frecuencia de corte de $-3\,\mathrm{dB}$ es $15.9\,\mathrm{Hz}$}, porque encontró allí $f_0$, y que una medida de amplitud $|V_o/V_{\mathrm{in}}| = 0.092$ a $50\,\mathrm{Hz}$ demuestra por sí sola la conformidad de $-40\,\mathrm{dB}$ en la salida física.
+
+\begin{center}
+    \begin{minipage}[c]{0.55\textwidth}
+        \centering
+        \begin{circuitikz}[>=stealth, thick, scale=0.76, transform shape]
+            \draw (0,0) node[left]{$v_{\mathrm{in}}$} to[short, o-] (0.3,0)
+                  to[R, l=$R_1$] (2.3,0) coordinate(nx) node[below=2pt]{\scriptsize $x$}
+                  to[R, l=$R_2$] (4.3,0) coordinate(ny) node[above=2pt]{\scriptsize $y$};
+            \draw (ny) to[C, l_=$C_2$] (4.3,-1.8) node[ground]{};
+            \draw (6.3,-0.49) node[op amp, yscale=-1] (op) {};
+            \draw (ny) to[short, *-] (op.+);
+            \draw (op.out) to[short, *-o] ++(1.1,0) node[right]{$v_o$};
+            \draw (op.-) -- ++(0,-0.85) -| (op.out);
+            \draw (nx) to[short, *-] ++(0,1.4) to[C, l=$C_1$] ++(5.4,0) -| (op.out);
+            \draw (op.down) -- ++(0,0.4) node[above]{\scriptsize $+V_{CC}$};
+            \draw (op.up) -- ++(0,-0.4) node[below]{\scriptsize $-V_{EE}$};
+        \end{circuitikz}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[c]{0.42\textwidth}
+        \centering
+        \footnotesize
+        \textbf{Ensayo hipotético (senoides directas):}\\[3pt]
+        \begin{tabular}{@{}lrrrr@{}}
+            \toprule
+            \textbf{$f$ (Hz)} & 1 & 10 & 20 & 50 \\
+            \midrule
+            \textbf{$|V_o/V_{\mathrm{in}}|$} & $0.996$ & $0.717$ & $0.388$ & $0.092$ \\
+            \bottomrule
+        \end{tabular}\\[3pt]
+        {\scriptsize $R_1 = R_2 = 10\,\mathrm{k\Omega}$, $C_1 = C_2 = 1.0\,\mu\mathrm{F}$}
+    \end{minipage}
+\end{center}
+
+\begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item Determinar $f_0$, $Q$ y $f_{-3\mathrm{dB}}$ con los valores nominales; evaluar la primera afirmación. \hfill \textbf{(9 pts)}
+    \item Obtener \textbf{ganancia en $\mathrm{dB}$ y fase teórica a $10\,\mathrm{Hz}$} usando el modelo $H(s) = 1/(1 + sRC)^2$. \hfill \textbf{(8 pts)}
+    \item Convertir el último cociente de la tabla a $\mathrm{dB}$ y decidir si cumple $-40\,\mathrm{dB}$ a $50\,\mathrm{Hz}$. Explicar por qué una tabla hipotética no acredita el comportamiento físico ni una cascada de cuarto orden. \hfill \textbf{(8 pts)}
+\end{enumerate}
+
+\vspace{0.25cm}
+\begin{center}
+    \rule{0.72\textwidth}{0.4pt}\\[3pt]
+    {\small\textbf{Fin del examen: revisar unidades, justificaciones y que cada resultado corresponda al tipo de señal descrito.}}
+\end{center}
+
+\end{document}

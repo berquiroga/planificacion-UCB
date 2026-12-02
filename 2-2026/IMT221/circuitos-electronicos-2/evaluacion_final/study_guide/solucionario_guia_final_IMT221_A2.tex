@@ -1,0 +1,124 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.7cm, top=1.9cm, bottom=1.8cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} $\mid$ Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-221 $\mid$ Solucionario Guía Autónoma (A2)}
+\lfoot{Documento separado — Solo resuelve la práctica A1}
+\rfoot{Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{A2 — IMT-221: SOLUCIONARIO DESARROLLADO DE LA GUÍA AUTÓNOMA}]
+  \centering
+  \textbf{Documento separado — uso docente o divulgación posterior según decisión.}\\[2pt]
+  \footnotesize\textit{Resuelve exclusivamente la práctica A1; \textbf{no} es el examen final ni su clave. Todos los números son datos hipotéticos en el régimen indicado, no resultados experimentales.}
+\end{tcolorbox}
+
+\section*{Ejercicio 1 — Hito 1}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item Modelo de Thévenin con carga resistiva aproximada a la frecuencia indicada:
+    \[
+      V_{\text{carga}} = V_{\text{Th}}\,\frac{Z_{\text{in}}}{Z_{\text{Th}} + Z_{\text{in}}} = 150\,\mathrm{mV}\cdot\frac{5{,}0}{7{,}5 + 5{,}0} = \mathbf{60\,\mathrm{mV\text{ pico}}}, \qquad
+      K_L = \frac{60}{150} = \mathbf{0{,}40\,\mathrm{V/V}}.
+    \]
+  \item $G_{\text{carga,dB}} = 20\log_{10}(0{,}40) = \mathbf{-7{,}96\,\mathrm{dB}}$ (pérdida relativa al circuito abierto).
+  \item El Twin-T es un filtro de rechazo de banda estrecha (\textit{notch}) centrado alrededor de $50\,\mathrm{Hz}$, destinado a reducir interferencia de red. Su impedancia de entrada depende de la frecuencia y puede cargar al puente: incluso si filtra bien $50\,\mathrm{Hz}$, una cascada no aislada puede reducir señal útil. La portadora de $10\,\mathrm{kHz}$ no tiene por qué permanecer inalterada bajo carga.
+  \item Medidas posibles: (i) medir con el mismo estímulo el puente en circuito abierto y con la etapa conectada, a la frecuencia útil, y obtener $K_L$ físico; (ii) barrer el Twin-T aislado alrededor de $50\,\mathrm{Hz}$, medir posición/profundidad del \textit{notch} y contrastar con barrido al acoplarlo. Las lecturas del instrumento son \texttt{MEDIDO} solo cuando se ejecutan; aquí se propusieron pruebas.
+\end{enumerate}
+\textbf{Error a evitar:} interpretar $-7{,}96\,\mathrm{dB}$ como rechazo de interferencia a $50\,\mathrm{Hz}$; es pérdida por carga a la frecuencia de trabajo del ejemplo.
+
+\section*{Ejercicio 2 — Hito 2}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item $v_d = 1{,}006 - 0{,}994 = \mathbf{0{,}012\,\mathrm{V}}$, $v_{\text{cm}} = (1{,}006 + 0{,}994)/2 = \mathbf{1{,}000\,\mathrm{V}}$. Aportes: $A_d v_d = 25\cdot 0{,}012 = \mathbf{0{,}300\,\mathrm{V}}$ y $A_{\text{cm}} v_{\text{cm}} = 0{,}010\cdot 1{,}000 = \mathbf{0{,}010\,\mathrm{V}}$, resultando $v_o = \mathbf{0{,}310\,\mathrm{V}}$.
+  \item $\mathrm{CMRR}_{\text{dB}} = 20\log_{10}(|25/0{,}010|) = 20\log_{10}(2500) = \mathbf{67{,}96\,\mathrm{dB}}$.
+  \item Con $v_{d,2} = 1{,}010 - 0{,}990 = 0{,}020\,\mathrm{V}$ y $v_{\text{cm},2} = 1{,}000\,\mathrm{V}$: $v_{o,2} = 25\cdot 0{,}020 + 0{,}010 = \mathbf{0{,}510\,\mathrm{V}}$. Ganancia incremental: $A_{d,\text{inc}} = (0{,}510 - 0{,}310)/(0{,}020 - 0{,}012) = 0{,}200/0{,}008 = \mathbf{25\,\mathrm{V/V}}$ (el término común se cancela al mantener $v_{\text{cm}}$).
+  \item Para hardware se requieren \textit{datasheet} exacto, rieles, intervalo de entrada en modo común, excursión de salida bajo carga, compatibilidad de referencias, resistencia real y ancho de banda. Un cociente de una sola medida puede incluir \textit{offset}/modo común y el modelo lineal puede fallar por saturación.
+\end{enumerate}
+\textbf{Error a evitar:} llamar CMRR ``medido'' a una razón de ganancias provistas por un enunciado.
+
+\section*{Ejercicio 3 — Lab 5}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item Modelo convencional: $V_{o,D,p} = \max(0{,}25 - 0{,}40, 0) = \mathbf{0\,\mathrm{V}}$. Superdiodo idealizado: $V_{o,P,p} \approx \mathbf{0{,}25\,\mathrm{V}}$, \textbf{si el operacional y la referencia admiten el intervalo y el lazo conduce}.
+  \item Para $v_i > 0$: el diodo conduce, lazo cerrado, $v_{o,P} \approx v_i$ y salida interna $v_a \approx v_{o,P} + v_D$. Para $v_i < 0$: el diodo bloquea, la realimentación se abre, $v_{o,P} \approx 0$ por carga de salida y $v_a$ puede ir al límite inferior y requerir tiempo de recuperación.
+  \item El cortocircuito virtual solo es justificable con realimentación negativa operativa y margen lineal; durante el semiciclo bloqueado no puede deducirse $v_+ \approx v_-$.
+  \item Se requieren parámetros del CI real a $10\,\mathrm{kHz}$, modelo, alimentación, modo común, excursión, distorsión, tiempo de recuperación de saturación y respuesta al estímulo real de $10\,\mathrm{kHz}$. Verificar $\mathrm{SR}_{\text{req}} \approx 2\pi f V_p$ puede ser necesario pero \textbf{no suficiente}: GBW, apertura intermitente del lazo, recuperación y no linealidad pueden degradar la salida. Lab 5 describe pruebas a $100\,\mathrm{Hz}$, no validación a $10\,\mathrm{kHz}$.
+\end{enumerate}
+\textbf{Error a evitar:} concluir que un experimento a $100\,\mathrm{Hz}$ garantiza desempeño $\times 100$ en frecuencia.
+
+\section*{Ejercicio 4 — Lab 6}
+
+La topología correcta une la entrada inversora \textbf{directamente a la salida}:
+\[
+  H(s) = \frac{1}{1 + s C_2(R_1 + R_2) + s^2 R_1 R_2 C_1 C_2}
+  \xrightarrow{R_1=R_2=R,\; C_1=C_2=C}
+  H(s) = \frac{1}{(1 + sRC)^2}, \qquad K = 1,\; \omega_0 = \frac{1}{RC},\; Q = 0{,}5.
+\]
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item $RC = 20\,000\cdot 10^{-6} = \mathbf{0{,}020\,\mathrm{s}}$; $\omega_0 = \mathbf{50\,\mathrm{rad/s}}$; $f_0 = 50/(2\pi) = \mathbf{7{,}958\,\mathrm{Hz}}$; $Q = \mathbf{0{,}5}$.
+  \item \textbf{No es Butterworth} (segundo orden Butterworth exige $Q \approx 0{,}707$). En $f = f_0$: $|H| = KQ = 0{,}5$, $G = 20\log_{10}(0{,}5) = \mathbf{-6{,}021\,\mathrm{dB}}$, fase $\mathbf{-90^\circ}$.
+  \item Como $|H(j2\pi f)| = 1/[1 + (f/f_0)^2]$, a $-3{,}010\,\mathrm{dB}$ se cumple $|H| = 1/\sqrt{2} \implies f_{-3\,\mathrm{dB}} = f_0\sqrt{\sqrt{2} - 1} = \mathbf{5{,}122\,\mathrm{Hz}}$, distinto de $f_0$.
+  \item A $50\,\mathrm{Hz}$: $x = f/f_0 = 2\pi \approx 6{,}2832$, $|H| = 1/(1+x^2) = 0{,}0247045$, $G = \mathbf{-32{,}14\,\mathrm{dB}}$. \textbf{No alcanza por sí sola $40\,\mathrm{dB}$} en este modelo (ni demuestra Hito 3 físico).
+  \item A $10\,\mathrm{kHz}$: $x \approx 1256{,}637$, $|H| \approx 6{,}3326\times 10^{-7}$, $G \approx \mathbf{-123{,}97\,\mathrm{dB}}$ \textbf{según el modelo lineal ideal}. Conectarlo antes de recuperar amplitud suprimiría la portadora. Un LM358N real fuera de banda no está obligado a seguir la predicción ideal.
+\end{enumerate}
+\textbf{Errores a evitar:} decir que en $f_0$ siempre hay $-3\,\mathrm{dB}$; confundir $Q$ con CMRR o margen de fase de control; tomar una sección de segundo orden como Hito 3 completo.
+
+\section*{Ejercicio 5 — Integración}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item \textbf{Riesgos o incompatibilidades} (aceptar tres fundamentados): (a) incompatibilidad espectral (pasa-bajos $\sim 10\,\mathrm{Hz}$ antes de demodular rechaza la portadora de $10\,\mathrm{kHz}$); (b) rectificador de Lab 5 ensayado a $100\,\mathrm{Hz}$ no validado a $10\,\mathrm{kHz}$; (c) carga entre puente y Twin-T pasivo; (d) rangos/referencias y saturación del In-Amp; (e) ubicación del \textit{notch} dependiente del espectro real antes y después de detectar.
+  \item \textbf{Arquitectura candidata} (sujeta a validación):
+    \begin{center}
+      \footnotesize\texttt{Puente NTC (10 kHz)} $\rightarrow$ \texttt{aislamiento/In-Amp} $\rightarrow$ \texttt{mitigación 50 Hz (si justificada)} $\rightarrow$ \texttt{detección validada 10 kHz} $\rightarrow$ \texttt{LP envolvente} $\rightarrow$ \texttt{salida calibrada}
+    \end{center}
+    Se aceptan otros órdenes justificados; no se exige diseñar un demodulador detallado.
+  \item \textbf{Ubicación del \textit{notch}:} comprobar espectros en los nodos, medir carga/respuesta de la etapa, verificar si $50\,\mathrm{Hz}$ aparece antes o después de la detección y evitar alterar la señal útil (considerando \textit{buffers} y ganancia).
+  \item \textbf{Plan de validación ejemplo:}
+    \begin{center}
+    \footnotesize
+    \begin{tabularx}{\linewidth}{l X X X}
+      \toprule
+      \textbf{Prueba} & \textbf{Entrada / control} & \textbf{Medida} & \textbf{Evidencia} \\
+      \midrule
+      Carga H1 & Portadora $10\,\mathrm{kHz}$ constante; etapa abierta/conectada & Amplitud del puente / entrada siguiente & Dos trazas homogéneas y $K_L$ \\
+      In-Amp & Diferencial conocido, modo común controlado & $\Delta v_o / \Delta v_d$, saturación & Tabla real, referencia y rieles \\
+      Detector & Portadora $10\,\mathrm{kHz}$ con envolvente conocida & Fidelidad de amplitud / distorsión & Barrido o trazas físicas \\
+      LP posdetección & Envolvente lenta y perturbación conocida & Salida, frecuencia y fase & Bode o respuesta temporal y unidades \\
+      \bottomrule
+    \end{tabularx}
+    \end{center}
+  \item Un circuito \textbf{construido} acredita montaje, no operación; una \textbf{simulación} prueba el modelo bajo sus hipótesis; una \textbf{etapa medida} acredita solo esa etapa en las condiciones indicadas; la \textbf{cadena validada} exige pruebas integradas con señal útil, ruido, alimentación y criterios definidos.
+\end{enumerate}
+
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue, title=\textbf{Criterios orientativos de autocorrección}]
+  \footnotesize
+  Comprobar en cada ejercicio: \textbf{modelo/hipótesis}, procedimiento, operación y unidades, interpretación de límites e indicación de evidencia real faltante. En rediseño son válidas arquitecturas alternativas bien justificadas. Si falla una cuenta inicial, conservar crédito por método e interpretación coherente sin castigo duplicado por arrastre.
+\end{tcolorbox}
+
+\end{document}

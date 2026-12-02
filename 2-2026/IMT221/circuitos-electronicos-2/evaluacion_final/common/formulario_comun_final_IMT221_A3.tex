@@ -1,0 +1,105 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.55cm, top=1.75cm, bottom=1.65cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage[american]{circuitikz}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{15pt}
+\lhead{\textbf{UCB Sede Tarija} $\mid$ Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-221 $\mid$ Formulario Común Autorizado (A3)}
+\lfoot{Versión única para práctica y examen final $\mid$ Calculadora científica permitida}
+\rfoot{Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{A3 — IMT-221: FORMULARIO COMÚN AUTORIZADO PARA EVALUACIÓN FINAL}]
+  \centering
+  \textbf{Documento único para todos los estudiantes} \quad$\cdot$\quad Proporcionado por el docente tanto en la práctica como en el examen final.\\
+  \footnotesize\textit{Calculadora científica permitida. No contiene ejercicios resueltos ni parámetros específicos del examen.}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=white, colframe=ucbblue!80, title=\textbf{1. Relaciones generales, etapas pasivas y carga}]
+  \footnotesize
+  \begin{itemize}\setlength\itemsep{1.5pt}
+    \item $\omega = 2\pi f$, \quad $f = \dfrac{\omega}{2\pi}$ ($\omega$ en $\mathrm{rad/s}$, $f$ en $\mathrm{Hz}$); \quad $V_{\text{pp}} = 2V_p$ (senoide centrada); \quad $V_{\text{rms}} = \dfrac{V_p}{\sqrt{2}}$ (senoide pura).
+    \item $G_{\text{dB}} = 20\log_{10}\!\left|\dfrac{V_{\text{salida}}}{V_{\text{entrada}}}\right|$ (amplitudes de \textbf{la misma definición}); \quad $\left|\dfrac{V_{\text{salida}}}{V_{\text{entrada}}}\right| = 10^{G_{\text{dB}}/20}$.
+    \item \textbf{Thévenin y carga:} $V_{\text{carga}} = V_{\text{Th}}\,\dfrac{Z_L}{Z_{\text{Th}} + Z_L}$, \quad $K_L = \dfrac{V_{\text{carga}}}{V_{\text{Th}}}$; \quad capacitor ideal $Z_C = \dfrac{1}{j\omega C}$, \quad resistor ideal $Z_R = R$.
+  \end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=white, colframe=ucbblue!80, title=\textbf{2. Amplificadores operacionales reales, amplificación diferencial y modo común}]
+  \footnotesize
+  \begin{itemize}\setlength\itemsep{1.5pt}
+    \item Ganancia no inversora ideal en realimentación negativa: $A_{\text{CL}} = 1 + \dfrac{R_f}{R_g}$ (conexiones apropiadas).
+    \item Senoide de amplitud pico $V_p$: $\left|\dfrac{dv}{dt}\right|_{\text{máx}} = 2\pi f V_p$ (comparar con $\mathrm{SR}$ en unidades consistentes).
+    \item Aproximación \textit{condicional} de polo dominante: $f_{\text{BW}} \approx \dfrac{\mathrm{GBW}}{|A_{\text{CL}}|}$ cuando la configuración y la ganancia de ruido lo justifican. Restricciones físicas (rango de modo común, alimentación, excursión bajo carga, saturación) se verifican con datos del ejercicio o \textit{datasheet} exacto.
+    \item \textbf{Diferencial y modo común:} $v_d = v_+ - v_-$, \quad $v_{\text{cm}} = \dfrac{v_+ + v_-}{2}$, \quad $v_o \approx A_d v_d + A_{\text{cm}} v_{\text{cm}} + V_{\text{offset}}$.
+    \item $A_{d,\text{inc}} \approx \dfrac{\Delta v_o}{\Delta v_d}$ (con $v_{\text{cm}}$ controlado); \quad $\mathrm{CMRR} = \left|\dfrac{A_d}{A_{\text{cm}}}\right|$, \quad $\mathrm{CMRR}_{\text{dB}} = 20\log_{10}\!\left|\dfrac{A_d}{A_{\text{cm}}}\right|$ si $A_{\text{cm}} \ne 0$.
+  \end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=white, colframe=ucbblue!80, title=\textbf{3. Diodos y rectificación}]
+  \footnotesize
+  \begin{itemize}\setlength\itemsep{1.5pt}
+    \item Media onda ideal positiva: $v_o(t) = \max[v_i(t), 0]$. \quad Modelo de caída constante: $v_o(t) \approx \max[v_i(t) - V_\gamma, 0]$ \textbf{solo bajo sus hipótesis}.
+    \item El cortocircuito virtual $v_+ \approx v_-$ \textbf{solo} se usa con realimentación negativa efectiva y operación lineal; no es universal cuando un diodo abre el lazo.
+  \end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=white, colframe=ucbblue!80, title=\textbf{4. Filtros activos de segundo orden y Sallen--Key pasa-bajos (ganancia unitaria)}]
+  \footnotesize
+  \begin{itemize}\setlength\itemsep{1.5pt}
+    \item Forma canónica pasa-bajos: $H(s) = \dfrac{K\omega_0^2}{s^2 + (\omega_0/Q)s + \omega_0^2}$, \quad $x = \dfrac{\omega}{\omega_0} = \dfrac{f}{f_0}$, \quad $|H(j\omega)| = \dfrac{|K|}{\sqrt{(1-x^2)^2 + (x/Q)^2}}$.
+    \item Para $K > 0$ real y fase desenvuelta: $\varphi(\omega) = -\operatorname{atan2}(x/Q,\; 1-x^2)$. En $f = f_0$, $|H| = |K|Q$. Un pasa-bajos de segundo orden \textbf{Butterworth} tiene $Q = 1/\sqrt{2} \approx 0{,}7071$.
+  \end{itemize}
+  \textbf{Topología de referencia Sallen--Key pasa-bajos ($K=1$):} $V_{\text{in}}$--$R_1$--$x$--$R_2$--$y \to (+)$; $C_2$ de $y$ a referencia; $C_1$ de $x$ a $v_o$; entrada $(-)$ \textbf{unida directamente a $v_o$}.
+  \begin{center}
+  \begin{circuitikz}[scale=0.72, transform shape, thick]
+    \draw (0,1.4) node[left]{$V_{\text{in}}$} to[R, l={$R_1$}, o-*] (2.2,1.4) coordinate(nx) node[below]{$x$}
+          to[R, l={$R_2$}, *-*] (4.4,1.4) coordinate(ny) node[above]{$y$}
+          -- (5.3,1.4);
+    \draw (ny) to[C, l_={$C_2$}] (4.4,0) node[ground]{};
+    \draw (6.5,1.0) node[op amp, noinv input up](oa){};
+    \draw (5.3,1.4) |- (oa.+);
+    \draw (oa.out) to[short, -o] (8.5,1.0) node[right]{$v_o$};
+    \draw (oa.out) -- ++(0.3,0) coordinate(vo) -- ++(0,-0.9) -| (5.0,0.6) -- (oa.-);
+    \draw (nx) -- (2.2,2.6) to[C, l={$C_1$}] (7.9,2.6) -| (vo);
+  \end{circuitikz}
+  \end{center}
+  \[
+    H(s) = \frac{1}{1 + s C_2(R_1 + R_2) + s^2 R_1 R_2 C_1 C_2}, \quad
+    \omega_0 = \frac{1}{\sqrt{R_1 R_2 C_1 C_2}}, \quad
+    Q = \frac{\sqrt{R_1 R_2 C_1 C_2}}{C_2(R_1 + R_2)}.
+  \]
+  Para $R_1 = R_2 = R$ y $C_1 = C_2 = C$: \quad $\omega_0 = \dfrac{1}{RC}$, \quad $Q = \dfrac{1}{2}$, \quad $H(s) = \dfrac{1}{(1 + sRC)^2}$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue!70, title=\textbf{5. Advertencias de interpretación}]
+  \footnotesize
+  (1) Un dato \textbf{calculado} con un modelo no es una medición física. \quad
+  (2) $f_0$ no coincide necesariamente con la frecuencia de $-3\,\mathrm{dB}$. \quad
+  (3) Rectificar no es lo mismo que filtrar ni que medir una envolvente calibrada. \quad
+  (4) Para evaluar cascadas, considerar impedancias de interfaz, bandas de señal y límites de cada componente.
+\end{tcolorbox}
+
+\end{document}

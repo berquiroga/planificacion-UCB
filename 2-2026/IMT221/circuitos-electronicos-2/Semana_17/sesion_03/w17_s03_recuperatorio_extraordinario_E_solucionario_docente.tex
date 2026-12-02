@@ -1,0 +1,153 @@
+\PassOptionsToPackage{table,xcdraw}{xcolor}
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage{tgcursor}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.6cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+\setlength{\headheight}{16pt}
+\setlength{\emergencystretch}{2em}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{docred}{RGB}{153, 0, 0}
+\definecolor{warnbg}{RGB}{254, 246, 246}
+\definecolor{neutralbg}{RGB}{246, 248, 251}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textbf{\textcolor{docred}{CONFIDENCIAL DOCENTE}}}
+\chead{Solucionario y Rúbrica --- Examen Extraordinario E}
+\rhead{W17-S03 -- 27/11/2026}
+\cfoot{\footnotesize Página \thepage\ de \pageref{LastPage} \quad|\quad Artefacto A4 --- NO DISTRIBUIR}
+\renewcommand{\headrulewidth}{0.7pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{center}
+    {\Large\textbf{\textcolor{docred}{SOLUCIONARIO DOCENTE Y RÚBRICA --- CONFIDENCIAL}}}\\[0.08cm]
+    {\normalsize IMT-221: Circuitos Electrónicos II $\cdot$ Segundo Recuperatorio Extraordinario EC2 (Forma E) $\cdot$ 27/11/2026}
+\end{center}
+
+\begin{tcolorbox}[colback=warnbg, colframe=docred, title=\textbf{Control de Difusión, Consistencia y Criterios Generales (100 puntos)}]
+    \footnotesize
+    \begin{itemize}\setlength\itemsep{2pt}
+        \item \textbf{Confidencial:} No distribuir este archivo ni el cuadernillo A3 antes del viernes 27/11/2026.
+        \item \textbf{Control de consistencia:} $4 \times 25 = 100$ puntos internos. Cada sección tiene referencias independientes, sin doble penalización por fallo numérico en una etapa anterior. Conceder crédito parcial por relaciones correctas aun con propagación de error aritmético.
+        \item \textbf{Formulario y datos:} El formulario del 23/11 (`w17\_s01\_examen\_EC2\_formulario.pdf`) contiene las ecuaciones canónicas necesarias. Todos los datos son ficticios; no inventar hardware real ni muestras experimentales.
+    \end{itemize}
+\end{tcolorbox}
+
+% =========================================================================
+% E1 (25 PTS)
+% =========================================================================
+\section*{Solución E1 --- Comprobación del In-Amp ante perturbación común (25 puntos)}
+
+\begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item \textbf{Antes de la perturbación:} $v_d = 1.010 - 0.990 = 0.020\,\mathrm{V}$ ($20\,\mathrm{mV}$); $v_{cm} = \dfrac{1.010 + 0.990}{2} = 1.000\,\mathrm{V}$.
+    \[v_{o,d} = 80 \times 0.020 = 1.600\,\mathrm{V}, \qquad v_{o,cm} = 0.020 \times 1.000 = 0.020\,\mathrm{V}, \qquad v_o = 1.620\,\mathrm{V}.\]
+    \item \textbf{Después de sumar $+0.30\,\mathrm{V}$ a ambas entradas:} $v_+' = 1.310\,\mathrm{V}$, $v_-' = 1.290\,\mathrm{V}$; $v_d' = 0.020\,\mathrm{V}$ (sin cambio), $v_{cm}' = 1.300\,\mathrm{V}$.
+    \[v_o' = 1.600 + 0.020(1.300) = 1.600 + 0.026 = 1.626\,\mathrm{V}, \qquad \Delta v_o = +0.006\,\mathrm{V} = +6\,\mathrm{mV}.\]
+    Ambas salidas ($1.620\,\mathrm{V}$ y $1.626\,\mathrm{V}$) permanecen dentro del límite de excursión lineal $\pm 3.0\,\mathrm{V}$.
+    \item \textbf{CMRR:} $\mathrm{CMRR} = \dfrac{80}{0.020} = 4000$, \qquad $\mathrm{CMRR}_{\mathrm{dB}} = 20\log_{10}(4000) \approx 72.0412\,\mathrm{dB}$.
+    \item \textbf{Evaluación de la afirmación:} es \textbf{falsa} bajo el modelo porque $A_{cm} \neq 0$, generando $\Delta v_o = +6\,\mathrm{mV}$ (no se cancela exactamente). Para una etapa física: comprobar rango de modo común real y excursión con alimentación apropiada, y documentar un ensayo controlado de interferencia sin tratar el modelo como medición.
+\end{enumerate}
+
+\vspace{2pt}\noindent{\footnotesize
+\begin{tabularx}{\textwidth}{@{}l r X@{}}
+    \toprule
+    \textbf{Rúbrica E1} & \textbf{Pts} & \textbf{Desglose y criterio} \\
+    \midrule
+    1. Antes de perturbación & 8 & $v_d$, $v_{cm}$, aportes separados y $v_o = 1.620\,\mathrm{V}$ \\
+    2. Después de perturbación & 8 & $v_d'$, $v_{cm}'$, $v_o' = 1.626\,\mathrm{V}$, $\Delta v_o = +6\,\mathrm{mV}$ y verificación $\pm 3.0\,\mathrm{V}$ \\
+    3. CMRR lineal y dB & 5 & $4000$ y $72.04\,\mathrm{dB}$ \\
+    4. Juicio y comprobación física & 4 & Refutación ($A_{cm}\neq 0$) y comprobación experimental concreta \\
+    \midrule
+    \textbf{Total E1} & \textbf{25} & \\
+    \bottomrule
+\end{tabularx}}\vspace{4pt}
+
+% =========================================================================
+% E2 (25 PTS) + V7 TABLA DE COMPROBACIONES
+% =========================================================================
+\section*{Solución E2 --- Selección de régimen para un op-amp real (25 puntos)}
+
+\begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item \textbf{Ganancia, amplitud y excursión:} $A_v = 1 + \dfrac{20\,\mathrm{k\Omega}}{10\,\mathrm{k\Omega}} = 3$; \quad $V_{o,p} = 3 \times 0.80\,\mathrm{V_p} = 2.40\,\mathrm{V_p} < 3.0\,\mathrm{V}$ (cumple excursión lineal $\pm 3.0\,\mathrm{V}$).
+    \item \textbf{Ancho de banda estimado:} $\mathrm{NG} = 3 \implies f_{BW} \approx \dfrac{600\,\mathrm{kHz}}{3} = 200\,\mathrm{kHz}$. Tanto $10\,\mathrm{kHz}$ (L) como $40\,\mathrm{kHz}$ (H) están por debajo en el modelo de un polo dominante (chequeo de pequeña señal; no garantiza desempeño de gran señal ni ganancia exactamente plana).
+    \item \textbf{Slew rate requerido:}
+    \[\mathrm{SR}_{\mathrm{req,L}} = 2\pi(10\,000)(2.40) = 150\,796\,\mathrm{V/s} \approx 0.151\,\mathrm{V/\mu s} \le 0.40\,\mathrm{V/\mu s}\;\text{(cumple)},\]
+    \[\mathrm{SR}_{\mathrm{req,H}} = 2\pi(40\,000)(2.40) = 603\,186\,\mathrm{V/s} \approx 0.603\,\mathrm{V/\mu s} > 0.40\,\mathrm{V/\mu s}\;\text{(incumple)}.\]
+    \item \textbf{Dictamen y crítica a aumentar rieles:} por los tres chequeos, solo el \textbf{modo L} es viable de manera preliminar; el modo H incumple SR. \textbf{Aumentar los rieles a $\pm 9\,\mathrm{V}$ no resuelve el problema de H}, porque no incrementa el \textit{slew rate} ($\mathrm{SR} = 0.40\,\mathrm{V/\mu s}$). Los chequeos tampoco certifican exactitud del op-amp real.
+\end{enumerate}
+
+% V7 — Tabla de comprobaciones de especificación (solo docente)
+\vspace{2pt}\noindent{\footnotesize
+\begin{tabularx}{\textwidth}{@{}l r r r l X@{}}
+    \toprule
+    \multicolumn{6}{c}{\textbf{V7: Tabla Docente de Comprobaciones de Especificación (E2 --- $V_{o,p} = 2.40\,\mathrm{V_p}$)}} \\
+    \midrule
+    \textbf{Modo} & \textbf{$f$} & \textbf{$f_{BW}$ est.} & \textbf{$\mathrm{SR}_{\mathrm{req}}$} & \textbf{Excursión ($\pm 3.0\,\mathrm{V}$)} & \textbf{Dictamen preliminar} \\
+    \midrule
+    \textbf{L} & $10\,\mathrm{kHz}$ & $200\,\mathrm{kHz}$ (OK) & $0.151\,\mathrm{V/\mu s}$ (OK) & $2.40 < 3.0\,\mathrm{V}$ (OK) & Viable en los 3 chequeos \\
+    \textbf{H} & $40\,\mathrm{kHz}$ & $200\,\mathrm{kHz}$ (OK) & $0.603\,\mathrm{V/\mu s}$ (\textbf{Falla}) & $2.40 < 3.0\,\mathrm{V}$ (OK) & \textbf{No viable por SR} (rieles $\pm 9\,\mathrm{V}$ no corrigen SR) \\
+    \bottomrule
+\end{tabularx}}\vspace{4pt}
+
+\noindent{\footnotesize\textbf{Rúbrica E2 (25 pts):} ganancia/salida/excursión \textbf{(7)}; BW e interpretación \textbf{(5)}; SR y conversiones ambos modos \textbf{(7)}; dictamen y refutación de rieles \textbf{(6)}.}
+
+% =========================================================================
+% E3 (25 PTS)
+% =========================================================================
+\newpage
+\section*{Solución E3 --- Investigación de una rectificación imperfecta (25 puntos)}
+
+\begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item \textbf{Referencia ideal y $E_{\mathrm{MAE}}$ discretos:} $v_{\mathrm{ref}} = [0,\; 0,\; 0.20,\; 0.60,\; 1.00]\,\mathrm{V}$.
+    \begin{align*}
+        \text{Convencional D:}\quad &\text{errores } [0,\; 0,\; 0.20,\; 0.50,\; 0.50]\,\mathrm{V} \implies E_{\mathrm{MAE},D} = \frac{1.20}{5} = 0.240\,\mathrm{V}, \\
+        \text{Precisión P:}\quad &\text{errores } [0.01,\; 0,\; 0.01,\; 0.03,\; 0.04]\,\mathrm{V} \implies E_{\mathrm{MAE},P} = \frac{0.09}{5} = 0.018\,\mathrm{V}.
+    \end{align*}
+    \item \textbf{Idealidad y señal pequeña:} ninguno coincide exactamente con la media onda ideal ($E_{\mathrm{MAE}} > 0$ en ambos); \textbf{P} se acerca mucho más en amplitudes pequeñas ($+0.20\,\mathrm{V} \to 0.19\,\mathrm{V}$ frente a $0.00\,\mathrm{V}$ en D) y es preferible bajo las muestras dadas.
+    \item \textbf{Explicación de $v_a$, diodo y realimentación:} durante $v_i > 0$, $D_2$ conduce, el lazo de realimentación negativa se cierra, $v_{o,P} \approx v_i$ y $v_a \approx v_{o,P} + v_D$. Durante $v_i < 0$, $D_2$ se bloquea, la realimentación queda abierta, $R_L$ fija $v_{o,P} \approx 0\,\mathrm{V}$ mientras $v_a$ tiende hacia saturación negativa; no debe imponerse $v_+ \approx v_-$ con el lazo abierto.
+    \item \textbf{Juicio sobre $+0.01\,\mathrm{V}$ y comprobación concreta:} la causa ``$D_2$ conduce en sentido inverso'' \textbf{no está demostrada}; el residuo de $+0.01\,\mathrm{V}$ admite \textit{offset}, corriente de fuga, ruido o error de referencia. Comprobación concreta válida: medir simultáneamente $v_i$, $v_o$ y luego $v_a$ con referencia común, registrar escala/\textit{offset} del instrumento y repetir el ensayo (o prueba equivalente precisa).
+\end{enumerate}
+
+\noindent{\footnotesize\textbf{Rúbrica E3 (25 pts):} referencia y ambos $E_{\mathrm{MAE}}$ \textbf{(9)}; comparación/idealidad \textbf{(4)}; explicación $v_a$/diodo/lazo \textbf{(7)}; juicio y comprobación concreta \textbf{(5)}.}
+
+% =========================================================================
+% E4 (25 PTS)
+% =========================================================================
+\section*{Solución E4 --- Auditoría de un filtro Sallen--Key (25 puntos)}
+
+\begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item \textbf{Parámetros nominales y evaluación de Afirmación 1:}
+    \[RC = (10\,000\,\Omega)(1.0\times 10^{-6}\,\mathrm{F}) = 0.010\,\mathrm{s}, \qquad H(s) = \frac{1}{(1 + 0.010s)^2}.\]
+    \[\omega_0 = 100\,\mathrm{rad/s}, \qquad f_0 = \frac{100}{2\pi} \approx 15.9155\,\mathrm{Hz}, \qquad Q = 0.5, \qquad f_{-3\mathrm{dB}} = 15.9155\sqrt{\sqrt{2}-1} \approx 10.2431\,\mathrm{Hz}.\]
+    La afirmación de que $f_{-3\mathrm{dB}} = f_0 = 15.9\,\mathrm{Hz}$ es \textbf{falsa} (en $Q = 0.5$, la ganancia a $f_0$ es $-6.02\,\mathrm{dB}$, no $-3\,\mathrm{dB}$).
+    \item \textbf{Ganancia en dB y fase teórica a $10\,\mathrm{Hz}$:}
+    \[x = \frac{10}{15.9155} \approx 0.6283185, \qquad |H(10\,\mathrm{Hz})| = \frac{1}{1 + x^2} \approx 0.7169568,\]
+    \[G_{\mathrm{dB}}(10\,\mathrm{Hz}) = 20\log_{10}(0.7169568) \approx -2.89014\,\mathrm{dB}, \qquad \varphi(10\,\mathrm{Hz}) = -2\arctan(0.6283185) \approx -64.2838^\circ.\]
+    \item \textbf{Evaluación a $50\,\mathrm{Hz}$ y alcance de evidencia:}
+    \[G_{\mathrm{dB}}(50\,\mathrm{Hz}) = 20\log_{10}(0.092) \approx -20.7242\,\mathrm{dB} \quad (\text{analítico ideal: } -20.7243\,\mathrm{dB}).\]
+    \textbf{No cumple $-40\,\mathrm{dB}$ a $50\,\mathrm{Hz}$.} Además, una tabla hipotética de una sola sección no acredita el comportamiento físico real (tolerancias, carga, op-amp) ni el desempeño de una cascada de cuarto orden.
+\end{enumerate}
+
+\noindent{\footnotesize\textbf{Rúbrica E4 (25 pts):} $f_0$, $Q$, $f_{-3\mathrm{dB}}$ y dictamen \textbf{(9)}; magnitud/dB/fase a $10\,\mathrm{Hz}$ \textbf{(8)}; $50\,\mathrm{Hz}$, umbral y alcance de evidencia \textbf{(8)}.}
+
+\end{document}

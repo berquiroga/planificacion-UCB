@@ -1,0 +1,90 @@
+\PassOptionsToPackage{table,xcdraw}{xcolor}
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage{tgcursor}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.7cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+\setlength{\headheight}{16pt}
+\setlength{\emergencystretch}{2em}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{docred}{RGB}{153, 0, 0}
+\definecolor{warnbg}{RGB}{254, 246, 246}
+\definecolor{neutralbg}{RGB}{246, 248, 251}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textbf{\textcolor{docred}{RESERVADO DOCENTE}}}
+\chead{Matriz de Equivalencia A / R2 / E y Control Operativo}
+\rhead{W17-S03 -- 27/11/2026}
+\cfoot{\footnotesize Página \thepage\ de \pageref{LastPage} \quad|\quad Artefacto A5 --- No publicar datos reservados}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{center}
+    {\Large\textbf{\textcolor{ucbblue}{Matriz de Equivalencia (A / R2 / E) y Control Docente --- W17-S03}}}\\[0.08cm]
+    {\normalsize IMT-221: Circuitos Electrónicos II $\cdot$ Segundo Recuperatorio Extraordinario EC2 $\cdot$ Viernes 27/11/2026}
+\end{center}
+
+\section*{1. Matriz de Equivalencia por Competencias (A, R2 y E)}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.32}
+\noindent\begin{tabularx}{\textwidth}{@{}l X X X X@{}}
+    \toprule
+    \textbf{Competencia (25 pts)} & \textbf{Examen A (23/11)} & \textbf{R2 (25/11)} & \textbf{E (27/11)} & \textbf{Evidencia comparable} \\
+    \midrule
+    \textbf{Op-amp real} (GBW/SR/excursión) & No inversor, salida objetivo & Diagnóstico inversor dos modos & Elección y crítica de solución por rieles & Interpretación de límites, cálculo y dictamen \\
+    \textbf{In-Amp / CMRR} & Aportes dados & Identificar ganancias con ensayos & Perturbación común con ganancias dadas & Separación diferencial/común, rechazo y límites \\
+    \textbf{Rectificación} & Picos y estados & Identificar tablas y $E_{\mathrm{MAE}}$ & Analizar registros de fallas y descartar diagnóstico precipitado & Modelo, error, lazo y razonamiento experimental \\
+    \textbf{Filtro 2.$^{\mathrm{o}}$ orden} & $H(s)$ canónica & Crítica de $f_0$/$-3\,\mathrm{dB}$ & Sallen--Key nominal con dato de ensayo y evaluación de afirmaciones & $f_0$, $Q$, magnitud/fase, umbral y evidencia \\
+    \bottomrule
+\end{tabularx}}
+
+\section*{2. Administración Propuesta y Condiciones de Equidad}
+
+\begin{tcolorbox}[colback=neutralbg, colframe=ucbblue, boxrule=0.7pt, arc=1.2mm, left=6pt, right=6pt, top=5pt, bottom=5pt]
+    \footnotesize
+    \textbf{Administración propuesta:} \textbf{90 minutos} / calculadora científica / \textbf{mismo formulario EC2 original} (\texttt{w17\_s01\_examen\_EC2\_formulario.pdf}, sin ampliar fórmulas). Misma regla de acceso comunicada a todos los estudiantes que correspondan.\\[3pt]
+    \textbf{Alcance normativo:} No se presume elegibilidad ni política especial de un recuperatorio adicional: verificar requisitos normativos reales aplicables, sin alterar por cuenta propia el alcance ni inventar porcentaje global de EC2 (100 puntos son internos del instrumento). Registrar asistencia y entrega; el docente decide las notas y su consolidación.
+\end{tcolorbox}
+
+\section*{3. Checklist Docente de No Filtración, Trazabilidad y Revisión}
+
+\begin{itemize}\setlength\itemsep{4pt}
+    \item[$\square$] Confirmada normativa institucional para el segundo recuperatorio extraordinario del viernes 27/11/2026 (convocatoria, duración de 90 min y escala).
+    \item[$\square$] Verificado que A1 (Práctica P) y A2 (Solucionario P) \textbf{no contienen} enunciados, valores ni respuestas del Examen E.
+    \item[$\square$] Verificado que A3 (Cuadernillo E) \textbf{no contiene} clave, tabla V7 ni pistas de respuesta, y permanece reservado hasta la aplicación.
+    \item[$\square$] Confirmado que A4 (Solucionario E) y A5 (esta hoja) permanecen bajo resguardo exclusivo docente.
+    \item[$\square$] Confirmado el uso del formulario original \texttt{w17\_s01\_examen\_EC2\_formulario.pdf} idéntico para todos.
+    \item[$\square$] Verificados los cuatro bloques de 25 puntos ($100$ internos) y sus referencias independientes por etapa (sin doble penalización).
+    \item[$\square$] Verificada la distinción explícita entre señal rectificada y prueba Bode con inyección sinusoidal directa al filtro.
+    \item[$\square$] Verificada la topología Sallen--Key seguidor unitario \textbf{corregida} (($-$) a $v_o$, no a tierra) en A1 y A3.
+\end{itemize}
+
+\section*{4. Información Faltante o Pendiente de Confirmación}
+
+\begin{tcolorbox}[colback=warnbg, colframe=docred!80, boxrule=0.6pt, arc=1.2mm, left=6pt, right=6pt, top=4pt, bottom=4pt]
+    \footnotesize
+    \begin{enumerate}\setlength\itemsep{2pt}
+        \item \textbf{Normativa del segundo recuperatorio:} confirmar duración efectiva (90 min propuestos con base en A y R2), convocatoria y elegibilidad.
+        \item \textbf{Nómina y resultados previos:} no se proporcionó listado de estudiantes ni diagnóstico por competencia del recuperatorio anterior.
+        \item \textbf{Carácter didáctico de los datos:} todos los parámetros de sensor y ensayos P/E son ficticios, no mediciones físicas.
+        \item \textbf{Peso global en EC2:} competencia exclusiva del docente; este paquete usa 100 puntos internos.
+    \end{enumerate}
+\end{tcolorbox}
+
+\end{document}
