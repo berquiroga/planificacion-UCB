@@ -1,0 +1,901 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage{tgcursor}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{pdfpages}
+\usepackage{amsmath, amssymb}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.55cm, top=1.80cm, bottom=1.70cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.gates.logic.US}
+\usepackage[american, siunitx]{circuitikz}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{slateink}{RGB}{31, 41, 55}
+\definecolor{ambercand}{RGB}{154, 52, 18}
+\definecolor{alertred}{RGB}{185, 28, 28}
+\definecolor{okgreen}{RGB}{22, 101, 52}
+\definecolor{lblue}{RGB}{239, 246, 255}
+\definecolor{lamb}{RGB}{255, 251, 235}
+\definecolor{lred}{RGB}{254, 242, 242}
+\definecolor{lgray}{RGB}{248, 250, 252}
+\definecolor{okgreen5}{RGB}{240, 253, 244}
+
+\newcommand{\chk}{$\square$}
+
+\newcommand{\paradaSeguridad}[1]{%
+  \begin{tcolorbox}[colback=lred, colframe=alertred, title=\textbf{#1}]
+    \footnotesize
+    \textbf{Estado eléctrico: montaje SIN TENSIÓN; G4 NO concedida.} No conectar fuente externa, USB ni motor durante el montaje. \textbf{F1--F3} requieren procedimiento docente liberado y supervisión; \textbf{F4} (ensayo con motor) requiere autorización \textbf{G4 firmada}. No trabajar con tensión de red ni cerrar interfaces \textbf{PEND} por intuición.
+  \end{tcolorbox}%
+}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{15pt}
+\lhead{\footnotesize\textbf{UCB Sede Tarija} $\mid$ IMT-221 Circuitos Electrónicos III}
+\chead{}
+\rhead{\footnotesize E4 R3 — Manual Maestro de Construcción}
+\lfoot{\footnotesize Revisión R3 (04/12/2026) $\mid$ Montaje SIN TENSIÓN (G4 pendiente)}
+\rfoot{\footnotesize Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{3.2pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=lblue, colframe=ucbblue, title=\textbf{IMT-221 — PROYECTO INTEGRADOR FINAL E4 (REVISIÓN R3)}]
+  \centering
+  \textbf{\large Manual Maestro de Conexión, Construcción Progresiva y Control Proporcional}\\[2pt]
+  \footnotesize Universidad Católica Boliviana ``San Pablo'' — Sede Tarija $\cdot$ 4 de diciembre de 2026 $\cdot$ Arquitectura única A\\
+  \footnotesize Manual autocontenido con esquemas \texttt{circuitikz} nativos, \texttt{CONEXIONES\_E4.csv} (297 conexiones) y \texttt{BOM\_E4.csv} (35 partidas).
+\end{tcolorbox}
+
+\paradaSeguridad{AVISO OBLIGATORIO DE SEGURIDAD — LEER ANTES DE CONSTRUIR}
+
+\textbf{Propósito del manual:} partir del driver E2 ya construido por cada equipo, conservar sus cuatro etapas BJT de excitación, construir una segunda copia (\texttt{DRV\_NL\_B}) y dos etapas \textit{high-side} (\texttt{DRV\_PH\_A}/\texttt{B}), trasladar los cuatro receptores ópticos (\texttt{PC817} + \texttt{Q0}) delante de la lógica de habilitación, unir los cuatro MOSFET a los nodos \texttt{A}/\texttt{B}, preparar el bloque de seguridad, verificar en frío (\texttt{F0}) y presentar el MVP. Como ampliación opcional posterior al MVP (+5 puntos), medir velocidad con sensor y cerrar un lazo proporcional P.
+
+\section*{1. Convenciones, etiquetas de estado y equivalencia de nomenclatura}
+
+\begin{itemize}\setlength\itemsep{1.5pt}
+  \item \textbf{Jerarquía de fuentes:} R2 (20/11, pp. 2--5 y 7) aporta los circuitos de referencia E2 y P, BOM y terminales; el contexto de continuidad (03/12) prevalece para las cuatro señales funcionales (\texttt{DIR}, \texttt{PWM}, \texttt{RUN}, \texttt{CTRL\_OK}), PWM exclusivamente en NMOS inferiores, habilitación y rúbrica. \textbf{No copiar} la antigua disposición de R2 que enviaba cuatro mandos individuales directos por los optos.
+  \item \textbf{Equivalencias de designadores:} \texttt{QH} = \texttt{Q4} del ASC (\texttt{2N3906}); \texttt{QL} = \texttt{Q3} (\texttt{2N3904}); \texttt{PH1}=\texttt{PH\_A}, \texttt{NL1}=\texttt{NL\_A}, \texttt{PH2}=\texttt{PH\_B}, \texttt{NL2}=\texttt{NL\_B}. No confundir los nodos \texttt{A}/\texttt{B} del motor con los dominios de aislamiento A (\texttt{GND\_MCU}) y B (\texttt{GND\_PWR}).
+  \item \textbf{Codificación obligatoria (texto + estilo de línea, nunca solo color):} \textbf{\texttt{DEF}} (línea sólida azul: topología definida); \textbf{\texttt{REF}} (línea sólida oscura: reproducida de R2/ASC, no recalificada para $500\,\mathrm{Hz}$); \textbf{\texttt{CAND}} (línea discontinua ámbar: candidato reversible, no energizar ni soldar irreversiblemente); \textbf{\texttt{PEND}} (línea punteada roja con borne abierto: interfaz pendiente de Anexo G4, no cablear por intuición).
+  \item \textbf{Evidencias en el informe:} distinguir estrictamente \texttt{CALC}, \texttt{SIM}, \texttt{MED} (solo autorizado) y \texttt{PEND}.
+\end{itemize}
+
+\section*{2. Lámina Maestra M1 (A3 horizontal) — Esquema eléctrico integral}
+
+La página siguiente inserta la \textbf{Lámina M1 en formato nativo A3 horizontal ($420\times 297\,\mathrm{mm}$)}, generada desde \texttt{IMT221\_E4\_R3\_Lamina\_M1\_A3.tex} en \texttt{circuitikz}, mostrando simultáneamente con símbolos eléctricos reales (sin cajas negras para los drivers): MCU, los 4 receptores ópticos completos, barrera galvánica, alimentación y regulador 7805, lógica funcional (\texttt{AND1}--\texttt{AND8} + \texttt{NOT}), bloque de seguridad \texttt{PEND} con bornes abiertos, los \textbf{componentes internos completos de los cuatro drivers} (\texttt{DRV\_PH\_A}, \texttt{DRV\_NL\_A}, \texttt{DRV\_PH\_B}, \texttt{DRV\_NL\_B}) y el puente H con los cuatro MOSFET y sus diodos intrínsecos.
+
+% Compilar primero IMT221_E4_R3_Lamina_M1_A3.tex para generar IMT221_E4_R3_Lamina_M1_A3.pdf
+\includepdf[pages=1, fitpaper=true]{IMT221_E4_R3_Lamina_M1_A3.pdf}
+
+\section*{3. Alimentación, verificación de terminales y construcción del bus}
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{l X l}
+  \toprule
+  \textbf{Elemento} & \textbf{Conexión} & \textbf{Estado} \\
+  \midrule
+  Fuente externa CC & Positivo $\to$ corte/protección \texttt{PEND} $\to$ \texttt{+12B}; negativo $\to$ \texttt{GND\_PWR} & \textbf{PEND} dimensionamiento \\
+  \texttt{7805} (\texttt{U2}) & \texttt{IN}=\texttt{+12B}, \texttt{OUT}=\texttt{+5B}, \texttt{GND}=\texttt{GND\_PWR} & \textbf{REF}; \textit{pinout}/térmica pend. \\
+  \texttt{CIN5} ($330\,\mathrm{nF}$) & \texttt{+12B}--\texttt{GND\_PWR}, cerca de \texttt{IN} del 7805 & \textbf{REF} \\
+  \texttt{COUT5} ($100\,\mathrm{nF}$) & \texttt{+5B}--\texttt{GND\_PWR}, cerca de \texttt{OUT} del 7805 & \textbf{REF} \\
+  \texttt{CBULK} ($10\,\mu\mathrm{F}\ge 25\,\mathrm{V}$) & Positivo \texttt{+12B}, negativo \texttt{GND\_PWR} & \textbf{REF}; no sustituye \texttt{CBUS} \\
+  \texttt{CDEC12} ($100\,\mathrm{nF}$) & \texttt{+12B}--\texttt{GND\_PWR}, cerca de cada driver N & \textbf{REF} ($\times 2$ mínimo) \\
+  Desacoplo lógica & $100\,\mathrm{nF}$ por cada CI entre \texttt{VCC} (\texttt{+5B}) y \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{CBUS}, absorción, corte & Entre bus/retorno o en serie según función & \textbf{PEND} — NO puentear \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Reglas de alimentación y encapsulados:} el MCU se alimenta \textbf{solo desde su USB independiente}; nunca conectar sus $5\,\mathrm{V}$ al \texttt{7805} ni unir \texttt{GND\_MCU} con \texttt{GND\_PWR}. Identificar terminales por hoja de datos real: \texttt{PC817} DIP4 (\texttt{1=A}, \texttt{2=K}, \texttt{3=E}, \texttt{4=C} según R2), BJT por \texttt{B, C, E} reales, MOSFET por \texttt{G, D, S} reales y pestaña metálica, \texttt{7805} por \texttt{IN, GND, OUT}. Usar placa soldada y bornes dimensionados para potencia (no \textit{protoboard} de resorte para el motor). Disipación del regulador: $P_{7805} \approx (12 - 5)\,I_{5B}$.
+
+\section*{4. Cuatro receptores ópticos completos (Lámina M1a — \texttt{circuitikz})}
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{circuitikz}[scale=0.92, transform shape, thick]
+  % Barrera galvánica
+  \draw[alertred, dashed, very thick] (6.8,-0.5) -- (6.8,4.6);
+  \node[below, font=\scriptsize\bfseries, text=alertred] at (6.8,-0.5) {BARRERA GALVÁNICA: GND\_MCU $\ne$ GND\_PWR};
+
+  % Lado MCU
+  \draw[ucbblue, thick] (0.0,2.5) node[ocirc]{} node[above right, font=\scriptsize\bfseries]{GPIO\_x (Uno 5V / ESP32 3.3V)}
+    -- (1.5,2.5) node[circ]{};
+  \draw[slateink] (1.5,2.5) to[R, l_={\scriptsize RPD\_PWM\_x 47k [REF]}] (1.5,0.2) node[ground]{} node[below=10pt, font=\scriptsize\bfseries, text=ucbblue]{GND\_MCU};
+  \draw[slateink] (1.5,2.5) to[R, l={\scriptsize RLED\_x 560/330$\Omega$ [REF]}] (4.0,2.5) coordinate(la) node[circ]{} node[above=2pt, font=\scriptsize\bfseries, text=ucbblue]{LED\_A\_x};
+  \draw[slateink] (4.0,0.2) node[ground]{} to[D, l={\scriptsize DREV\_x 1N4148 (opc.)}] (la);
+
+  % PC817 DIP4
+  \draw[slateink, fill=white, rounded corners=2pt, thick] (5.6,0.9) rectangle (8.0,3.2);
+  \node[above=2pt, font=\scriptsize\bfseries] at (6.8,3.2) {UOP\_x (PC817 DIP4) [REF]};
+  \draw[slateink] (la) -- (5.6,2.5) node[left=1pt, font=\tiny]{1(A)};
+  \draw[slateink] (5.6,1.5) node[left=1pt, font=\tiny]{2(K)} -- (4.9,1.5) -- (4.9,0.2) node[ground]{};
+  \draw[slateink] (6.1,2.5) to[leD, diodes/scale=0.75] (6.1,1.5);
+  \draw[slateink] (7.4,2.0) node[npn, scale=0.75](pt){};
+  \draw[slateink] (pt.C) -| (8.0,2.5) node[right=1pt, font=\tiny]{4(C)};
+  \draw[slateink] (pt.E) -| (8.0,1.5) node[right=1pt, font=\tiny]{3(E)} -- (8.6,1.5) -- (8.6,0.2) node[ground]{} node[below=10pt, font=\scriptsize\bfseries]{GND\_PWR};
+
+  % Receptor Q0 + 2x Schmitt (74HC14 CAND)
+  \draw[ambercand, dashed] (8.0,2.5) -- (9.3,2.5) node[circ]{} node[below=3pt, font=\scriptsize\bfseries]{OPTO\_x};
+  \draw[ambercand, dashed] (9.3,2.5) to[R, l_={\scriptsize ROP\_x 10k [CAND]}] (9.3,4.2) node[above, font=\scriptsize\bfseries, text=ucbblue]{+5B};
+  \draw[ambercand, dashed] (9.3,2.5) to[R, l_={\scriptsize RB0\_x 10k [CAND]}] (11.5,2.5) node[above=2pt, font=\scriptsize\bfseries]{B0\_x};
+  \draw (12.6,2.5) node[npn, scale=0.85](q0){};
+  \node[below=14pt, font=\scriptsize\bfseries] at (q0.E) {Q0\_x (2N3904) [REF]};
+  \draw[slateink] (11.5,2.5) -- (q0.B);
+  \draw[slateink] (q0.E) -- ++(0,-0.4) node[ground]{};
+  \draw[ambercand, dashed] (q0.C) -- ++(0,0.4) coordinate(raw) node[circ]{};
+  \draw[ambercand, dashed] (raw) to[R, l_={\scriptsize RPU0\_x 1k [CAND]}] ++(0,1.15) node[above, font=\scriptsize\bfseries, text=ucbblue]{+5B};
+  \node[not gate US, draw=ambercand, fill=lamb, scale=0.85] (s1) at (14.6,3.55) {\tiny S1};
+  \node[not gate US, draw=ambercand, fill=lamb, scale=0.85] (s2) at (16.4,3.55) {\tiny S2};
+  \draw[ambercand, dashed] (raw) -- (s1.input) node[midway, above, font=\scriptsize\bfseries]{RAW\_x};
+  \draw[ambercand, dashed] (s1.output) -- (s2.input) node[midway, below=3pt, font=\tiny]{INV\_x};
+  \node[below=10pt, font=\tiny\bfseries, text=ambercand] at (15.5,3.3) {2$\times$ 74HC14 [CAND]};
+  \draw[ambercand, dashed] (s2.output) -- (17.8,3.55) node[ocirc]{} node[above, font=\scriptsize\bfseries]{x\_ISO};
+\end{circuitikz}%
+}
+\end{center}
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{l l l l | l l X}
+  \toprule
+  \textbf{Canal $x$} & \textbf{Uno R3} & \textbf{ESP32} & \textbf{Salida} & \textbf{Pieza} & \textbf{Valor} & \textbf{Terminales / nodos} \\
+  \midrule
+  \texttt{DIR} & \texttt{D7} & \texttt{GPIO25} & \texttt{DIR\_ISO} & \texttt{RLED\_x} & $560/330\,\Omega$ & \texttt{GPIO\_x} $\leftrightarrow$ \texttt{LED\_A\_x} [\texttt{REF}] \\
+  \texttt{PWM} & \texttt{D9} & \texttt{GPIO26} & \texttt{PWM\_ISO} & \texttt{RPD\_PWM\_x} & $47\,\mathrm{k\Omega}$ & \texttt{GPIO\_x} $\leftrightarrow$ \texttt{GND\_MCU} [\texttt{REF}] \\
+  \texttt{RUN} & \texttt{D8} & \texttt{GPIO27} & \texttt{RUN\_ISO} & \texttt{DREV\_x} (opc.) & \texttt{1N4148} & A=\texttt{GND\_MCU}, K=\texttt{LED\_A\_x} [\texttt{REF}] \\
+  \texttt{CTRL\_OK} & \texttt{D10} & \texttt{GPIO14} & \texttt{CTRL\_OK\_ISO} & \texttt{UOP\_x} & \texttt{PC817} DIP4 & 1=\texttt{LED\_A\_x}, 2=\texttt{GND\_MCU}, 3=\texttt{GND\_PWR}, 4=\texttt{OPTO\_x} \\
+  \midrule
+  \multicolumn{4}{l|}{\textbf{Receptor lado potencia (replicar $\times 4$):}} & \texttt{ROP\_x}/\texttt{RB0\_x} & $10\,\mathrm{k\Omega}$ / $10\,\mathrm{k\Omega}$ & \texttt{+5B}--\texttt{OPTO\_x} / \texttt{OPTO\_x}--\texttt{B0\_x} [\texttt{CAND}] \\
+  \multicolumn{4}{l|}{\textit{Acondicionamiento:} 2$\times$ \texttt{74HC14} (\texttt{RAW\_x}$\to$\texttt{INV\_x}$\to$\texttt{x\_ISO})} & \texttt{Q0\_x} / \texttt{RPU0\_x} & \texttt{2N3904} / $1\,\mathrm{k\Omega}$ & B=\texttt{B0\_x}, C=\texttt{RAW\_x}, E=\texttt{GND\_PWR} / \texttt{+5B}--\texttt{RAW\_x} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Cálculo ilustrativo (\texttt{CALC}):} suponiendo $V_F \approx 1{,}2\,\mathrm{V}$, $I_{\text{LED}} \approx (5 - 1{,}2)/560 = \mathbf{6{,}8\,\mathrm{mA}}$ (Uno) o $(3{,}3 - 1{,}2)/330 = \mathbf{6{,}4\,\mathrm{mA}}$ (ESP32). Verificar CTR mínimo a corriente/temperatura real, saturación y tiempos del \texttt{PC817} a $500\,\mathrm{Hz}$ (E2 original $100\,\mathrm{Hz}$). \texttt{RAW\_x} alimenta acondicionamiento de alta impedancia (doble inversión Schmitt \texttt{74HC14} \texttt{CAND}), nunca directamente los \textit{gates}.
+
+\section*{5. Dos drivers \textit{low-side} N completos — sin cajas negras (Lámina M1b — \texttt{circuitikz})}
+
+Usar sufijos $x=\texttt{A}$ y $x=\texttt{B}$ con identificadores independientes. \texttt{CMD\_NL\_x} es orden activa alta; \texttt{IN\_N\_x} es el borne local del driver (unión \texttt{CMD} $\to$ \texttt{IN} \textbf{PEND} hasta validar interfaz/\textit{buffer}). La etapa BJT usa \texttt{+12B} (no requiere \texttt{+5B} internamente). \textbf{No duplicar \texttt{Q0} ni \texttt{PC817} dentro del driver N.} Retirar $R_L = 100\,\Omega$ de E2.
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{circuitikz}[scale=0.86, transform shape, thick]
+  % Entrada PEND abierta IN_N_x
+  \draw[alertred, thick] (0,3.2) node[ocirc, scale=1.2]{} node[above=4pt, align=center, font=\scriptsize\bfseries]{IN\_N\_x\\{[PEND CMD$\to$IN]}};
+  \draw[slateink] (0.1,3.2) -- (1.0,3.2) node[circ]{};
+
+  % Rama superior: RIN1 -> B1 -> Q1 -> RBH/RPUH -> BH -> QH (PNP Q4) -> RGUP
+  \draw[slateink] (1.0,3.2) |- (1.4,4.8) to[R, l={\scriptsize RIN1\_x 2.2k}] (3.6,4.8) coordinate(b1) node[circ]{} node[above=2pt, font=\scriptsize\bfseries, text=ucbblue]{B1\_x};
+  \draw[slateink] (b1) to[R, l_={\scriptsize RPD1\_x 10k}] (3.6,3.2) node[ground]{};
+  \draw (5.0,4.8) node[npn, scale=0.85](q1){};
+  \node[below=12pt, font=\scriptsize\bfseries] at (q1.E) {Q1\_x (2N3904)};
+  \draw[slateink] (b1) -- (q1.B);
+  \draw[slateink] (q1.E) -- ++(0,-0.35) node[ground]{};
+
+  \draw[slateink] (q1.C) |- (6.0,5.8) node[above left, font=\scriptsize\bfseries, text=ucbblue]{C1\_x}
+    to[R, l={\scriptsize RBH\_x 2.2k}] (8.2,5.8) coordinate(bh) node[circ]{} node[below=3pt, font=\scriptsize\bfseries, text=ucbblue]{BH\_x};
+  \draw[slateink] (bh) to[R, l_={\scriptsize RPUH\_x 10k}] (8.2,7.1) node[above, font=\scriptsize\bfseries, text=alertred]{+12B};
+  \draw (9.8,4.9) node[pnp, scale=0.90](qh){};
+  \node[right=8pt, align=left, font=\scriptsize\bfseries, text=ucbblue] at (qh.E) {QH\_x (Q4)\\2N3906 PNP};
+  \draw[slateink] (bh) -| (qh.B);
+  \draw[alertred] (qh.E) -- ++(0,0.5) node[above, font=\scriptsize\bfseries]{+12B};
+  \draw[slateink] (qh.C) |- (10.5,3.8) node[above left, font=\scriptsize\bfseries, text=ucbblue]{CH\_x}
+    to[R, l={\scriptsize RGUP\_x 220$\Omega$}] (13.0,3.8) -- (13.6,3.8);
+
+  % Rama inferior: RIN2 -> B2 -> Q2 -> RPU2/RBL -> BL -> QL (NPN Q3) -> RGDN
+  \draw[slateink] (1.0,3.2) |- (1.4,1.6) to[R, l={\scriptsize RIN2\_x 2.2k}] (3.6,1.6) coordinate(b2) node[circ]{} node[above=2pt, font=\scriptsize\bfseries, text=ucbblue]{B2\_x};
+  \draw[slateink] (b2) to[R, l_={\scriptsize RPD2\_x 10k}] (3.6,0.0) node[ground]{};
+  \draw (5.0,1.6) node[npn, scale=0.85](q2){};
+  \node[below=12pt, font=\scriptsize\bfseries] at (q2.E) {Q2\_x (2N3904)};
+  \draw[slateink] (b2) -- (q2.B);
+  \draw[slateink] (q2.E) -- ++(0,-0.35) node[ground]{};
+
+  \draw[slateink] (q2.C) -- ++(0,0.4) coordinate(lctl) node[circ]{} node[below right, font=\scriptsize\bfseries, text=ucbblue]{LCTL\_x};
+  \draw[slateink] (lctl) to[R, l_={\scriptsize RPU2\_x 1k 0.5W}] ++(0,1.7) node[above, font=\scriptsize\bfseries, text=alertred]{+12B};
+  \draw[slateink] (lctl) to[R, l={\scriptsize RBL\_x 1k}] (8.2,2.7) node[below=2pt, font=\scriptsize\bfseries, text=ucbblue]{BL\_x};
+  \draw (9.8,1.8) node[npn, scale=0.90](ql){};
+  \node[right=8pt, align=left, font=\scriptsize\bfseries, text=ucbblue] at (ql.E) {QL\_x (Q3)\\2N3904 NPN};
+  \draw[slateink] (8.2,2.7) -| (ql.B);
+  \draw[slateink] (ql.E) -- ++(0,-0.35) node[ground]{};
+  \draw[slateink] (ql.C) |- (10.5,2.6) node[below left, font=\scriptsize\bfseries, text=ucbblue]{CL\_x}
+    to[R, l_={\scriptsize RGDN\_x 220$\Omega$}] (13.0,2.6) -- (13.6,2.6);
+
+  % Unión gate + RPDG_N + IRLZ44N
+  \draw[slateink] (13.6,3.8) -- (13.6,2.6);
+  \draw[slateink] (13.6,2.6) to[R, l_={\scriptsize RPDG\_N\_x 100k}] (13.6,0.3) node[ground]{};
+  \draw (16.0,3.2) node[nmos, bodydiode, scale=1.05, color=ucbblue](nl){};
+  \draw[ucbblue, very thick] (13.6,3.2) node[circ]{} -- (nl.G) node[midway, above=2pt, font=\scriptsize\bfseries]{G\_NL\_x};
+  \draw[ucbblue, very thick] (nl.D) -- ++(0,1.0) node[ocirc]{} node[above=2pt, align=center, font=\scriptsize\bfseries]{Nodo x\\(A o B)};
+  \draw[slateink, very thick] (nl.S) -- ++(0,-0.6) node[ground]{} node[below=10pt, font=\scriptsize\bfseries]{GND\_PWR};
+  \node[right=14pt, align=left, font=\scriptsize\bfseries, text=ucbblue] at (nl) {NL\_x\\IRLZ44N\\{[DEF]}};
+\end{circuitikz}%
+}
+\end{center}
+
+\textbf{Funcionamiento predicho (\texttt{CALC}, no \texttt{MED}):} \texttt{IN\_N\_x} baja $\to$ \texttt{Q1}/\texttt{Q2} OFF, \texttt{QH} OFF, \texttt{QL} ON (descarga activa a \texttt{GND\_PWR}); \texttt{IN\_N\_x} alta $\to$ \texttt{Q1}/\texttt{Q2} ON, \texttt{QH} ON (\textit{sourcing} de corriente al \textit{gate} por \texttt{RGUP}), \texttt{QL} OFF. Disipación máxima estimada de \texttt{RPU2}: $P_{\text{RPU2}} \approx 12^2/1000 = \mathbf{0{,}144\,\mathrm{W}}$ (usar $0{,}5\,\mathrm{W}$ según R2). Demanda ideal de entrada a $5\,\mathrm{V}$: $I_{\text{in}} \approx 2(5 - 0{,}7)/2200 = \mathbf{3{,}91\,\mathrm{mA}}$ (verificar compatibilidad \texttt{74HC} / $V_{OH}$). \textbf{No unir nunca las bases de \texttt{QH} y \texttt{QL}} ni \texttt{G\_NL\_A} con \texttt{G\_NL\_B}.
+
+\section*{6. Dos drivers \textit{high-side} P [CAND] y puente H terminal a terminal (Lámina M1c — \texttt{circuitikz})}
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{circuitikz}[scale=0.84, transform shape, thick]
+  % Rieles +12B y GND_PWR
+  \draw[alertred, very thick] (3.5,6.8) -- (14.5,6.8) node[midway, above=2pt, font=\scriptsize\bfseries]{+12B (desconectado en montaje)};
+  \draw[slateink, very thick] (3.5,0.2) -- (14.5,0.2);
+  \draw[slateink] (9.0,0.2) node[ground]{} node[below=10pt, font=\scriptsize\bfseries]{GND\_PWR};
+
+  % Driver P_A (izquierda)
+  \draw[alertred, thick] (0,3.8) node[ocirc, scale=1.15]{} node[above=3pt, font=\scriptsize\bfseries]{IN\_P\_A [PEND]};
+  \draw[ambercand, dashed] (0.1,3.8) to[R, l={\scriptsize RBP\_A 2.2k}] (2.0,3.8) coordinate(bpa) node[circ]{};
+  \draw[ambercand, dashed] (bpa) to[R, l_={\scriptsize RPD\_BP\_A 10k}] (2.0,1.8) node[ground]{};
+  \draw (3.2,3.8) node[npn, scale=0.8, color=ambercand](qpa){};
+  \node[below=12pt, font=\tiny\bfseries, text=ambercand] at (qpa.E) {QP\_A 2N3904};
+  \draw[ambercand, dashed] (bpa) -- (qpa.B);
+  \draw[slateink] (qpa.E) -- ++(0,-0.3) node[ground]{};
+  \draw[ambercand, dashed] (qpa.C) to[R, l={\scriptsize RGP\_A 220$\Omega$}] (3.5,5.5) -- (4.8,5.5) coordinate(gpa) node[circ]{};
+  \draw[ambercand, dashed] (gpa) to[R, l={\scriptsize RSP\_A 2.2k}] (4.8,6.8) node[circ, color=alertred]{};
+
+  % Driver P_B (derecha)
+  \draw[alertred, thick] (18.0,3.8) node[ocirc, scale=1.15]{} node[above=3pt, font=\scriptsize\bfseries]{IN\_P\_B [PEND]};
+  \draw[ambercand, dashed] (17.9,3.8) to[R, l_={\scriptsize RBP\_B 2.2k}] (16.0,3.8) coordinate(bpb) node[circ]{};
+  \draw[ambercand, dashed] (bpb) to[R, l={\scriptsize RPD\_BP\_B 10k}] (16.0,1.8) node[ground]{};
+  \draw (14.8,3.8) node[npn, xscale=-1, scale=0.8, color=ambercand](qpb){};
+  \node[below=12pt, font=\tiny\bfseries, text=ambercand] at (qpb.E) {QP\_B 2N3904};
+  \draw[ambercand, dashed] (bpb) -- (qpb.B);
+  \draw[slateink] (qpb.E) -- ++(0,-0.3) node[ground]{};
+  \draw[ambercand, dashed] (qpb.C) to[R, l_={\scriptsize RGP\_B 220$\Omega$}] (14.5,5.5) -- (13.2,5.5) coordinate(gpb) node[circ]{};
+  \draw[ambercand, dashed] (gpb) to[R, l_={\scriptsize RSP\_B 2.2k}] (13.2,6.8) node[circ, color=alertred]{};
+
+  % 4 MOSFETs del Puente H
+  \draw (6.5,5.1)  node[pmos, bodydiode, scale=0.95, color=ambercand](pha){};
+  \draw (11.5,5.1) node[pmos, bodydiode, xscale=-1, scale=0.95, color=ambercand](phb){};
+  \draw (6.5,1.8)  node[nmos, bodydiode, scale=0.95, color=ucbblue](nla){};
+  \draw (11.5,1.8) node[nmos, bodydiode, xscale=-1, scale=0.95, color=ucbblue](nlb){};
+
+  \draw[ambercand, dashed, thick] (gpa) -- (pha.G) node[midway, above, font=\tiny\bfseries]{G\_PH\_A};
+  \draw[ambercand, dashed, thick] (gpb) -- (phb.G) node[midway, above, font=\tiny\bfseries]{G\_PH\_B};
+  \node[left=3pt, font=\tiny\bfseries, text=ucbblue] at (nla.G) {$\leftarrow$ G\_NL\_A (M1b)};
+  \node[right=3pt, font=\tiny\bfseries, text=ucbblue] at (nlb.G) {(M1b) G\_NL\_B $\rightarrow$};
+
+  \draw[alertred, very thick] (pha.S) -- (pha.S |- 0,6.8) node[circ]{};
+  \draw[alertred, very thick] (phb.S) -- (phb.S |- 0,6.8) node[circ]{};
+  \draw[ucbblue, very thick]  (pha.D) -- (nla.D);
+  \draw[ucbblue, very thick]  (phb.D) -- (nlb.D);
+  \draw[slateink, very thick] (nla.S) -- (nla.S |- 0,0.2) node[circ]{};
+  \draw[slateink, very thick] (nlb.S) -- (nlb.S |- 0,0.2) node[circ]{};
+
+  \node[right=14pt, font=\scriptsize\bfseries, text=ambercand] at (pha) {PH\_A};
+  \node[left=14pt,  font=\scriptsize\bfseries, text=ambercand] at (phb) {PH\_B};
+  \node[right=14pt, font=\scriptsize\bfseries, text=ucbblue]   at (nla) {NL\_A};
+  \node[left=14pt,  font=\scriptsize\bfseries, text=ucbblue]   at (nlb) {NL\_B};
+
+  % Nodos A y B + bornes abiertos del motor
+  \draw[ucbblue] (pha.D |- 0,3.45) node[circ, scale=1.2]{} node[left=6pt, font=\normalsize\bfseries]{A};
+  \draw[ucbblue] (phb.D |- 0,3.45) node[circ, scale=1.2]{} node[right=6pt, font=\normalsize\bfseries]{B};
+  \draw[alertred, dotted, thick] (pha.D |- 0,3.45) -- (7.9,3.45) node[ocirc]{};
+  \draw[alertred, dotted, thick] (phb.D |- 0,3.45) -- (10.1,3.45) node[ocirc]{};
+  \draw[alertred, dotted, fill=lred, rounded corners=2pt] (8.0,2.85) rectangle (10.0,4.05);
+  \node[align=center, font=\tiny\bfseries, text=alertred] at (9.0,3.45) {Motor DC 12 V\\{[ABIERTO]}\\SOLO CON G4};
+\end{circuitikz}%
+}
+\end{center}
+
+\textbf{Análisis de \texttt{DRV\_PH\_x} (\texttt{CALC} ilustrativo):} con \texttt{QP} OFF, \texttt{RSP} lleva $V_G \to +12\mathrm{B}$ ($V_{GS} \approx 0\,\mathrm{V}$, PMOS OFF). Con \texttt{QP} ON y $V_{CE,\text{sat}} \approx 0{,}2\,\mathrm{V}$ supuesto:
+\[
+  I_{C} \approx \frac{12 - 0{,}2}{2200 + 220} = \mathbf{4{,}88\,\mathrm{mA}}, \qquad
+  V_{GS} \approx -I_C R_{SP} = -4{,}88\,\mathrm{mA}\times 2{,}2\,\mathrm{k\Omega} \approx \mathbf{-10{,}73\,\mathrm{V}}.
+\]
+Con $V_{\text{cmd}} = 4{,}3\,\mathrm{V}$ y $V_{BE} = 0{,}7\,\mathrm{V}$: $I_B \approx (4{,}3 - 0{,}7)/2200 - 0{,}7/10000 = \mathbf{1{,}57\,\mathrm{mA}}$. \textbf{No aplicar PWM a \texttt{PH\_A}/\texttt{PH\_B}} y \textbf{nunca} sujetar la pinza de tierra de un osciloscopio convencional a \texttt{+12B}. Retirar el diodo unilateral \texttt{DF} de E3.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l X}
+  \toprule
+  \textbf{Régimen (M4)} & \textbf{Trayectoria principal de corriente (sin diodo unilateral E3)} \\
+  \midrule
+  \textbf{(a) Directo $\texttt{A}\to\texttt{B}$ (\texttt{NL\_B} ON)} & $\texttt{+12B} \to \texttt{PH\_A}\text{ (ON estático)} \to \texttt{A} \to \text{Motor} \to \texttt{B} \to \texttt{NL\_B}\text{ (PWM ON)} \to \texttt{GND\_PWR}$. \\
+  \textbf{(b) PWM OFF (recirculación)} & \texttt{PH\_A} permanece ON y \texttt{NL\_B} abre: el nodo \texttt{B} sube y la corriente inductiva recircula por el \textbf{diodo intrínseco de \texttt{PH\_B}} hacia \texttt{+12B} y retorna por \texttt{PH\_A} (en inverso, caso simétrico por \texttt{PH\_A}). \\
+  \textbf{(c) Inverso $\texttt{B}\to\texttt{A}$ (\texttt{NL\_A} ON)} & $\texttt{+12B} \to \texttt{PH\_B}\text{ (ON estático)} \to \texttt{B} \to \text{Motor} \to \texttt{A} \to \texttt{NL\_A}\text{ (PWM ON)} \to \texttt{GND\_PWR}$. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{7. Lógica funcional [CAND], seguridad [PEND] y \textit{firmware} MVP (Láminas M1d y M3)}
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[thick]
+  \node[and gate US, draw=ambercand, fill=white, scale=0.9] (a1) at (2.2,4.4) {\tiny AND1};
+  \node[left=4pt, font=\scriptsize\bfseries, text=alertred] at (a1.input 1) {ARM [PEND]};
+  \node[left=4pt, font=\scriptsize, text=ambercand] at (a1.input 2) {RUN\_ISO};
+
+  \node[and gate US, draw=ambercand, fill=white, scale=0.9] (a2) at (2.2,3.0) {\tiny AND2};
+  \node[left=4pt, font=\scriptsize, text=ambercand] at (a2.input 1) {CTRL\_OK\_ISO};
+  \node[left=4pt, font=\scriptsize\bfseries, text=alertred] at (a2.input 2) {POR\_OK [PEND]};
+
+  \node[and gate US, draw=ambercand, fill=white, scale=0.9] (a3) at (4.4,3.7) {\tiny AND3};
+  \draw[ambercand, dashed] (a1.output) -| (3.3,3.85) -- (a3.input 1);
+  \draw[ambercand, dashed] (a2.output) -| (3.3,3.55) -- (a3.input 2);
+
+  \node[and gate US, draw=ambercand, fill=white, scale=0.9] (a4) at (6.6,3.3) {\tiny AND4};
+  \draw[ambercand, dashed] (a3.output) -| (5.5,3.45) -- (a4.input 1);
+  \node[left=4pt, font=\scriptsize\bfseries, text=alertred] at (a4.input 2) {BLANK\_N [PEND]};
+  \draw[alertred, dotted, thick] (a4.output) -- (7.8,3.3) node[ocirc, scale=1.2]{} node[above=3pt, font=\scriptsize\bfseries]{E\_REQ [PEND]};
+
+  \draw[alertred, dotted, fill=lred, rounded corners=3pt, thick] (0.0,0.2) rectangle (8.0,2.1);
+  \node[align=center, font=\scriptsize\bfseries, text=alertred] at (4.0,1.15) {%
+    BLOQUE FÍSICO DE SEGURIDAD E INTERBLOQUEO [PEND G4]\\
+    NO unir E\_REQ con E\_SAFE mediante jumper\\
+    ARM físico + POR +5B + Blanking DIR + Exclusión por brazo + Corte + Watchdog};
+
+  \node[not gate US, draw=ambercand, fill=white, scale=0.85] (nd) at (9.9,2.8) {\tiny NOT};
+  \node[left=3pt, font=\scriptsize, text=ambercand] at (nd.input) {D};
+  \node[above right, font=\scriptsize\bfseries, text=ambercand] at (nd.output) {ND};
+
+  \foreach \yg/\gn/\ia/\ib/\co/\so in {%
+    4.5/AND5/E\_SAFE [PEND]/D/CMD\_PH\_A/SAFE\_OUT\_PH\_A,
+    3.2/AND6/E\_SAFE [PEND]/ND/CMD\_PH\_B/SAFE\_OUT\_PH\_B,
+    1.9/AND7/CMD\_PH\_A/PWM\_ISO/CMD\_NL\_B/SAFE\_OUT\_NL\_B,
+    0.6/AND8/CMD\_PH\_B/PWM\_ISO/CMD\_NL\_A/SAFE\_OUT\_NL\_A} {
+    \node[and gate US, draw=ambercand, fill=white, scale=0.9] (g) at (12.2,\yg) {\tiny \gn};
+    \node[left=3pt, font=\scriptsize, text=alertred] at (g.input 1) {\ia};
+    \node[left=3pt, font=\scriptsize, text=ambercand] at (g.input 2) {\ib};
+    \draw[alertred, dotted, thick] (g.output) -- (13.6,\yg) node[ocirc, scale=1.15]{};
+    \node[right=4pt, align=left, font=\scriptsize\bfseries] at (13.6,\yg) {\textcolor{ambercand}{\co} $\to$ \textcolor{alertred}{\so\ [PEND]}};
+  }
+\end{tikzpicture}%
+}
+\end{center}
+
+\textbf{Ecuaciones funcionales:} $E = \mathrm{ARM}\wedge\mathrm{RUN\_ISO}\wedge\mathrm{CTRL\_OK\_ISO}\wedge\mathrm{POR\_OK}\wedge\mathrm{BLANK\_N}$; $D = \mathrm{DIR\_ISO}$; $P = \mathrm{PWM\_ISO}$. Dos \texttt{74HC08} cubren \texttt{AND1}--\texttt{AND8} (más dos \texttt{74HC14} para Schmitt y \texttt{NOT}); fijar entradas no usadas y \textbf{no cablear pines físicos hasta revisar ficha}. \textbf{CONTENT-SPEC ISSUE:} \texttt{E\_REQ} y \texttt{E\_SAFE} \textbf{no deben unirse con jumper}; un monoestable (\texttt{CD74HC123} candidato) no basta por sí solo y \texttt{CTRL\_OK} estático no detecta \textit{firmware} congelado en alto.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{ccc|cccc}
+  \toprule
+  \texttt{E\_SAFE} & $D$ & $P$ & \texttt{PH\_A} & \texttt{NL\_A} & \texttt{PH\_B} & \texttt{NL\_B} \\
+  \midrule
+  0 & X & X & 0 & 0 & 0 & 0 \\
+  1 & 1 & 0 & 1 & 0 & 0 & 0 \\
+  1 & 1 & 1 & 1 & 0 & 0 & 1 \\
+  1 & 0 & 0 & 0 & 0 & 1 & 0 \\
+  1 & 0 & 1 & 0 & 1 & 1 & 0 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[thick]
+  \draw[alertred, dashed, fill=lred] (6.4,-0.2) rectangle (9.6,4.5);
+  \node[align=center, font=\scriptsize\bfseries, text=alertred] at (8.0,4.15) {ALL\_OFF + Parada\\mecánica comprobada};
+  \node[font=\scriptsize\bfseries, text=ucbblue] at (4.2,4.25) {Directo A$\to$B};
+  \node[font=\scriptsize\bfseries, text=okgreen] at (12.0,4.25) {Inverso B$\to$A};
+
+  \node[left, font=\scriptsize\bfseries, text=ucbblue] at (2.2,3.4) {RUN / CTRL\_OK};
+  \draw[ucbblue] (2.3,3.2) -- (3.0,3.2) -- (3.0,3.6) -- (6.4,3.6) -- (6.4,3.2) -- (9.6,3.2) -- (9.6,3.6) -- (14.2,3.6);
+
+  \node[left, font=\scriptsize\bfseries, text=ambercand] at (2.2,2.6) {DIR (1=A$\to$B, 0=B$\to$A)};
+  \draw[ambercand] (2.3,2.8) -- (8.0,2.8) -- (8.0,2.4) -- (14.2,2.4);
+
+  \node[left, font=\scriptsize\bfseries, text=ucbblue] at (2.2,1.8) {PWM (NMOS activo)};
+  \draw[ucbblue] (2.3,1.6) -- (3.2,1.6) -- (3.2,2.0) -- (3.8,2.0) -- (3.8,1.6) -- (4.4,1.6) -- (4.4,2.0) -- (5.0,2.0) -- (5.0,1.6) -- (5.6,1.6) -- (5.6,2.0) -- (6.2,2.0) -- (6.2,1.6) -- (9.8,1.6) -- (9.8,2.0) -- (10.5,2.0) -- (10.5,1.6) -- (11.2,1.6) -- (11.2,2.0) -- (11.9,2.0) -- (11.9,1.6) -- (12.6,1.6) -- (12.6,2.0) -- (13.3,2.0) -- (13.3,1.6) -- (14.2,1.6);
+
+  \node[left, font=\scriptsize\bfseries, text=ambercand] at (2.2,1.0) {$V_{GS}(\text{PH\_A})$ / $V_{GS}(\text{PH\_B})$};
+  \draw[ambercand] (2.3,0.8) -- (3.0,0.8) -- (3.0,1.2) -- (6.4,1.2) -- (6.4,0.8) -- (14.2,0.8);
+  \draw[okgreen, dashed] (2.3,0.85) -- (9.6,0.85) -- (9.6,1.22) -- (14.2,1.22);
+
+  \node[left, font=\scriptsize\bfseries, text=ucbblue] at (2.2,0.2) {$V_{GS}(\text{NL\_B})$ / $V_{GS}(\text{NL\_A})$};
+  \draw[ucbblue] (2.3,0.0) -- (3.2,0.0) -- (3.2,0.4) -- (3.8,0.4) -- (3.8,0.0) -- (4.4,0.0) -- (4.4,0.4) -- (5.0,0.4) -- (5.0,0.0) -- (5.6,0.0) -- (5.6,0.4) -- (6.2,0.4) -- (6.2,0.0) -- (14.2,0.0);
+  \draw[okgreen, dashed] (2.3,0.05) -- (9.8,0.05) -- (9.8,0.42) -- (10.5,0.42) -- (10.5,0.05) -- (11.2,0.05) -- (11.2,0.42) -- (11.9,0.42) -- (11.9,0.05) -- (12.6,0.05) -- (12.6,0.42) -- (13.3,0.42) -- (13.3,0.05) -- (14.2,0.05);
+\end{tikzpicture}%
+}
+\end{center}
+
+\begin{tcolorbox}[colback=lgray, colframe=ucbblue, title=\textbf{Pseudocódigo funcional de firmware MVP (no autorizado para potencia)}]
+\ttfamily\footnotesize
+inicio:    RUN=0; CTRL\_OK=0; PWM=0; DIR=sentido\_inicial\\
+           esperar permiso físico y estado seguro comprobado\\
+marcha:    fijar DIR con RUN=0; solicitar CTRL\_OK; solicitar RUN; aplicar duty autorizado\\
+parada:    RUN=0; CTRL\_OK=0; PWM=0\\
+inversion: parada; esperar ALL\_OFF y paro mecánico comprobados;\\
+           modificar DIR; esperar liberación del interbloqueo; marcha\\
+fallo:     parada; exigir rearme manual
+\end{tcolorbox}
+{\footnotesize Uno \texttt{D9} $\approx 490\,\mathrm{Hz}$; ESP32 \texttt{GPIO26} objetivo $500\,\mathrm{Hz}$ ($T=2\,\mathrm{ms}$, $t_{\text{on}}=0{,}6\,\mathrm{ms}$ al 30\% y $1{,}4\,\mathrm{ms}$ al 70\% en simulación). El tiempo de parada mecánica no es el \textit{dead-time} electrónico; no fijar duraciones arbitrarias.}
+
+\paradaSeguridad{PUNTO DE PARADA — FIN DE DISEÑO MVP SIN TENSIÓN}
+
+\section*{8. Ampliación opcional (+5 puntos): medición de velocidad y control proporcional P (Lámina M2)}
+
+\textbf{Condición estricta:} habilitada \textbf{únicamente tras aprobar el MVP completo, con G4 vigente y permiso escrito adicional del docente}. Dirección fija (sin inversión automática); nota institucional máxima \textbf{100/100}.
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{circuitikz}[scale=0.88, transform shape, thick]
+  % Lazo de control P (mitad superior)
+  \node[font=\small\bfseries, text=ucbblue] (wref) at (0,5.2) {$\omega_{\text{ref}}[k]$};
+  \node[draw=ucbblue, circle, inner sep=2pt, font=\scriptsize\bfseries] (sum) at (1.6,5.2) {$\Sigma$};
+  \node[above left, font=\scriptsize\bfseries, text=ucbblue] at (sum.west) {$+$};
+  \node[below right, font=\scriptsize\bfseries, text=alertred] at (sum.south) {$-$};
+  \draw[->, ucbblue] (wref) -- (sum);
+  \node[draw=okgreen, fill=okgreen5, rounded corners=2pt, align=center, font=\scriptsize\bfseries, inner sep=4pt] (ctrl) at (4.4,5.2) {Control P + Saturación\\$\mathrm{duty}=\mathrm{sat}(\mathrm{base}+K_p e,\,0,\,\mathrm{duty}_{\max})$};
+  \node[draw=ucbblue, fill=lblue, rounded corners=2pt, align=center, font=\scriptsize\bfseries, inner sep=4pt] (pwm) at (8.2,5.2) {PWM MCU $\to$\\Barrera PC817};
+  \node[draw=ambercand, fill=lamb, rounded corners=2pt, align=center, font=\scriptsize\bfseries, inner sep=4pt] (pl) at (11.6,5.2) {Puente H E4 +\\Motor 12 V (dir. fija)};
+  \draw[->, ucbblue] (sum) -- (ctrl) node[midway, above, font=\scriptsize]{$e[k]$};
+  \draw[->, ucbblue] (ctrl) -- (pwm);
+  \draw[->, ucbblue] (pwm) -- (pl);
+  \draw[->, ucbblue] (pl.east) -- (14.4,5.2) node[right, font=\small\bfseries]{$\omega$};
+
+  % Realimentación negativa
+  \node[draw=ambercand, dashed, fill=lamb, rounded corners=2pt, align=center, font=\scriptsize\bfseries, inner sep=4pt] (enc) at (10.0,3.4) {Encoder / Sensor\\(+ barrera si comparte ret.)};
+  \node[draw=ucbblue, fill=lblue, rounded corners=2pt, align=center, font=\scriptsize\bfseries, inner sep=4pt] (est) at (5.4,3.4) {Contador atómico (ISR)\\$\mathrm{rpm}=\frac{60\Delta n}{N_p T_s}$ + Timeout};
+  \draw[->, okgreen] (13.6,5.2) node[circ]{} |- (enc.east);
+  \draw[->, okgreen] (enc.west) -- (est.east);
+  \draw[->, okgreen] (est.west) -| (sum.south) node[pos=0.25, above, font=\scriptsize\bfseries]{$\omega_{\text{med}}[k]$};
+
+  % Esquema eléctrico candidato del sensor (mitad inferior)
+  \draw[ambercand, dashed, fill=lgray, rounded corners=3pt] (0,-0.4) rectangle (14.8,2.45);
+  \node[font=\scriptsize\bfseries, text=ambercand] at (7.4,2.22) {Esquema eléctrico candidato del sensor de velocidad [CAND — validar ficha y separación galvánica]};
+  \draw[ambercand, dashed, fill=lamb, rounded corners=2pt] (0.4,0.0) rectangle (3.8,1.85);
+  \node[align=center, font=\scriptsize\bfseries] at (2.1,0.92) {Encoder 1 canal\\Colector abierto\\(Aislado del eje)\\VCC $\mid$ OUT $\mid$ GND};
+  \draw[ucbblue] (3.8,1.55) -- (6.2,1.55) node[circ]{};
+  \node[above, font=\tiny\bfseries, text=ucbblue] at (5.0,1.55) {VCC\_MCU (5V / 3.3V*)};
+  \draw[slateink] (6.2,1.55) to[C, l={\tiny CDEC\_SENS 100nF}, capacitors/scale=0.65] (6.2,0.2) node[ground, scale=0.65]{};
+  \draw[ucbblue] (3.8,0.30) -- (4.6,0.30) node[ground, scale=0.65]{} node[below=8pt, font=\tiny\bfseries]{GND\_MCU*};
+  \draw[ambercand, dashed, thick] (3.8,0.85) -- (9.8,0.85);
+  \draw[ambercand, dashed] (8.5,0.85) node[circ]{} to[R, l_={\tiny R\_PULL 4.7k [CAND]}, resistors/scale=0.65] (8.5,1.95) node[above, font=\tiny\bfseries, text=ucbblue]{V\_LOGICA\_MCU};
+  \draw[ucbblue, fill=lblue, rounded corners=2pt] (9.8,0.15) rectangle (14.4,1.75);
+  \node[align=center, font=\scriptsize\bfseries, text=ucbblue] at (12.1,0.95) {Entrada MCU SPEED\_IN\\Uno: D2 $\mid$ ESP32: GPIO33\\NUNCA 5 V a ESP32\\*Si comparte ret.: aislar};
+\end{circuitikz}%
+}
+\end{center}
+
+\textbf{Medición de velocidad y ley de control P:} con $N_p$ pulsos/rev calibrados en el eje medido y $\Delta n$ pulsos cada $T_s$ segundos:
+\[
+  \mathrm{rpm} = \frac{60\,\Delta n}{N_p\,T_s}, \qquad
+  \omega = \frac{2\pi\,\Delta n}{N_p\,T_s}\;[\mathrm{rad/s}], \qquad
+  e[k] = \omega_{\text{ref}}[k] - \omega_{\text{med}}[k], \qquad
+  \mathrm{duty}[k] = \operatorname{sat}\!\bigl(\mathrm{duty}_{\text{base}} + K_p\,e[k],\; 0,\; \mathrm{duty}_{\max}\bigr).
+\]
+\textit{Ejemplos \texttt{CALC}:} (1) $N_p = 20$, $T_s = 0{,}2\,\mathrm{s}$, $\Delta n = 18 \implies \mathbf{270\,\mathrm{rpm}}$ (resolución $15\,\mathrm{rpm/pulso}$). (2) $\text{ref}=200\,\mathrm{rpm}$, $\text{med}=170\,\mathrm{rpm}$, $\mathrm{duty}_{\text{base}}=0{,}40$, $K_p=0{,}004/\mathrm{rpm} \implies \mathrm{duty}=\mathbf{0{,}52}$; si $e=200\,\mathrm{rpm}$, da $1{,}20$ y se satura al $\mathrm{duty}_{\max}$ autorizado (ej. $\mathbf{0{,}80}$). Leer contador atómicamente fuera de la ISR; no agregar I ni D (no se pide PID).
+
+\begin{tcolorbox}[colback=okgreen5, colframe=okgreen, title=\textbf{Pseudocódigo de control proporcional P y protección ante pérdida de sensor}]
+\ttfamily\footnotesize
+si permiso\_MVP y sensor\_valido y direccion\_fija y marcha\_autorizada:\\
+\hspace*{1.2em}cada Ts: leer contador atómico; estimar velocidad (med)\\
+\hspace*{1.2em}si lectura imposible o timeout (tras ventana supervisada de arranque): parada y enclavar fallo\\
+\hspace*{1.2em}si no: e = ref - med; duty = limitar(duty\_base + Kp * e, 0, duty\_max); aplicar PWM\\
+si no: RUN=0; CTRL\_OK=0; PWM=0
+\end{tcolorbox}
+{\footnotesize \textbf{Evaluación bonus (+5):} medición reproducible (\textbf{1}), ensayo base en lazo abierto documentado (\textbf{1}), control P y comparación de respuestas registrando $\text{ref}, \text{med}, \text{duty}, e, T_s, N_p, K_p$ (\textbf{2}), saturación y pérdida de sensor (\textbf{1}). Nunca aplicar carga manual al eje girando.}
+
+\section*{9. Procedimiento de construcción por etapas, simulación y fases F0--F4}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item \textbf{Resguardo de E2 sin tensión:} desconectar fuentes y USB, comprobar $0\,\mathrm{V}$ y descarga. Fotografiar E2; cotejar contra \texttt{IMT221\_E2\_ORIGINAL.asc} y R2 p.5; separar receptor y etapa BJT mediante borne reversible.
+  \item \textbf{Cuatro receptores ópticos:} montar los 4 canales según la tabla CSV; verificar pines 1--4, polaridad \texttt{DREV}, continuidad y ausencia total de puente \texttt{GND\_MCU}/\texttt{GND\_PWR}. No alimentar.
+  \item \textbf{Drivers N y P:} replicar N con sufijos A y B verificando todos los nodos (\texttt{B1}, \texttt{C1}, \texttt{BH}, \texttt{CH}, \texttt{B2}, \texttt{LCTL}, \texttt{BL}, \texttt{CL}, \texttt{G\_NL\_x}); dejar \texttt{IN\_N\_x} abierto. Preparar ambos P (\texttt{BP}, \texttt{CP}, \texttt{G\_PH\_x}) de forma reversible e identificar pestañas.
+  \item \textbf{Puente de potencia sin fuente ni motor:} verificar que \texttt{A} une solo los \textit{drains} del brazo A y borne motor A (análogo en \texttt{B}); comprobar \textit{sources}, \textit{gates} independientes, diodos internos y retiro de \texttt{DF}. Interpretar continuidad considerando resistencias/diodos.
+  \item \textbf{Regulador, reserva lógica e inspección \texttt{F0}:} montar \texttt{7805} y desacoplos, reservar espacio para lógica/seguridad dejando abiertas las interfaces \texttt{PEND}, etiquetar puntos de prueba, cotejar cada terminal contra el Anexo CSV y tomar fotos + esquema \textit{as-built}. \textbf{Solo \texttt{F0} es autónomo.}
+  \item \textbf{Simulación LTspice:} simular E2 referencia, N aislado, P, lógica ideal estática e integración candidata. Recuperar \texttt{LM7805\_E2.lib} y símbolos \texttt{Optos\textbackslash PC817C}, \texttt{LM7805\_E2}; \texttt{irlz44n.spi} no validado; modelos \texttt{IRF4905}/BJT/opto pendientes. Separar retornos físicos aunque SPICE requiera referencia numérica explícita. No usar lógica ideal como evidencia de interbloqueo físico.
+  \item \textbf{Pruebas supervisadas \texttt{F1}--\texttt{F3}, firma \texttt{G4} y ensayo \texttt{F4}:} \texttt{F1} (lógica/aislamiento sin bus motor), \texttt{F2} (cuatro $V_{GS}$ y transitorios sin motor), \texttt{F3} (puente sin motor y fuente limitada tras cerrar protecciones e interbloqueo) solo bajo supervisión docente. Tras \texttt{G4} firmada, ejecutar \texttt{F4}. \textbf{Detener} ante calentamiento, corriente anómala, $V_{GS}$ fuera de ficha, pérdida de aislamiento o motor trabado.
+\end{enumerate}
+
+\section*{10. Modelos del motor, evaluación (/100 + bonus +5) y preguntas de defensa}
+
+\textbf{Modelo del motor:} $V = R i + L\,\frac{di}{dt} + K_e\,\omega$; $E_L = \frac{1}{2}L i^2$; $12/R$ aproxima corriente de bloqueo ideal (nunca bloquear el eje sin autorización). Motor preferido \texttt{JGA25-370} de $12\,\mathrm{V}$ (no usar motor amarillo 3--$6\,\mathrm{V}$ a $12\,\mathrm{V}$). \textit{Referencia solo para E2 ($R_L = 100\,\Omega$):} $I_{\text{ON}} = 0{,}12\,\mathrm{A}$, $P_{\text{ON}} = 1{,}44\,\mathrm{W}$, $P_{\text{media}} = 0{,}72\,\mathrm{W}$ al 50\% ($R_L \ge 5\,\mathrm{W}$).
+
+\textbf{Evaluación MVP (/100, rúbrica separada en \texttt{IMT221\_E4\_R3\_RUBRICA\_Y\_ACTA.pdf}):} Ingeniería/BOM \textbf{15}, drivers/aislamiento \textbf{20}, seguridad/interbloqueo \textbf{25}, simulaciones \textbf{15}, montaje/demostración \textbf{20} (bloqueados sin G4), informe/defensa \textbf{5}. Informe \textbf{IEEE $\le 4$ páginas} (anexando \texttt{.asc}, modelos, \texttt{.log}, \textit{firmware} y fotos), distinguiendo \texttt{CALC}/\texttt{SIM}/\texttt{MED}/\texttt{PEND}.
+
+\textbf{Preguntas clave de defensa:} (1) \textit{¿Por qué \texttt{QH} es PNP?} Para inyectar corriente (\textit{sourcing}) al \textit{gate} desde \texttt{+12B}. (2) \textit{¿Por qué $V_{GS}$ del PMOS se mide respecto a \texttt{+12B}?} Porque $V_{GS} = V_G - V_S$. (3) \textit{¿Por qué una AND no impide solapamiento dinámico?} Porque los retardos reales de apagado y encendido difieren entre ramas. (4) \textit{¿Qué camino sigue la corriente en PWM OFF?} Recirculación por la rama superior (diodo intrínseco del PMOS opuesto hacia \texttt{+12B} y PMOS activo). (5) \textit{¿Qué hacer si el encoder deja de pulsar?} Detener la marcha y enclavar fallo, nunca saturar el \textit{duty}.
+
+\section*{11. Lista completa de materiales — \texttt{BOM\_E4.csv} (cantidades totales E4)}
+
+{\footnotesize No sumar E2/E3; completar fabricante real y cantidad disponible. Los elementos \texttt{CAND} de lógica/encoder son de preparación, no compra obligatoria; \texttt{RL} y \texttt{DF} quedan fuera de E4.}
+
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{l p{5.4cm} c p{3.6cm} p{2.3cm} p{1.4cm}}
+  \toprule
+  \textbf{Bloque} & \textbf{Pieza / Valor} & \textbf{Cant.} & \textbf{Estado} & \textbf{Fabr. real} & \textbf{Disp.} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Bloque} & \textbf{Pieza / Valor} & \textbf{Cant.} & \textbf{Estado} & \textbf{Fabr. real} & \textbf{Disp.} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \texttt{OPTO} & 560 Uno / 330 ESP32 ohm & 4 & \textbf{REF} & & \\
+  \texttt{OPTO} & 47k & 4 & \textbf{REF} & & \\
+  \texttt{OPTO} & 10k & 8 & \textbf{CAND} & & \\
+  \texttt{OPTO} & 1k & 4 & \textbf{CAND} & & \\
+  \texttt{OPTO} & 1N4148 opcional & 4 & \textbf{REF} & & \\
+  \texttt{OPTO} & PC817 & 4 & \textbf{REF} & & \\
+  \texttt{OPTO} & 2N3904 & 4 & \textbf{REF} & & \\
+  \texttt{DRIVER\_N} & 2.2k & 6 & \textbf{REF} & & \\
+  \texttt{DRIVER\_N} & 10k & 6 & \textbf{REF} & & \\
+  \texttt{DRIVER\_N} & 220 & 4 & \textbf{REF} & & \\
+  \texttt{DRIVER\_N} & 1k 0.5W & 2 & \textbf{REF} & & \\
+  \texttt{DRIVER\_N} & 1k & 2 & \textbf{REF} & & \\
+  \texttt{DRIVER\_N} & 100k & 2 & \textbf{REF} & & \\
+  \texttt{DRIVER\_N} & 2N3904 & 6 & \textbf{REF} & & \\
+  \texttt{DRIVER\_N} & 2N3906 & 2 & \textbf{REF} & & \\
+  \texttt{DRIVER\_N} & IRLZ44N & 2 & \textbf{DEF} & & \\
+  \texttt{DRIVER\_P} & 2.2k & 4 & \textbf{CAND} & & \\
+  \texttt{DRIVER\_P} & 10k & 2 & \textbf{CAND} & & \\
+  \texttt{DRIVER\_P} & 220 & 2 & \textbf{CAND} & & \\
+  \texttt{DRIVER\_P} & 2N3904 candidato & 2 & \textbf{CAND} & & \\
+  \texttt{DRIVER\_P} & IRF4905 & 2 & \textbf{DEF} & & \\
+  \texttt{FUENTE} & 7805 & 1 & \textbf{REF} & & \\
+  \texttt{FUENTE} & 330n & 1 & \textbf{REF} & & \\
+  \texttt{FUENTE} & 100n & 3 & \textbf{REF} & & \\
+  \texttt{FUENTE} & 10u >=25V & 1 & \textbf{REF} & & \\
+  \texttt{POTENCIA} & 12V motor desconectado & 1 & \textbf{DEF topologia; abierto} & & \\
+  \texttt{BONUS} & encoder colector abierto candidato & 1 & \textbf{CAND solo aislamiento confirmado} & & \\
+  \texttt{BONUS} & 4.7k & 1 & \textbf{CAND} & & \\
+  \texttt{BONUS} & 100n & 1 & \textbf{CAND} & & \\
+  \texttt{MCU} & Uno R3 o ESP32 clasico & 1 & \textbf{DEF} & & \\
+  \texttt{LOGICA} & 74HC14 & 2 & \textbf{CAND} & & \\
+  \texttt{LOGICA} & 74HC08 & 2 & \textbf{CAND} & & \\
+  \texttt{LOGICA} & 100n desacoplo por CI & 4 & \textbf{CAND} & & \\
+  \texttt{SEGURIDAD} & ARM, supervisor, watchdog, interbloqueo, buffer, corte y protección bus & PEND & \textbf{PEND} & & \\
+  \texttt{FUENTE} & fuente 12V CC aislada, fusible/cables/bornes/disipación & PEND & \textbf{PEND} & & \\
+\end{longtable}
+\normalsize
+
+\newpage
+\section*{12. Tabla maestra de conexiones terminal a terminal (\texttt{CONEXIONES\_E4.csv})}
+
+{\footnotesize Fuente autoritativa completa (297 conexiones). Verificar cada terminal físico contra su hoja de datos real y marcar continuidad en frío durante \texttt{F0}. Las filas \textbf{PEND} permanecen abiertas hasta la liberación del Anexo G4.}
+
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{l l p{4.2cm} l l p{2.4cm}}
+  \toprule
+  \textbf{Bloque} & \textbf{Referencia} & \textbf{Valor / Tipo} & \textbf{Term.} & \textbf{Nodo} & \textbf{Estado} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Bloque} & \textbf{Referencia} & \textbf{Valor / Tipo} & \textbf{Term.} & \textbf{Nodo} & \textbf{Estado} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \texttt{OPTO\_DIR} & \texttt{RLED\_DIR} & 560 Uno / 330 ESP32 ohm & 1 & \texttt{GPIO\_DIR} & \textbf{REF} \\
+  \texttt{OPTO\_DIR} & \texttt{RLED\_DIR} & 560 Uno / 330 ESP32 ohm & 2 & \texttt{LED\_A\_DIR} & \textbf{REF} \\
+  \texttt{OPTO\_DIR} & \texttt{RPD\_PWM\_DIR} & 47k & 1 & \texttt{GPIO\_DIR} & \textbf{REF} \\
+  \texttt{OPTO\_DIR} & \texttt{RPD\_PWM\_DIR} & 47k & 2 & \texttt{GND\_MCU} & \textbf{REF} \\
+  \texttt{OPTO\_DIR} & \texttt{ROP\_DIR} & 10k & 1 & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_DIR} & \texttt{ROP\_DIR} & 10k & 2 & \texttt{OPTO\_DIR} & \textbf{CAND} \\
+  \texttt{OPTO\_DIR} & \texttt{RB0\_DIR} & 10k & 1 & \texttt{OPTO\_DIR} & \textbf{CAND} \\
+  \texttt{OPTO\_DIR} & \texttt{RB0\_DIR} & 10k & 2 & \texttt{B0\_DIR} & \textbf{CAND} \\
+  \texttt{OPTO\_DIR} & \texttt{RPU0\_DIR} & 1k & 1 & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_DIR} & \texttt{RPU0\_DIR} & 1k & 2 & \texttt{RAW\_DIR} & \textbf{CAND} \\
+  \texttt{OPTO\_DIR} & \texttt{DREV\_DIR} & 1N4148 opcional & A & \texttt{GND\_MCU} & \textbf{REF} \\
+  \texttt{OPTO\_DIR} & \texttt{DREV\_DIR} & 1N4148 opcional & K & \texttt{LED\_A\_DIR} & \textbf{REF} \\
+  \texttt{OPTO\_DIR} & \texttt{UOP\_DIR} & PC817 & 1 & \texttt{LED\_A\_DIR} & \textbf{REF} \\
+  \texttt{OPTO\_DIR} & \texttt{UOP\_DIR} & PC817 & 2 & \texttt{GND\_MCU} & \textbf{REF} \\
+  \texttt{OPTO\_DIR} & \texttt{UOP\_DIR} & PC817 & 3 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{OPTO\_DIR} & \texttt{UOP\_DIR} & PC817 & 4 & \texttt{OPTO\_DIR} & \textbf{REF} \\
+  \texttt{OPTO\_DIR} & \texttt{Q0\_DIR} & 2N3904 & B & \texttt{B0\_DIR} & \textbf{REF} \\
+  \texttt{OPTO\_DIR} & \texttt{Q0\_DIR} & 2N3904 & C & \texttt{RAW\_DIR} & \textbf{REF} \\
+  \texttt{OPTO\_DIR} & \texttt{Q0\_DIR} & 2N3904 & E & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{OPTO\_DIR} & \texttt{SCHMITT1\_DIR} & 74HC14 puerta funcional & IN & \texttt{RAW\_DIR} & \textbf{CAND} \\
+  \texttt{OPTO\_DIR} & \texttt{SCHMITT1\_DIR} & 74HC14 puerta funcional & OUT & \texttt{INV\_DIR} & \textbf{CAND} \\
+  \texttt{OPTO\_DIR} & \texttt{SCHMITT1\_DIR} & 74HC14 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_DIR} & \texttt{SCHMITT1\_DIR} & 74HC14 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{OPTO\_DIR} & \texttt{SCHMITT2\_DIR} & 74HC14 puerta funcional & IN & \texttt{INV\_DIR} & \textbf{CAND} \\
+  \texttt{OPTO\_DIR} & \texttt{SCHMITT2\_DIR} & 74HC14 puerta funcional & OUT & \texttt{DIR\_ISO} & \textbf{CAND} \\
+  \texttt{OPTO\_DIR} & \texttt{SCHMITT2\_DIR} & 74HC14 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_DIR} & \texttt{SCHMITT2\_DIR} & 74HC14 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \midrule
+  \texttt{OPTO\_PWM} & \texttt{RLED\_PWM} & 560 Uno / 330 ESP32 ohm & 1 & \texttt{GPIO\_PWM} & \textbf{REF} \\
+  \texttt{OPTO\_PWM} & \texttt{RLED\_PWM} & 560 Uno / 330 ESP32 ohm & 2 & \texttt{LED\_A\_PWM} & \textbf{REF} \\
+  \texttt{OPTO\_PWM} & \texttt{RPD\_PWM\_PWM} & 47k & 1 & \texttt{GPIO\_PWM} & \textbf{REF} \\
+  \texttt{OPTO\_PWM} & \texttt{RPD\_PWM\_PWM} & 47k & 2 & \texttt{GND\_MCU} & \textbf{REF} \\
+  \texttt{OPTO\_PWM} & \texttt{ROP\_PWM} & 10k & 1 & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_PWM} & \texttt{ROP\_PWM} & 10k & 2 & \texttt{OPTO\_PWM} & \textbf{CAND} \\
+  \texttt{OPTO\_PWM} & \texttt{RB0\_PWM} & 10k & 1 & \texttt{OPTO\_PWM} & \textbf{CAND} \\
+  \texttt{OPTO\_PWM} & \texttt{RB0\_PWM} & 10k & 2 & \texttt{B0\_PWM} & \textbf{CAND} \\
+  \texttt{OPTO\_PWM} & \texttt{RPU0\_PWM} & 1k & 1 & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_PWM} & \texttt{RPU0\_PWM} & 1k & 2 & \texttt{RAW\_PWM} & \textbf{CAND} \\
+  \texttt{OPTO\_PWM} & \texttt{DREV\_PWM} & 1N4148 opcional & A & \texttt{GND\_MCU} & \textbf{REF} \\
+  \texttt{OPTO\_PWM} & \texttt{DREV\_PWM} & 1N4148 opcional & K & \texttt{LED\_A\_PWM} & \textbf{REF} \\
+  \texttt{OPTO\_PWM} & \texttt{UOP\_PWM} & PC817 & 1 & \texttt{LED\_A\_PWM} & \textbf{REF} \\
+  \texttt{OPTO\_PWM} & \texttt{UOP\_PWM} & PC817 & 2 & \texttt{GND\_MCU} & \textbf{REF} \\
+  \texttt{OPTO\_PWM} & \texttt{UOP\_PWM} & PC817 & 3 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{OPTO\_PWM} & \texttt{UOP\_PWM} & PC817 & 4 & \texttt{OPTO\_PWM} & \textbf{REF} \\
+  \texttt{OPTO\_PWM} & \texttt{Q0\_PWM} & 2N3904 & B & \texttt{B0\_PWM} & \textbf{REF} \\
+  \texttt{OPTO\_PWM} & \texttt{Q0\_PWM} & 2N3904 & C & \texttt{RAW\_PWM} & \textbf{REF} \\
+  \texttt{OPTO\_PWM} & \texttt{Q0\_PWM} & 2N3904 & E & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{OPTO\_PWM} & \texttt{SCHMITT1\_PWM} & 74HC14 puerta funcional & IN & \texttt{RAW\_PWM} & \textbf{CAND} \\
+  \texttt{OPTO\_PWM} & \texttt{SCHMITT1\_PWM} & 74HC14 puerta funcional & OUT & \texttt{INV\_PWM} & \textbf{CAND} \\
+  \texttt{OPTO\_PWM} & \texttt{SCHMITT1\_PWM} & 74HC14 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_PWM} & \texttt{SCHMITT1\_PWM} & 74HC14 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{OPTO\_PWM} & \texttt{SCHMITT2\_PWM} & 74HC14 puerta funcional & IN & \texttt{INV\_PWM} & \textbf{CAND} \\
+  \texttt{OPTO\_PWM} & \texttt{SCHMITT2\_PWM} & 74HC14 puerta funcional & OUT & \texttt{PWM\_ISO} & \textbf{CAND} \\
+  \texttt{OPTO\_PWM} & \texttt{SCHMITT2\_PWM} & 74HC14 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_PWM} & \texttt{SCHMITT2\_PWM} & 74HC14 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \midrule
+  \texttt{OPTO\_RUN} & \texttt{RLED\_RUN} & 560 Uno / 330 ESP32 ohm & 1 & \texttt{GPIO\_RUN} & \textbf{REF} \\
+  \texttt{OPTO\_RUN} & \texttt{RLED\_RUN} & 560 Uno / 330 ESP32 ohm & 2 & \texttt{LED\_A\_RUN} & \textbf{REF} \\
+  \texttt{OPTO\_RUN} & \texttt{RPD\_PWM\_RUN} & 47k & 1 & \texttt{GPIO\_RUN} & \textbf{REF} \\
+  \texttt{OPTO\_RUN} & \texttt{RPD\_PWM\_RUN} & 47k & 2 & \texttt{GND\_MCU} & \textbf{REF} \\
+  \texttt{OPTO\_RUN} & \texttt{ROP\_RUN} & 10k & 1 & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_RUN} & \texttt{ROP\_RUN} & 10k & 2 & \texttt{OPTO\_RUN} & \textbf{CAND} \\
+  \texttt{OPTO\_RUN} & \texttt{RB0\_RUN} & 10k & 1 & \texttt{OPTO\_RUN} & \textbf{CAND} \\
+  \texttt{OPTO\_RUN} & \texttt{RB0\_RUN} & 10k & 2 & \texttt{B0\_RUN} & \textbf{CAND} \\
+  \texttt{OPTO\_RUN} & \texttt{RPU0\_RUN} & 1k & 1 & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_RUN} & \texttt{RPU0\_RUN} & 1k & 2 & \texttt{RAW\_RUN} & \textbf{CAND} \\
+  \texttt{OPTO\_RUN} & \texttt{DREV\_RUN} & 1N4148 opcional & A & \texttt{GND\_MCU} & \textbf{REF} \\
+  \texttt{OPTO\_RUN} & \texttt{DREV\_RUN} & 1N4148 opcional & K & \texttt{LED\_A\_RUN} & \textbf{REF} \\
+  \texttt{OPTO\_RUN} & \texttt{UOP\_RUN} & PC817 & 1 & \texttt{LED\_A\_RUN} & \textbf{REF} \\
+  \texttt{OPTO\_RUN} & \texttt{UOP\_RUN} & PC817 & 2 & \texttt{GND\_MCU} & \textbf{REF} \\
+  \texttt{OPTO\_RUN} & \texttt{UOP\_RUN} & PC817 & 3 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{OPTO\_RUN} & \texttt{UOP\_RUN} & PC817 & 4 & \texttt{OPTO\_RUN} & \textbf{REF} \\
+  \texttt{OPTO\_RUN} & \texttt{Q0\_RUN} & 2N3904 & B & \texttt{B0\_RUN} & \textbf{REF} \\
+  \texttt{OPTO\_RUN} & \texttt{Q0\_RUN} & 2N3904 & C & \texttt{RAW\_RUN} & \textbf{REF} \\
+  \texttt{OPTO\_RUN} & \texttt{Q0\_RUN} & 2N3904 & E & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{OPTO\_RUN} & \texttt{SCHMITT1\_RUN} & 74HC14 puerta funcional & IN & \texttt{RAW\_RUN} & \textbf{CAND} \\
+  \texttt{OPTO\_RUN} & \texttt{SCHMITT1\_RUN} & 74HC14 puerta funcional & OUT & \texttt{INV\_RUN} & \textbf{CAND} \\
+  \texttt{OPTO\_RUN} & \texttt{SCHMITT1\_RUN} & 74HC14 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_RUN} & \texttt{SCHMITT1\_RUN} & 74HC14 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{OPTO\_RUN} & \texttt{SCHMITT2\_RUN} & 74HC14 puerta funcional & IN & \texttt{INV\_RUN} & \textbf{CAND} \\
+  \texttt{OPTO\_RUN} & \texttt{SCHMITT2\_RUN} & 74HC14 puerta funcional & OUT & \texttt{RUN\_ISO} & \textbf{CAND} \\
+  \texttt{OPTO\_RUN} & \texttt{SCHMITT2\_RUN} & 74HC14 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_RUN} & \texttt{SCHMITT2\_RUN} & 74HC14 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \midrule
+  \texttt{OPTO\_CTRL\_OK} & \texttt{RLED\_CTRL\_OK} & 560 Uno / 330 ESP32 ohm & 1 & \texttt{GPIO\_CTRL\_OK} & \textbf{REF} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{RLED\_CTRL\_OK} & 560 Uno / 330 ESP32 ohm & 2 & \texttt{LED\_A\_CTRL\_OK} & \textbf{REF} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{RPD\_PWM\_CTRL\_OK} & 47k & 1 & \texttt{GPIO\_CTRL\_OK} & \textbf{REF} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{RPD\_PWM\_CTRL\_OK} & 47k & 2 & \texttt{GND\_MCU} & \textbf{REF} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{ROP\_CTRL\_OK} & 10k & 1 & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{ROP\_CTRL\_OK} & 10k & 2 & \texttt{OPTO\_CTRL\_OK} & \textbf{CAND} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{RB0\_CTRL\_OK} & 10k & 1 & \texttt{OPTO\_CTRL\_OK} & \textbf{CAND} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{RB0\_CTRL\_OK} & 10k & 2 & \texttt{B0\_CTRL\_OK} & \textbf{CAND} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{RPU0\_CTRL\_OK} & 1k & 1 & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{RPU0\_CTRL\_OK} & 1k & 2 & \texttt{RAW\_CTRL\_OK} & \textbf{CAND} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{DREV\_CTRL\_OK} & 1N4148 opcional & A & \texttt{GND\_MCU} & \textbf{REF} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{DREV\_CTRL\_OK} & 1N4148 opcional & K & \texttt{LED\_A\_CTRL\_OK} & \textbf{REF} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{UOP\_CTRL\_OK} & PC817 & 1 & \texttt{LED\_A\_CTRL\_OK} & \textbf{REF} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{UOP\_CTRL\_OK} & PC817 & 2 & \texttt{GND\_MCU} & \textbf{REF} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{UOP\_CTRL\_OK} & PC817 & 3 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{UOP\_CTRL\_OK} & PC817 & 4 & \texttt{OPTO\_CTRL\_OK} & \textbf{REF} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{Q0\_CTRL\_OK} & 2N3904 & B & \texttt{B0\_CTRL\_OK} & \textbf{REF} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{Q0\_CTRL\_OK} & 2N3904 & C & \texttt{RAW\_CTRL\_OK} & \textbf{REF} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{Q0\_CTRL\_OK} & 2N3904 & E & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{SCHMITT1\_CTRL\_OK} & 74HC14 puerta funcional & IN & \texttt{RAW\_CTRL\_OK} & \textbf{CAND} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{SCHMITT1\_CTRL\_OK} & 74HC14 puerta funcional & OUT & \texttt{INV\_CTRL\_OK} & \textbf{CAND} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{SCHMITT1\_CTRL\_OK} & 74HC14 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{SCHMITT1\_CTRL\_OK} & 74HC14 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{SCHMITT2\_CTRL\_OK} & 74HC14 puerta funcional & IN & \texttt{INV\_CTRL\_OK} & \textbf{CAND} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{SCHMITT2\_CTRL\_OK} & 74HC14 puerta funcional & OUT & \texttt{CTRL\_OK\_ISO} & \textbf{CAND} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{SCHMITT2\_CTRL\_OK} & 74HC14 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{OPTO\_CTRL\_OK} & \texttt{SCHMITT2\_CTRL\_OK} & 74HC14 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \midrule
+  \texttt{DRV\_NL\_A} & \texttt{RIN1\_A} & 2.2k & 1 & \texttt{IN\_N\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RIN1\_A} & 2.2k & 2 & \texttt{B1\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RPD1\_A} & 10k & 1 & \texttt{B1\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RPD1\_A} & 10k & 2 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RBH\_A} & 2.2k & 1 & \texttt{C1\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RBH\_A} & 2.2k & 2 & \texttt{BH\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RPUH\_A} & 10k & 1 & \texttt{+12B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RPUH\_A} & 10k & 2 & \texttt{BH\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RGUP\_A} & 220 & 1 & \texttt{CH\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RGUP\_A} & 220 & 2 & \texttt{G\_NL\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RIN2\_A} & 2.2k & 1 & \texttt{IN\_N\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RIN2\_A} & 2.2k & 2 & \texttt{B2\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RPD2\_A} & 10k & 1 & \texttt{B2\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RPD2\_A} & 10k & 2 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RPU2\_A} & 1k 0.5W & 1 & \texttt{+12B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RPU2\_A} & 1k 0.5W & 2 & \texttt{LCTL\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RBL\_A} & 1k & 1 & \texttt{LCTL\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RBL\_A} & 1k & 2 & \texttt{BL\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RGDN\_A} & 220 & 1 & \texttt{CL\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RGDN\_A} & 220 & 2 & \texttt{G\_NL\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RPDG\_N\_A} & 100k & 1 & \texttt{G\_NL\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{RPDG\_N\_A} & 100k & 2 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{Q1\_A} & 2N3904 & B & \texttt{B1\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{Q1\_A} & 2N3904 & C & \texttt{C1\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{Q1\_A} & 2N3904 & E & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{Q2\_A} & 2N3904 & B & \texttt{B2\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{Q2\_A} & 2N3904 & C & \texttt{LCTL\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{Q2\_A} & 2N3904 & E & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{QH\_A} & 2N3906 & B & \texttt{BH\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{QH\_A} & 2N3906 & C & \texttt{CH\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{QH\_A} & 2N3906 & E & \texttt{+12B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{QL\_A} & 2N3904 & B & \texttt{BL\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{QL\_A} & 2N3904 & C & \texttt{CL\_A} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{QL\_A} & 2N3904 & E & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{DRV\_NL\_A} & \texttt{NL\_A} & IRLZ44N & G & \texttt{G\_NL\_A} & \textbf{DEF} \\
+  \texttt{DRV\_NL\_A} & \texttt{NL\_A} & IRLZ44N & D & \texttt{A} & \textbf{DEF} \\
+  \texttt{DRV\_NL\_A} & \texttt{NL\_A} & IRLZ44N & S & \texttt{GND\_PWR} & \textbf{DEF} \\
+  \midrule
+  \texttt{DRV\_PH\_A} & \texttt{RBP\_A} & 2.2k & 1 & \texttt{IN\_P\_A} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_A} & \texttt{RBP\_A} & 2.2k & 2 & \texttt{BP\_A} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_A} & \texttt{RPD\_BP\_A} & 10k & 1 & \texttt{BP\_A} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_A} & \texttt{RPD\_BP\_A} & 10k & 2 & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_A} & \texttt{RGP\_A} & 220 & 1 & \texttt{CP\_A} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_A} & \texttt{RGP\_A} & 220 & 2 & \texttt{G\_PH\_A} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_A} & \texttt{RSP\_A} & 2.2k & 1 & \texttt{+12B} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_A} & \texttt{RSP\_A} & 2.2k & 2 & \texttt{G\_PH\_A} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_A} & \texttt{QP\_A} & 2N3904 candidato & B & \texttt{BP\_A} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_A} & \texttt{QP\_A} & 2N3904 candidato & C & \texttt{CP\_A} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_A} & \texttt{QP\_A} & 2N3904 candidato & E & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_A} & \texttt{PH\_A} & IRF4905 & G & \texttt{G\_PH\_A} & \textbf{DEF} \\
+  \texttt{DRV\_PH\_A} & \texttt{PH\_A} & IRF4905 & D & \texttt{A} & \textbf{DEF} \\
+  \texttt{DRV\_PH\_A} & \texttt{PH\_A} & IRF4905 & S & \texttt{+12B} & \textbf{DEF} \\
+  \midrule
+  \texttt{INTERFAZ} & \texttt{J\_PH\_A} & Interfaz abierta; NO jumper & lado\_seguridad & \texttt{SAFE\_OUT\_PH\_A} & \textbf{PEND} \\
+  \texttt{INTERFAZ} & \texttt{J\_PH\_A} & Interfaz abierta; NO jumper & lado\_driver & \texttt{IN\_P\_A} & \textbf{PEND} \\
+  \texttt{INTERFAZ} & \texttt{J\_NL\_A} & Interfaz abierta; NO jumper & lado\_seguridad & \texttt{SAFE\_OUT\_NL\_A} & \textbf{PEND} \\
+  \texttt{INTERFAZ} & \texttt{J\_NL\_A} & Interfaz abierta; NO jumper & lado\_driver & \texttt{IN\_N\_A} & \textbf{PEND} \\
+  \midrule
+  \texttt{DRV\_NL\_B} & \texttt{RIN1\_B} & 2.2k & 1 & \texttt{IN\_N\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RIN1\_B} & 2.2k & 2 & \texttt{B1\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RPD1\_B} & 10k & 1 & \texttt{B1\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RPD1\_B} & 10k & 2 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RBH\_B} & 2.2k & 1 & \texttt{C1\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RBH\_B} & 2.2k & 2 & \texttt{BH\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RPUH\_B} & 10k & 1 & \texttt{+12B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RPUH\_B} & 10k & 2 & \texttt{BH\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RGUP\_B} & 220 & 1 & \texttt{CH\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RGUP\_B} & 220 & 2 & \texttt{G\_NL\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RIN2\_B} & 2.2k & 1 & \texttt{IN\_N\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RIN2\_B} & 2.2k & 2 & \texttt{B2\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RPD2\_B} & 10k & 1 & \texttt{B2\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RPD2\_B} & 10k & 2 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RPU2\_B} & 1k 0.5W & 1 & \texttt{+12B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RPU2\_B} & 1k 0.5W & 2 & \texttt{LCTL\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RBL\_B} & 1k & 1 & \texttt{LCTL\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RBL\_B} & 1k & 2 & \texttt{BL\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RGDN\_B} & 220 & 1 & \texttt{CL\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RGDN\_B} & 220 & 2 & \texttt{G\_NL\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RPDG\_N\_B} & 100k & 1 & \texttt{G\_NL\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{RPDG\_N\_B} & 100k & 2 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{Q1\_B} & 2N3904 & B & \texttt{B1\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{Q1\_B} & 2N3904 & C & \texttt{C1\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{Q1\_B} & 2N3904 & E & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{Q2\_B} & 2N3904 & B & \texttt{B2\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{Q2\_B} & 2N3904 & C & \texttt{LCTL\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{Q2\_B} & 2N3904 & E & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{QH\_B} & 2N3906 & B & \texttt{BH\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{QH\_B} & 2N3906 & C & \texttt{CH\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{QH\_B} & 2N3906 & E & \texttt{+12B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{QL\_B} & 2N3904 & B & \texttt{BL\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{QL\_B} & 2N3904 & C & \texttt{CL\_B} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{QL\_B} & 2N3904 & E & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{DRV\_NL\_B} & \texttt{NL\_B} & IRLZ44N & G & \texttt{G\_NL\_B} & \textbf{DEF} \\
+  \texttt{DRV\_NL\_B} & \texttt{NL\_B} & IRLZ44N & D & \texttt{B} & \textbf{DEF} \\
+  \texttt{DRV\_NL\_B} & \texttt{NL\_B} & IRLZ44N & S & \texttt{GND\_PWR} & \textbf{DEF} \\
+  \midrule
+  \texttt{DRV\_PH\_B} & \texttt{RBP\_B} & 2.2k & 1 & \texttt{IN\_P\_B} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_B} & \texttt{RBP\_B} & 2.2k & 2 & \texttt{BP\_B} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_B} & \texttt{RPD\_BP\_B} & 10k & 1 & \texttt{BP\_B} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_B} & \texttt{RPD\_BP\_B} & 10k & 2 & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_B} & \texttt{RGP\_B} & 220 & 1 & \texttt{CP\_B} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_B} & \texttt{RGP\_B} & 220 & 2 & \texttt{G\_PH\_B} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_B} & \texttt{RSP\_B} & 2.2k & 1 & \texttt{+12B} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_B} & \texttt{RSP\_B} & 2.2k & 2 & \texttt{G\_PH\_B} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_B} & \texttt{QP\_B} & 2N3904 candidato & B & \texttt{BP\_B} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_B} & \texttt{QP\_B} & 2N3904 candidato & C & \texttt{CP\_B} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_B} & \texttt{QP\_B} & 2N3904 candidato & E & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{DRV\_PH\_B} & \texttt{PH\_B} & IRF4905 & G & \texttt{G\_PH\_B} & \textbf{DEF} \\
+  \texttt{DRV\_PH\_B} & \texttt{PH\_B} & IRF4905 & D & \texttt{B} & \textbf{DEF} \\
+  \texttt{DRV\_PH\_B} & \texttt{PH\_B} & IRF4905 & S & \texttt{+12B} & \textbf{DEF} \\
+  \midrule
+  \texttt{INTERFAZ} & \texttt{J\_PH\_B} & Interfaz abierta; NO jumper & lado\_seguridad & \texttt{SAFE\_OUT\_PH\_B} & \textbf{PEND} \\
+  \texttt{INTERFAZ} & \texttt{J\_PH\_B} & Interfaz abierta; NO jumper & lado\_driver & \texttt{IN\_P\_B} & \textbf{PEND} \\
+  \texttt{INTERFAZ} & \texttt{J\_NL\_B} & Interfaz abierta; NO jumper & lado\_seguridad & \texttt{SAFE\_OUT\_NL\_B} & \textbf{PEND} \\
+  \texttt{INTERFAZ} & \texttt{J\_NL\_B} & Interfaz abierta; NO jumper & lado\_driver & \texttt{IN\_N\_B} & \textbf{PEND} \\
+  \midrule
+  \texttt{FUENTE} & \texttt{UREG} & 7805 & IN & \texttt{+12B} & \textbf{REF} \\
+  \texttt{FUENTE} & \texttt{UREG} & 7805 & OUT & \texttt{+5B} & \textbf{REF} \\
+  \texttt{FUENTE} & \texttt{UREG} & 7805 & GND & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{FUENTE} & \texttt{CIN5} & 330n & 1 & \texttt{+12B} & \textbf{REF} \\
+  \texttt{FUENTE} & \texttt{CIN5} & 330n & 2 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{FUENTE} & \texttt{COUT5} & 100n & 1 & \texttt{+5B} & \textbf{REF} \\
+  \texttt{FUENTE} & \texttt{COUT5} & 100n & 2 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{FUENTE} & \texttt{CBULK} & 10u >=25V & 1 & \texttt{+12B} & \textbf{REF} \\
+  \texttt{FUENTE} & \texttt{CBULK} & 10u >=25V & 2 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{FUENTE} & \texttt{CDEC12\_A} & 100n & 1 & \texttt{+12B} & \textbf{REF} \\
+  \texttt{FUENTE} & \texttt{CDEC12\_A} & 100n & 2 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \texttt{FUENTE} & \texttt{CDEC12\_B} & 100n & 1 & \texttt{+12B} & \textbf{REF} \\
+  \texttt{FUENTE} & \texttt{CDEC12\_B} & 100n & 2 & \texttt{GND\_PWR} & \textbf{REF} \\
+  \midrule
+  \texttt{POTENCIA} & \texttt{MTR} & 12V motor desconectado & 1 & \texttt{A} & \textbf{DEF topologia; abierto} \\
+  \texttt{POTENCIA} & \texttt{MTR} & 12V motor desconectado & 2 & \texttt{B} & \textbf{DEF topologia; abierto} \\
+  \midrule
+  \texttt{LOGICA} & \texttt{AND1} & 74HC08 puerta funcional & A & \texttt{ARM} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND1} & 74HC08 puerta funcional & B & \texttt{RUN\_ISO} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND1} & 74HC08 puerta funcional & Y & \texttt{T1} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND1} & 74HC08 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND1} & 74HC08 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND2} & 74HC08 puerta funcional & A & \texttt{CTRL\_OK\_ISO} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND2} & 74HC08 puerta funcional & B & \texttt{POR\_OK} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND2} & 74HC08 puerta funcional & Y & \texttt{T2} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND2} & 74HC08 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND2} & 74HC08 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND3} & 74HC08 puerta funcional & A & \texttt{T1} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND3} & 74HC08 puerta funcional & B & \texttt{T2} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND3} & 74HC08 puerta funcional & Y & \texttt{T3} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND3} & 74HC08 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND3} & 74HC08 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND4} & 74HC08 puerta funcional & A & \texttt{T3} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND4} & 74HC08 puerta funcional & B & \texttt{BLANK\_N} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND4} & 74HC08 puerta funcional & Y & \texttt{E\_REQ} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND4} & 74HC08 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND4} & 74HC08 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND5} & 74HC08 puerta funcional & A & \texttt{E\_SAFE} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND5} & 74HC08 puerta funcional & B & \texttt{DIR\_ISO} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND5} & 74HC08 puerta funcional & Y & \texttt{CMD\_PH\_A} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND5} & 74HC08 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND5} & 74HC08 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND6} & 74HC08 puerta funcional & A & \texttt{E\_SAFE} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND6} & 74HC08 puerta funcional & B & \texttt{ND} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND6} & 74HC08 puerta funcional & Y & \texttt{CMD\_PH\_B} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND6} & 74HC08 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND6} & 74HC08 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND7} & 74HC08 puerta funcional & A & \texttt{CMD\_PH\_A} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND7} & 74HC08 puerta funcional & B & \texttt{PWM\_ISO} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND7} & 74HC08 puerta funcional & Y & \texttt{CMD\_NL\_B} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND7} & 74HC08 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND7} & 74HC08 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND8} & 74HC08 puerta funcional & A & \texttt{CMD\_PH\_B} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND8} & 74HC08 puerta funcional & B & \texttt{PWM\_ISO} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND8} & 74HC08 puerta funcional & Y & \texttt{CMD\_NL\_A} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND8} & 74HC08 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{AND8} & 74HC08 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{NOT\_DIR} & 74HC14 puerta funcional & IN & \texttt{DIR\_ISO} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{NOT\_DIR} & 74HC14 puerta funcional & OUT & \texttt{ND} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{NOT\_DIR} & 74HC14 puerta funcional & VCC & \texttt{+5B} & \textbf{CAND} \\
+  \texttt{LOGICA} & \texttt{NOT\_DIR} & 74HC14 puerta funcional & GND & \texttt{GND\_PWR} & \textbf{CAND} \\
+  \midrule
+  \texttt{SEGURIDAD} & \texttt{SEGURIDAD} & bloque pendiente; no cablear & REQ & \texttt{E\_REQ} & \textbf{PEND} \\
+  \texttt{SEGURIDAD} & \texttt{SEGURIDAD} & bloque pendiente; no cablear & ENABLE & \texttt{E\_SAFE} & \textbf{PEND} \\
+  \texttt{SEGURIDAD} & \texttt{SEGURIDAD} & bloque pendiente; no cablear & DIR & \texttt{DIR\_ISO} & \textbf{PEND} \\
+  \texttt{SEGURIDAD} & \texttt{SEGURIDAD} & bloque pendiente; no cablear & PWM & \texttt{PWM\_ISO} & \textbf{PEND} \\
+  \texttt{SEGURIDAD} & \texttt{SEGURIDAD} & bloque pendiente; no cablear & FAULT & \texttt{FAULT\_PEND} & \textbf{PEND} \\
+  \texttt{SEGURIDAD} & \texttt{SEGURIDAD} & bloque pendiente; no cablear & CMD\_PH\_A & \texttt{CMD\_PH\_A} & \textbf{PEND} \\
+  \texttt{SEGURIDAD} & \texttt{SEGURIDAD} & bloque pendiente; no cablear & CMD\_PH\_B & \texttt{CMD\_PH\_B} & \textbf{PEND} \\
+  \texttt{SEGURIDAD} & \texttt{SEGURIDAD} & bloque pendiente; no cablear & CMD\_NL\_A & \texttt{CMD\_NL\_A} & \textbf{PEND} \\
+  \texttt{SEGURIDAD} & \texttt{SEGURIDAD} & bloque pendiente; no cablear & CMD\_NL\_B & \texttt{CMD\_NL\_B} & \textbf{PEND} \\
+  \texttt{SEGURIDAD} & \texttt{SEGURIDAD} & bloque pendiente; no cablear & OUT\_PH\_A & \texttt{SAFE\_OUT\_PH\_A} & \textbf{PEND} \\
+  \texttt{SEGURIDAD} & \texttt{SEGURIDAD} & bloque pendiente; no cablear & OUT\_PH\_B & \texttt{SAFE\_OUT\_PH\_B} & \textbf{PEND} \\
+  \texttt{SEGURIDAD} & \texttt{SEGURIDAD} & bloque pendiente; no cablear & OUT\_NL\_A & \texttt{SAFE\_OUT\_NL\_A} & \textbf{PEND} \\
+  \texttt{SEGURIDAD} & \texttt{SEGURIDAD} & bloque pendiente; no cablear & OUT\_NL\_B & \texttt{SAFE\_OUT\_NL\_B} & \textbf{PEND} \\
+  \midrule
+  \texttt{BONUS} & \texttt{SENSOR} & encoder colector abierto candidato & VCC & \texttt{VLOGIC\_MCU} & \textbf{CAND solo aislamiento confirmado} \\
+  \texttt{BONUS} & \texttt{SENSOR} & encoder colector abierto candidato & GND & \texttt{GND\_MCU} & \textbf{CAND solo aislamiento confirmado} \\
+  \texttt{BONUS} & \texttt{SENSOR} & encoder colector abierto candidato & OUT & \texttt{SPEED\_IN} & \textbf{CAND solo aislamiento confirmado} \\
+  \texttt{BONUS} & \texttt{R\_PULL} & 4.7k & 1 & \texttt{VLOGIC\_MCU} & \textbf{CAND} \\
+  \texttt{BONUS} & \texttt{R\_PULL} & 4.7k & 2 & \texttt{SPEED\_IN} & \textbf{CAND} \\
+  \texttt{BONUS} & \texttt{CDEC\_SENSOR} & 100n & 1 & \texttt{VLOGIC\_MCU} & \textbf{CAND} \\
+  \texttt{BONUS} & \texttt{CDEC\_SENSOR} & 100n & 2 & \texttt{GND\_MCU} & \textbf{CAND} \\
+\end{longtable}
+\normalsize
+
+\paradaSeguridad{PUNTO DE PARADA FINAL — CHECKLIST F0 Y ESPERA DE ANEXO G4}
+
+\end{document}

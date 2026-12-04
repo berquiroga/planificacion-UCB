@@ -1,0 +1,335 @@
+\documentclass[10pt]{article}
+
+\usepackage[a3paper, landscape, margin=0.65cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage{tgcursor}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.gates.logic.US}
+\usepackage[american, siunitx]{circuitikz}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{slateink}{RGB}{31, 41, 55}
+\definecolor{ambercand}{RGB}{154, 52, 18}
+\definecolor{alertred}{RGB}{185, 28, 28}
+\definecolor{lblue}{RGB}{239, 246, 255}
+\definecolor{lamb}{RGB}{255, 251, 235}
+\definecolor{lred}{RGB}{254, 242, 242}
+\definecolor{lgray}{RGB}{248, 250, 252}
+
+\pagestyle{empty}
+
+% Reusable macro: complete component-level Low-Side Driver N (REF: E2/ASC)
+% Origin (#1,#2) = bottom-left of 8.6 x 4.4 box; #3 = channel suffix (A or B)
+\newcommand{\drawDriverN}[3]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[slateink, fill=lgray, rounded corners=3pt, line width=0.8pt] (0,0) rectangle (8.7,4.55);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=ucbblue] at (0.12,4.48) {DRV\_NL\_#3 [REF: E2]};
+
+    % Open PEND input port IN_N_x
+    \draw[alertred, thick] (0.25,2.20) node[ocirc, scale=1.2]{};
+    \node[anchor=east, font=\tiny\bfseries, text=alertred] at (0.15,2.38) {IN\_N\_#3};
+    \draw[slateink] (0.30,2.20) -- (0.65,2.20) node[circ]{};
+
+    % Split to upper (Q1 -> QH) and lower (Q2 -> QL) branches
+    \draw[slateink] (0.65,2.20) |- (0.85,3.30)
+      to[R, l={\tiny RIN1\_#3 2.2k}, resistors/scale=0.65] (2.25,3.30) coordinate(b1_#3) node[circ]{};
+    \draw[slateink] (b1_#3) to[R, l_={\tiny RPD1 10k}, resistors/scale=0.58] (2.25,2.20) node[ground, scale=0.65]{};
+    \draw (3.15,3.30) node[npn, scale=0.68](q1_#3){};
+    \node[font=\tiny\bfseries, anchor=west] at ($(q1_#3.E)+(0.08,0.12)$) {Q1\_#3};
+    \draw[slateink] (b1_#3) -- (q1_#3.B);
+    \draw[slateink] (q1_#3.E) -- ++(0,-0.25) node[ground, scale=0.65]{};
+
+    % RBH + RPUH -> BH -> QH (PNP Q4)
+    \draw[slateink] (q1_#3.C) |- (3.75,3.95)
+      to[R, l={\tiny RBH\_#3 2.2k}, resistors/scale=0.62] (5.05,3.95) coordinate(bh_#3) node[circ]{};
+    \draw[slateink] (bh_#3) to[R, l_={\tiny RPUH 10k}, resistors/scale=0.50] (5.05,4.42);
+    \node[above, font=\tiny\bfseries, text=alertred] at (5.05,4.40) {+12B};
+    \draw (6.05,3.35) node[pnp, scale=0.68](qh_#3){};
+    \node[font=\tiny\bfseries, text=ucbblue, anchor=west] at ($(qh_#3.E)+(0.12,-0.10)$) {QH\_#3 (Q4)};
+    \draw[slateink] (bh_#3) -| (qh_#3.B);
+    \draw[alertred] (qh_#3.E) -- ++(0,0.35) node[above, font=\tiny\bfseries]{+12B};
+
+    % RGUP -> Gate node
+    \draw[slateink] (qh_#3.C) |- (6.45,2.58)
+      to[R, l={\tiny RGUP\_#3 220$\Omega$}, resistors/scale=0.60] (7.75,2.58) -- (7.95,2.58);
+
+    % Lower branch: RIN2 -> B2 -> Q2 -> RPU2/RBL -> QL (NPN Q3) -> RGDN
+    \draw[slateink] (0.65,2.20) |- (0.85,1.05)
+      to[R, l={\tiny RIN2\_#3 2.2k}, resistors/scale=0.65] (2.25,1.05) coordinate(b2_#3) node[circ]{};
+    \draw[slateink] (b2_#3) to[R, l_={\tiny RPD2 10k}, resistors/scale=0.58] (2.25,0.18) node[ground, scale=0.60]{};
+    \draw (3.15,1.05) node[npn, scale=0.68](q2_#3){};
+    \node[font=\tiny\bfseries, anchor=west] at ($(q2_#3.E)+(0.08,0.12)$) {Q2\_#3};
+    \draw[slateink] (b2_#3) -- (q2_#3.B);
+    \draw[slateink] (q2_#3.E) -- ++(0,-0.25) node[ground, scale=0.60]{};
+
+    % LCTL + RPU2 + RBL -> QL
+    \draw[slateink] (q2_#3.C) -- ++(0,0.22) coordinate(lctl_#3) node[circ]{};
+    \draw[slateink] (lctl_#3) to[R, l_={\tiny RPU2 1k 0.5W}, resistors/scale=0.52] ++(0,0.92);
+    \node[above, font=\tiny\bfseries, text=alertred] at ($(lctl_#3)+(0,0.90)$) {+12B};
+    \draw[slateink] (lctl_#3) to[R, l_={\tiny RBL\_#3 1k}, resistors/scale=0.62] (5.15,1.76);
+    \draw (6.05,1.15) node[npn, scale=0.68](ql_#3){};
+    \node[font=\tiny\bfseries, text=ucbblue, anchor=west] at ($(ql_#3.E)+(0.12,0.12)$) {QL\_#3 (Q3)};
+    \draw[slateink] (5.15,1.76) -| (ql_#3.B);
+    \draw[slateink] (ql_#3.E) -- ++(0,-0.25) node[ground, scale=0.60]{};
+
+    % RGDN + RPDG_N -> G_NL_x
+    \draw[slateink] (ql_#3.C) |- (6.45,1.82)
+      to[R, l_={\tiny RGDN\_#3 220$\Omega$}, resistors/scale=0.60] (7.75,1.82) -- (7.95,1.82);
+    \draw[slateink] (7.95,2.58) -- (7.95,1.82);
+    \draw[ucbblue, thick] (7.95,2.20) node[circ]{} -- (8.70,2.20);
+    \draw[slateink] (7.95,1.82) to[R, l_={\tiny RPDG 100k}, resistors/scale=0.55] (7.95,0.45) node[ground, scale=0.60]{};
+    \node[above, font=\tiny\bfseries, text=ucbblue] at (8.36,2.24) {G\_NL\_#3};
+  \end{scope}
+}
+
+% Reusable macro: complete component-level High-Side Driver P (CAND — NO ENERGIZAR)
+% Origin (#1,#2) = bottom-left of 8.7 x 2.75 box; #3 = channel suffix (A or B)
+\newcommand{\drawDriverP}[3]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[ambercand, dashed, fill=lamb, rounded corners=3pt, line width=0.9pt] (0,0) rectangle (8.7,2.75);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=ambercand] at (0.12,2.68) {DRV\_PH\_#3 [CAND — NO ENERGIZAR]};
+
+    % Open PEND input IN_P_x
+    \draw[alertred, thick] (0.25,1.15) node[ocirc, scale=1.2]{};
+    \node[anchor=east, font=\tiny\bfseries, text=alertred] at (0.15,1.32) {IN\_P\_#3};
+
+    % RBP -> BP -> RPD_BP -> QP (2N3904 cand.)
+    \draw[ambercand, dashed] (0.30,1.15) to[R, l={\tiny RBP\_#3 2.2k}, resistors/scale=0.65] (2.15,1.15) coordinate(bp_#3) node[circ]{};
+    \draw[ambercand, dashed] (bp_#3) to[R, l_={\tiny RPD\_BP 10k}, resistors/scale=0.55] (2.15,0.18) node[ground, scale=0.60]{};
+    \draw (3.45,1.15) node[npn, scale=0.70, color=ambercand](qp_#3){};
+    \node[font=\tiny\bfseries, text=ambercand, anchor=west] at ($(qp_#3.E)+(0.14,0.12)$) {QP\_#3 2N3904};
+    \draw[ambercand, dashed] (bp_#3) -- (qp_#3.B);
+    \draw[slateink] (qp_#3.E) -- ++(0,-0.25) node[ground, scale=0.60]{};
+
+    % CP -> RGP -> G_PH_x <- RSP <- +12B
+    \draw[ambercand, dashed] (qp_#3.C) |- (4.85,1.72)
+      to[R, l_={\tiny RGP\_#3 220$\Omega$}, resistors/scale=0.65] (6.75,1.72) coordinate(gp_#3) node[circ]{};
+    \draw[ambercand, dashed] (gp_#3) to[R, l_={\tiny RSP\_#3 2.2k}, resistors/scale=0.50] (6.75,2.52);
+    \node[above, font=\tiny\bfseries, text=alertred] at (6.75,2.50) {+12B};
+    \draw[ambercand, dashed, thick] (gp_#3) -- (8.70,1.72);
+    \node[above, font=\tiny\bfseries, text=ambercand] at (8.10,1.76) {G\_PH\_#3};
+  \end{scope}
+}
+
+\begin{document}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{circuitikz}[scale=1.0, transform shape, line width=0.8pt]
+
+  % =========================================================================
+  % BANNER SUPERIOR Y LEYENDA INFERIOR
+  % =========================================================================
+  \draw[alertred, fill=lred, rounded corners=4pt, line width=1.2pt] (0,24.8) rectangle (37.6,25.8);
+  \node[font=\large\bfseries, text=alertred] at (18.8,25.3)
+    {LÁMINA M1 (A3 HORIZONTAL) — ESQUEMA ELÉCTRICO MAESTRO IMT-221 E4 R3 (MONTAJE SIN TENSIÓN — G4 NO CONCEDIDA)};
+
+  \draw[ucbblue, fill=lgray, rounded corners=3pt] (0,0) rectangle (37.6,0.95);
+  \node[anchor=west, font=\footnotesize\bfseries, text=ucbblue] at (0.3,0.47) {LEYENDA:};
+  \draw[ucbblue, very thick] (2.4,0.47) -- (3.4,0.47) node[right, font=\footnotesize\bfseries]{DEF (topología definida)};
+  \draw[slateink, thick] (8.8,0.47) -- (9.8,0.47) node[right, font=\footnotesize]{REF (R2/ASC, no recalificado)};
+  \draw[ambercand, dashed, thick] (16.4,0.47) -- (17.4,0.47) node[right, font=\footnotesize\bfseries]{CAND (candidato reversible, no energizar)};
+  \draw[alertred, dotted, very thick] (25.4,0.47) node[ocirc, scale=1.2]{} -- (26.4,0.47) node[right, font=\footnotesize\bfseries]{PEND (interfaz abierta — esperar Anexo G4)};
+
+  % =========================================================================
+  % BARRA SUPERIOR DE ALIMENTACIÓN DOMINIO B (+12B / 7805 / +5B / GND_PWR)
+  % =========================================================================
+  \draw[ucbblue, fill=lgray, rounded corners=4pt] (6.4,21.6) rectangle (37.6,24.55);
+  \node[anchor=north west, font=\footnotesize\bfseries, text=ucbblue] at (6.6,24.45)
+    {ALIMENTACIÓN DOMINIO B (+12B / +5B / GND\_PWR) — FUENTE Y MOTOR DESCONECTADOS EN MONTAJE};
+
+  \draw[alertred, thick] (7.2,23.25) node[ocirc, scale=1.3]{} node[above=4pt, font=\scriptsize\bfseries]{Fuente 12V [PEND]};
+  \draw[alertred, dotted, thick] (7.3,23.25) -- (8.3,23.25);
+  \draw[alertred, dotted, fill=lred, rounded corners=2pt] (8.3,22.75) rectangle (12.4,23.75);
+  \node[align=center, font=\scriptsize\bfseries, text=alertred] at (10.35,23.25) {Corte / Fusible / Prot. Bus\\CBUS + Absorción [PEND]};
+  \draw[alertred, very thick] (12.4,23.25) -- (18.4,23.25) node[midway, above=2pt, font=\scriptsize\bfseries]{+12B (Bus de potencia y drivers)};
+
+  % CBULK y CIN5
+  \draw[slateink] (14.2,23.25) node[circ]{} to[eC, l_={\tiny CBULK 10$\mu$F $\ge$25V}, capacitors/scale=0.7] (14.2,22.05) node[ground, scale=0.7]{};
+  \draw[slateink] (16.8,23.25) node[circ]{} to[C, l_={\tiny CIN5 330nF}, capacitors/scale=0.7] (16.8,22.05) node[ground, scale=0.7]{};
+
+  % Regulador U2: 7805
+  \draw[slateink, fill=white, rounded corners=2pt, thick] (18.4,22.65) rectangle (21.2,23.85);
+  \node[align=center, font=\scriptsize\bfseries] at (19.8,23.25) {U2: LM7805\\IN $\mid$ GND $\mid$ OUT\\{[REF]}};
+  \draw[slateink] (19.8,22.65) -- (19.8,22.05) node[ground, scale=0.7]{};
+  \draw[ucbblue, very thick] (21.2,23.25) -- (25.6,23.25) node[midway, above=2pt, font=\scriptsize\bfseries]{+5B (Receptores y lógica)};
+  \draw[slateink] (23.4,23.25) node[circ]{} to[C, l_={\tiny COUT5 100nF}, capacitors/scale=0.7] (23.4,22.05) node[ground, scale=0.7]{};
+
+  % Notas de desacoplo
+  \draw[ucbblue, fill=lblue, rounded corners=3pt] (26.0,21.85) rectangle (37.3,24.15);
+  \node[align=left, font=\scriptsize, text=ucbblue] at (31.65,23.00) {%
+    \textbf{Desacoplos obligatorios:} \texttt{CDEC12\_A/B} ($100\,\mathrm{nF}$ [REF]) entre \texttt{+12B} y \texttt{GND\_PWR} junto a cada Driver N;\\
+    $100\,\mathrm{nF}$ [CAND] por cada CI de lógica (\texttt{74HC14}/\texttt{74HC08}) entre \texttt{+5B} y \texttt{GND\_PWR}.\\
+    \textbf{MCU:} alimentado SOLO por su USB independiente (NUNCA unir $+5\,\mathrm{V}$ del MCU con \texttt{+5B} ni \texttt{GND\_MCU} con \texttt{GND\_PWR}).};
+
+  % =========================================================================
+  % COL 1: DOMINIO A (MCU) + 4 RECEPTORES ÓPTICOS COMPLETOS
+  % =========================================================================
+  \draw[ucbblue, dashed, fill=lblue, rounded corners=4pt, line width=1.0pt] (0,1.2) rectangle (5.9,24.55);
+  \node[font=\footnotesize\bfseries, text=ucbblue] at (2.95,24.25) {DOMINIO A — MCU (GND\_MCU)};
+  \draw[ucbblue, fill=white, rounded corners=3pt, thick] (0.4,21.8) rectangle (5.5,23.85);
+  \node[align=center, font=\footnotesize\bfseries] at (2.95,22.82) {Arduino Uno R3 ($5\,\mathrm{V}$)\\o ESP32 clásico ($3{,}3\,\mathrm{V}$)\\USB propio [DEF]};
+  \draw[ucbblue] (2.95,1.85) node[ground, scale=0.9]{} node[below=10pt, font=\footnotesize\bfseries]{GND\_MCU};
+
+  % Barrera galvánica vertical
+  \draw[alertred, dashed, line width=1.8pt] (6.15,1.15) -- (6.15,24.55);
+  \node[rotate=90, fill=white, font=\footnotesize\bfseries, text=alertred, inner sep=2pt] at (6.15,12.8)
+    {BARRERA GALVÁNICA (4$\times$ PC817) — GND\_MCU $\ne$ GND\_PWR};
+
+  % 4 canales ópticos completos (y = 18.8, 14.0, 9.2, 4.4)
+  \foreach \yc/\ch/\pin in {18.8/DIR/D7 / GPIO25, 14.0/PWM/D9 / GPIO26, 9.2/RUN/D8 / GPIO27, 4.4/CTRL\_OK/D10 / GPIO14} {
+    % Lado MCU: GPIO -> RPD_PWM -> RLED -> DREV -> PC817(1,2)
+    \draw[ucbblue, thick] (0.35,\yc+0.45) node[above right, font=\scriptsize\bfseries]{\ch\ (\pin)} -- (1.45,\yc+0.45) node[circ]{};
+    \draw[slateink] (1.45,\yc+0.45) to[R, l_={\tiny RPD 47k}, resistors/scale=0.62] (1.45,\yc-1.10) node[ground, scale=0.65]{};
+    \draw[slateink] (1.45,\yc+0.45) to[R, l={\tiny RLED 560/330$\Omega$}, resistors/scale=0.65] (3.35,\yc+0.45) coordinate(la) node[circ]{};
+    \draw[slateink] (3.35,\yc-1.10) node[ground, scale=0.60]{} to[D, l={\tiny DREV}, diodes/scale=0.55] (la);
+
+    % PC817 cruzando barrera
+    \draw[slateink, fill=white, rounded corners=2pt, thick] (5.15,\yc-0.85) rectangle (7.15,\yc+0.85);
+    \node[above=1pt, font=\tiny\bfseries] at (6.15,\yc+0.85) {UOP\_\ch\ (PC817)};
+    \draw[slateink] (la) -- (5.15,\yc+0.45) node[left=1pt, font=\tiny]{1};
+    \draw[slateink] (5.15,\yc-0.45) node[left=1pt, font=\tiny]{2} -- (4.55,\yc-0.45) -- (4.55,\yc-1.10) node[ground, scale=0.60]{};
+    \draw[slateink] (5.55,\yc+0.45) to[leD, diodes/scale=0.52] (5.55,\yc-0.45);
+    \draw[slateink] (6.65,\yc) node[npn, scale=0.55](pt){};
+    \draw[slateink] (pt.C) -| (7.15,\yc+0.45) node[right=1pt, font=\tiny]{4};
+    \draw[slateink] (pt.E) -| (7.15,\yc-0.45) node[right=1pt, font=\tiny]{3} -- (7.65,\yc-0.45) -- (7.65,\yc-1.10) node[ground, scale=0.60]{};
+
+    % Lado receptor: ROP 10k -> +5B, RB0 10k -> Q0 (2N3904) -> RPU0 1k -> 2x 74HC14 [CAND] -> _ISO
+    \draw[ambercand, dashed] (7.15,\yc+0.45) -- (8.15,\yc+0.45) node[circ]{};
+    \draw[ambercand, dashed] (8.15,\yc+0.45) to[R, l_={\tiny ROP 10k}, resistors/scale=0.55] (8.15,\yc+1.65);
+    \node[above, font=\tiny\bfseries, text=ucbblue] at (8.15,\yc+1.62) {+5B};
+    \draw[ambercand, dashed] (8.15,\yc+0.45) to[R, l_={\tiny RB0 10k}, resistors/scale=0.60] (9.55,\yc+0.45);
+    \draw (10.35,\yc+0.45) node[npn, scale=0.65](q0){};
+    \node[font=\tiny\bfseries, anchor=north] at ($(q0.E)+(0,-0.32)$) {Q0\_\ch};
+    \draw[slateink] (9.55,\yc+0.45) -- (q0.B);
+    \draw[slateink] (q0.E) -- ++(0,-0.30) node[ground, scale=0.60]{};
+    \draw[ambercand, dashed] (q0.C) -- ++(0,0.35) coordinate(raw) node[circ]{};
+    \draw[ambercand, dashed] (raw) to[R, l_={\tiny RPU0 1k}, resistors/scale=0.50] ++(0,0.95);
+    \node[above, font=\tiny\bfseries, text=ucbblue] at ($(raw)+(0,0.92)$) {+5B};
+
+    \draw[ambercand, dashed, fill=lamb, rounded corners=2pt] (11.25,\yc+0.75) rectangle (12.85,\yc+1.55);
+    \node[align=center, font=\tiny\bfseries, text=ambercand] at (12.05,\yc+1.15) {2$\times$ 74HC14\\{[CAND]}};
+    \draw[ambercand, dashed] (raw) -- (11.25,\yc+1.15);
+    \draw[ambercand, dashed, ->] (12.85,\yc+1.15) -- (13.65,\yc+1.15) node[above left, font=\tiny\bfseries]{\ch\_ISO};
+  }
+
+  % =========================================================================
+  % COL 2: LÓGICA FUNCIONAL [CAND] Y BLOQUE DE SEGURIDAD [PEND]
+  % =========================================================================
+  \draw[ambercand, dashed, fill=lamb, rounded corners=4pt] (13.75,1.2) rectangle (21.15,21.25);
+  \node[font=\footnotesize\bfseries, text=ambercand] at (17.45,20.92) {LÓGICA FUNCIONAL [CAND] Y SEGURIDAD [PEND]};
+
+  % AND1 - AND4 -> E_REQ [PEND]
+  \node[and gate US, draw=ambercand, fill=white, scale=0.85] (and1) at (15.7,19.4) {\tiny AND1};
+  \node[left=4pt, font=\tiny\bfseries, text=alertred] at (and1.input 1) {ARM [PEND]};
+  \node[left=4pt, font=\tiny, text=ambercand] at (and1.input 2) {RUN\_ISO};
+
+  \node[and gate US, draw=ambercand, fill=white, scale=0.85] (and2) at (15.7,17.8) {\tiny AND2};
+  \node[left=4pt, font=\tiny, text=ambercand] at (and2.input 1) {CTRL\_OK\_ISO};
+  \node[left=4pt, font=\tiny\bfseries, text=alertred] at (and2.input 2) {POR\_OK [PEND]};
+
+  \node[and gate US, draw=ambercand, fill=white, scale=0.85] (and3) at (17.6,18.6) {\tiny AND3};
+  \draw[ambercand, dashed] (and1.output) -| (16.7,18.75) -- (and3.input 1);
+  \draw[ambercand, dashed] (and2.output) -| (16.7,18.45) -- (and3.input 2);
+
+  \node[and gate US, draw=ambercand, fill=white, scale=0.85] (and4) at (19.4,18.1) {\tiny AND4};
+  \draw[ambercand, dashed] (and3.output) -| (18.5,18.25) -- (and4.input 1);
+  \node[left=4pt, font=\tiny\bfseries, text=alertred] at (and4.input 2) {BLANK\_N [PEND]};
+  \draw[alertred, dotted, thick] (and4.output) -- (20.6,18.1) node[ocirc, scale=1.2]{};
+  \node[above, font=\tiny\bfseries, text=alertred] at (20.4,18.22) {E\_REQ [PEND]};
+
+  % Bloque físico de seguridad PEND
+  \draw[alertred, dotted, fill=lred, rounded corners=3pt, line width=1.2pt] (14.1,11.8) rectangle (20.8,16.5);
+  \node[align=center, font=\scriptsize\bfseries, text=alertred] at (17.45,14.15) {%
+    BLOQUE DE SEGURIDAD E INTERBLOQUEO [PEND G4]\\[4pt]
+    $\bullet$ ARM físico (default OFF) + supervisor POR $+5\mathrm{B}$\\
+    $\bullet$ Blanking ambos flancos DIR (CD74HC123 cand.)\\
+    $\bullet$ Exclusión dinámica por brazo (anti shoot-through)\\
+    $\bullet$ Corte sobrecorriente + Watchdog / pérdida mando\\
+    $\bullet$ Buffer de salida hacia drivers N y P\\[4pt]
+    NO CERRAR POR INTUICIÓN — ESPERAR ANEXO G4};
+
+  % NOT + AND5 - AND8 -> CMD_* -> SAFE_OUT_* [PEND]
+  \node[not gate US, draw=ambercand, fill=white, scale=0.80] (notd) at (15.3,8.6) {\tiny NOT};
+  \node[left=4pt, font=\tiny, text=ambercand] at (notd.input) {DIR\_ISO};
+  \node[above right, font=\tiny\bfseries, text=ambercand] at (notd.output) {ND};
+
+  \foreach \yg/\gn/\ia/\ib/\co/\so in {%
+    10.4/AND5/E\_SAFE [PEND]/DIR\_ISO/CMD\_PH\_A/SAFE\_OUT\_PH\_A,
+    7.7/AND6/E\_SAFE [PEND]/ND/CMD\_PH\_B/SAFE\_OUT\_PH\_B,
+    5.0/AND7/CMD\_PH\_A/PWM\_ISO/CMD\_NL\_B/SAFE\_OUT\_NL\_B,
+    2.4/AND8/CMD\_PH\_B/PWM\_ISO/CMD\_NL\_A/SAFE\_OUT\_NL\_A} {
+    \node[and gate US, draw=ambercand, fill=white, scale=0.85] (g) at (17.5,\yg) {\tiny \gn};
+    \node[left=4pt, font=\tiny, text=alertred] at (g.input 1) {\ia};
+    \node[left=4pt, font=\tiny, text=ambercand] at (g.input 2) {\ib};
+    \draw[alertred, dotted, thick] (g.output) -- (19.0,\yg) node[ocirc, scale=1.15]{};
+    \node[right=4pt, align=left, font=\tiny\bfseries] at (19.0,\yg) {\textcolor{ambercand}{\co}\\\textcolor{alertred}{$\to$ \so\ [PEND]}};
+  }
+
+  % =========================================================================
+  % COL 3: TODOS LOS COMPONENTES INTERNOS DE LOS 4 DRIVERS (SIN CAJAS NEGRAS)
+  % =========================================================================
+  \drawDriverP{21.8}{18.45}{A}
+  \drawDriverN{21.8}{13.60}{A}
+  \drawDriverP{21.8}{10.55}{B}
+  \drawDriverN{21.8}{5.70}{B}
+
+  % Caja de notas debajo de los 4 drivers
+  \draw[ucbblue, fill=lblue, rounded corners=3pt] (21.8,1.2) rectangle (30.5,5.35);
+  \node[align=left, font=\scriptsize, text=ucbblue] at (26.15,3.28) {%
+    \textbf{NOTAS DE INTEGRACIÓN (\texttt{CONEXIONES\_E4.csv}):}\\[3pt]
+    $\bullet$ Interfaces \texttt{SAFE\_OUT\_*} $\to$ \texttt{IN\_N\_*}/\texttt{IN\_P\_*} permanecen ABIERTAS [PEND].\\
+    $\bullet$ \texttt{DRV\_NL\_A/B}: etapa BJT completa E2 (\texttt{Q1, Q2, QH=Q4, QL=Q3} + 11 R).\\
+    $\bullet$ \texttt{DRV\_PH\_A/B}: red candidata (\texttt{RBP/RSP 2.2k, RPD\_BP 10k, RGP 220$\Omega$}).\\
+    $\bullet$ NO unir \texttt{G\_NL\_A} con \texttt{G\_NL\_B}; NO aplicar PWM a \texttt{PH\_A}/\texttt{PH\_B}.\\
+    $\bullet$ Retirar carga $R_L=100\,\Omega$ de E2 y diodo unilateral $D_F$ de E3.};
+
+  % =========================================================================
+  % COL 4: PUENTE H DE POTENCIA (4 MOSFET CON DIODOS INTRÍNSECOS)
+  % =========================================================================
+  \draw[ucbblue, fill=white, rounded corners=4pt, line width=1.1pt] (31.0,1.2) rectangle (37.6,21.25);
+  \node[font=\footnotesize\bfseries, text=ucbblue] at (34.3,20.88) {PUENTE H DE POTENCIA [DEF]};
+
+  % Riel +12B y GND_PWR
+  \draw[alertred, line width=2.0pt] (31.5,19.6) -- (37.1,19.6) node[midway, above=3pt, font=\scriptsize\bfseries]{+12B (desconectado en montaje)};
+  \draw[slateink, line width=2.0pt] (31.5,2.5) -- (37.1,2.5);
+  \draw[slateink] (34.3,2.5) node[ground, scale=0.95]{} node[below=12pt, font=\footnotesize\bfseries]{GND\_PWR};
+
+  % 4 MOSFETs (PMOS arriba, NMOS abajo)
+  \draw (32.7,15.6) node[pmos, bodydiode, scale=1.15, color=ambercand](pha){};
+  \draw (35.9,15.6) node[pmos, bodydiode, xscale=-1, scale=1.15, color=ambercand](phb){};
+  \draw (32.7,6.6)  node[nmos, bodydiode, scale=1.15, color=ucbblue](nla){};
+  \draw (35.9,6.6)  node[nmos, bodydiode, xscale=-1, scale=1.15, color=ucbblue](nlb){};
+
+  \draw[alertred, very thick] (pha.S) -- (pha.S |- 0,19.6) node[circ]{};
+  \draw[alertred, very thick] (phb.S) -- (phb.S |- 0,19.6) node[circ]{};
+  \draw[ucbblue, very thick]  (pha.D) -- (nla.D);
+  \draw[ucbblue, very thick]  (phb.D) -- (nlb.D);
+  \draw[slateink, very thick] (nla.S) -- (nla.S |- 0,2.5) node[circ]{};
+  \draw[slateink, very thick] (nlb.S) -- (nlb.S |- 0,2.5) node[circ]{};
+
+  \node[above=4pt, align=center, font=\scriptsize\bfseries, text=ambercand] at (32.7,17.0) {PH\_A\\IRF4905};
+  \node[above=4pt, align=center, font=\scriptsize\bfseries, text=ambercand] at (35.9,17.0) {PH\_B\\IRF4905};
+  \node[below=4pt, align=center, font=\scriptsize\bfseries, text=ucbblue]   at (32.7,5.2)  {NL\_A\\IRLZ44N};
+  \node[below=4pt, align=center, font=\scriptsize\bfseries, text=ucbblue]   at (35.9,5.2)  {NL\_B\\IRLZ44N};
+
+  \node[left=2pt,  font=\scriptsize\bfseries, text=ambercand] at (pha.G) {G\_PH\_A};
+  \node[right=2pt, font=\scriptsize\bfseries, text=ambercand] at (phb.G) {G\_PH\_B};
+  \node[left=2pt,  font=\scriptsize\bfseries, text=ucbblue]   at (nla.G) {G\_NL\_A};
+  \node[right=2pt, font=\scriptsize\bfseries, text=ucbblue]   at (nlb.G) {G\_NL\_B};
+
+  % Nodos A, B y bornes abiertos del motor
+  \draw[ucbblue] (pha.D |- 0,11.1) node[circ, scale=1.3]{} node[left=8pt, font=\large\bfseries]{A};
+  \draw[ucbblue] (phb.D |- 0,11.1) node[circ, scale=1.3]{} node[right=8pt, font=\large\bfseries]{B};
+  \draw[alertred, dotted, thick] (pha.D |- 0,11.1) -- (33.55,11.1) node[ocirc, scale=1.2]{};
+  \draw[alertred, dotted, thick] (phb.D |- 0,11.1) -- (35.05,11.1) node[ocirc, scale=1.2]{};
+  \draw[alertred, dotted, fill=lred, rounded corners=2pt, thick] (33.6,10.0) rectangle (35.0,12.2);
+  \node[align=center, font=\scriptsize\bfseries, text=alertred] at (34.3,11.1) {MOTOR\\DC 12V\\JGA25-370\\{[ABIERTO]}\\SOLO G4};
+
+\end{circuitikz}%
+}
+\end{document}
