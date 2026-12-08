@@ -1,0 +1,382 @@
+\documentclass[10pt]{article}
+
+\usepackage[a3paper, landscape, margin=0.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage{tgcursor}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage[american, siunitx]{circuitikz}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{slateink}{RGB}{31, 41, 55}
+\definecolor{ambercand}{RGB}{154, 52, 18}
+\definecolor{alertred}{RGB}{185, 28, 28}
+\definecolor{tealok}{RGB}{15, 118, 110}
+\definecolor{lblue}{RGB}{239, 246, 255}
+\definecolor{lamb}{RGB}{255, 251, 235}
+\definecolor{lred}{RGB}{254, 242, 242}
+\definecolor{lgray}{RGB}{248, 250, 252}
+
+\pagestyle{empty}
+
+% ===========================================================================
+% MACRO: Driver P completo (R7 push-pull QUP/QDN, RGP=22 Ohm) — 12.6 x 4.60
+% ===========================================================================
+\newcommand{\drawDriverPRSeven}[3]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[slateink, fill=lgray, rounded corners=3pt, line width=0.8pt] (0,0) rectangle (12.6,4.60);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=ambercand] at (0.14,4.52)
+      {DRV\_PH\_#3 [SIM\_05\_R7\_07 — Push-Pull QUP/QDN, RGP=22$\Omega$]};
+
+    % Entrada IN_P_k (desde jumper J_PH_k) + RPD_IN_PH_k (47k)
+    \draw[alertred, thick] (0,1.95) node[ocirc, scale=1.15]{};
+    \draw[slateink] (0.06,1.95) -- (0.95,1.95) node[circ]{};
+    \node[above, font=\tiny\bfseries, text=alertred] at (0.50,2.04) {IN\_P\_#3};
+    \draw[slateink] (0.95,1.95) to[R, l_={\tiny\shortstack{RPD\_IN\\47k}}, resistors/scale=0.50] (0.95,0.40) node[ground, scale=0.55]{};
+
+    % RBP (2.2k) -> BP -> RPD_BP (10k) -> QP (2N3904)
+    \draw[slateink] (0.95,1.95) to[R, l={\tiny RBP\_#3 2.2k}, resistors/scale=0.58] (2.75,1.95) coordinate(bp_#3) node[circ]{};
+    \draw[slateink] (bp_#3) to[R, l_={\tiny\shortstack{RPD\_BP\\10k}}, resistors/scale=0.50] (2.75,0.40) node[ground, scale=0.55]{};
+    \draw (3.95,1.95) node[npn, scale=0.64](qp_#3){};
+    \node[font=\tiny\bfseries, anchor=west] at (4.20,1.50) {QP\_#3 2N3904};
+    \draw[slateink] (bp_#3) -- (qp_#3.B);
+    \draw[slateink] (qp_#3.E) -- (3.95,0.40) node[ground, scale=0.55]{};
+
+    % CP_k + RPU_CP (1k 0.5W) -> bases de QUP (2N3904) y QDN (2N3906)
+    \draw[slateink] (qp_#3.C) -- (3.95,2.75) -- (5.75,2.75) coordinate(cp_#3) node[circ]{};
+    \node[above, font=\tiny\bfseries, text=ucbblue] at (4.85,2.80) {CP\_#3};
+    \draw[slateink] (cp_#3) to[R, l={\tiny RPU\_CP 1k 0.5W}, resistors/scale=0.48] (5.75,4.18);
+    \node[right=1pt, font=\tiny\bfseries, text=alertred] at (5.75,4.18) {+12B};
+
+    % Etapa push-pull QUP (NPN, C=+12B, E=OUT_P) y QDN (PNP, C=GND_PWR, E=OUT_P)
+    \draw (7.50,3.38) node[npn, scale=0.64](qup_#3){};
+    \node[font=\tiny\bfseries, text=ucbblue, anchor=west] at (7.80,3.58) {QUP\_#3 2N3904};
+    \draw[alertred] (qup_#3.C) -- (7.50,4.24);
+    \node[right=1pt, font=\tiny\bfseries, text=alertred] at (7.50,4.22) {+12B};
+
+    \draw (7.50,1.25) node[pnp, yscale=-1, scale=0.64](qdn_#3){};
+    \node[font=\tiny\bfseries, text=ucbblue, anchor=west] at (7.80,0.92) {QDN\_#3 2N3906};
+    \draw[slateink] (qdn_#3.C) -- (7.50,0.38) node[ground, scale=0.55]{};
+
+    \draw[slateink] (cp_#3) -- (6.50,2.75) |- (qup_#3.B);
+    \draw[slateink] (6.50,2.75) node[circ]{} |- (qdn_#3.B);
+    \draw[slateink] (qup_#3.E) -- (7.50,2.30) node[circ]{} -- (qdn_#3.E);
+    \node[above right, font=\tiny\bfseries, text=ucbblue] at (7.55,2.32) {OUT\_P\_#3};
+
+    % RGP (22 Ohm) -> G_PH_k + RSP (2.2k a +12B)
+    \draw[slateink] (7.50,2.30) -- (8.70,2.30)
+      to[R, l={\tiny RGP\_#3 22$\Omega$}, resistors/scale=0.56] (10.50,2.30) coordinate(gph_#3) node[circ]{};
+    \draw[slateink] (gph_#3) to[R, l_={\tiny RSP\_#3 2.2k}, resistors/scale=0.48] (10.50,4.18);
+    \node[right=1pt, font=\tiny\bfseries, text=alertred] at (10.50,4.18) {+12B};
+    \draw[ambercand, thick] (gph_#3) -- (12.60,2.30);
+    \node[above, font=\tiny\bfseries, text=ambercand] at (11.75,2.38) {G\_PH\_#3};
+  \end{scope}
+}
+
+% ===========================================================================
+% MACRO: Driver N completo (R7: RGUP=1k, RGDN=100 Ohm) — 12.6 x 5.65
+% ===========================================================================
+\newcommand{\drawDriverNRSeven}[3]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[slateink, fill=lgray, rounded corners=3pt, line width=0.8pt] (0,0) rectangle (12.6,5.65);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=ucbblue] at (0.14,5.56)
+      {DRV\_NL\_#3 [SIM\_05\_R7\_07 — RGUP=1k, RGDN=100$\Omega$]};
+
+    % Entrada IN_N_k + RPD_IN_NL_k (47k)
+    \draw[alertred, thick] (0,2.75) node[ocirc, scale=1.15]{};
+    \draw[slateink] (0.06,2.75) -- (0.95,2.75) node[circ]{};
+    \node[above, font=\tiny\bfseries, text=alertred] at (0.50,2.84) {IN\_N\_#3};
+    \draw[slateink] (0.95,2.75) to[R, l_={\tiny\shortstack{RPD\_IN\\47k}}, resistors/scale=0.48] (0.95,0.40) node[ground, scale=0.55]{};
+
+    % Rama superior: RIN1 -> B1 -> RPD1 -> Q1 -> RBH/RPUH -> QH -> RGUP (1k)
+    \draw[slateink] (0.95,2.75) -- (1.45,2.75) node[circ]{} |- (1.80,4.12)
+      to[R, l={\tiny RIN1\_#3 2.2k}, resistors/scale=0.58] (3.55,4.12) coordinate(b1_#3) node[circ]{};
+    \draw[slateink] (b1_#3) to[R, l_={\tiny RPD1 10k}, resistors/scale=0.50] (3.55,2.80) node[ground, scale=0.55]{};
+    \draw (4.75,4.12) node[npn, scale=0.64](q1_#3){};
+    \node[font=\tiny\bfseries, anchor=west] at (4.95,3.75) {Q1\_#3};
+    \draw[slateink] (b1_#3) -- (q1_#3.B);
+    \draw[slateink] (q1_#3.E) -- (4.75,3.25) node[ground, scale=0.55]{};
+
+    \draw[slateink] (q1_#3.C) |- (5.25,4.62)
+      to[R, l={\tiny RBH\_#3 2.2k}, resistors/scale=0.56] (7.10,4.62) coordinate(bh_#3) node[circ]{};
+    \draw[slateink] (bh_#3) to[R, l_={\tiny RPUH 10k}, resistors/scale=0.44] (7.10,5.42);
+    \node[right=1pt, font=\tiny\bfseries, text=alertred] at (7.10,5.38) {+12B};
+    \draw (8.65,4.12) node[pnp, scale=0.64](qh_#3){};
+    \node[font=\tiny\bfseries, text=ucbblue, anchor=west] at (8.98,4.26) {QH\_#3 2N3906};
+    \draw[slateink] (bh_#3) -| (7.80,4.12) -- (qh_#3.B);
+    \draw[alertred] (qh_#3.E) -- (8.65,5.40);
+    \node[right=1pt, font=\tiny\bfseries, text=alertred] at (8.65,5.38) {+12B};
+
+    \draw[slateink] (qh_#3.C) |- (9.10,3.25)
+      to[R, l={\tiny RGUP\_#3 1k}, resistors/scale=0.56] (11.05,3.25) -- (11.35,3.25);
+
+    % Rama inferior: RIN2 -> B2 -> RPD2 -> Q2 -> LCTL/RPU2/RBL -> QL -> RGDN (100 Ohm)
+    \draw[slateink] (1.45,2.75) |- (1.80,1.40)
+      to[R, l={\tiny RIN2\_#3 2.2k}, resistors/scale=0.58] (3.55,1.40) coordinate(b2_#3) node[circ]{};
+    \draw[slateink] (b2_#3) to[R, l_={\tiny RPD2 10k}, resistors/scale=0.50] (3.55,0.40) node[ground, scale=0.55]{};
+    \draw (4.75,1.40) node[npn, scale=0.64](q2_#3){};
+    \node[font=\tiny\bfseries, anchor=west] at (4.95,0.95) {Q2\_#3};
+    \draw[slateink] (b2_#3) -- (q2_#3.B);
+    \draw[slateink] (q2_#3.E) -- (4.75,0.40) node[ground, scale=0.55]{};
+
+    \draw[slateink] (q2_#3.C) |- (5.75,2.15) coordinate(lctl_#3) node[circ]{};
+    \draw[slateink] (lctl_#3) to[R, l_={\tiny RPU2 1k 0.5W}, resistors/scale=0.46] (5.75,3.30);
+    \node[above, font=\tiny\bfseries, text=alertred] at (5.75,3.30) {+12B};
+    \draw[slateink] (lctl_#3) to[R, l_={\tiny RBL\_#3 1k}, resistors/scale=0.56] (7.55,2.15);
+    \draw (8.65,1.40) node[npn, scale=0.64](ql_#3){};
+    \node[font=\tiny\bfseries, text=ucbblue, anchor=east] at (8.25,0.72) {QL\_#3 2N3904};
+    \draw[slateink] (7.55,2.15) -| (7.80,1.40) -- (ql_#3.B);
+    \draw[slateink] (ql_#3.E) -- (8.65,0.40) node[ground, scale=0.55]{};
+
+    \draw[slateink] (ql_#3.C) |- (9.10,2.20)
+      to[R, l_={\tiny RGDN\_#3 100$\Omega$}, resistors/scale=0.56] (11.05,2.20) -- (11.35,2.20);
+    \draw[slateink] (11.35,3.25) -- (11.35,2.20);
+    \draw[ucbblue, thick] (11.35,2.75) node[circ]{} -- (12.60,2.75);
+    \node[above, font=\tiny\bfseries, text=ucbblue] at (12.02,2.84) {G\_NL\_#3};
+    \draw[slateink] (11.35,2.20) to[R, l_={\tiny RPDG\_N 100k}, resistors/scale=0.50] (11.35,0.40) node[ground, scale=0.55]{};
+  \end{scope}
+}
+
+\begin{document}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{circuitikz}[scale=1.0, transform shape, line width=0.8pt]
+
+  % =========================================================================
+  % BANNER SUPERIOR Y LEYENDA INFERIOR (Canvas 48.0 x 33.0)
+  % =========================================================================
+  \draw[alertred, fill=lred, rounded corners=4pt, line width=1.2pt] (0,31.85) rectangle (48.0,32.95);
+  \node[font=\large\bfseries, text=alertred] at (24.0,32.40)
+    {LÁMINA M1 (A3 HORIZONTAL) — ESQUEMA ELÉCTRICO MAESTRO IMT-221 E4 R7 (MANDO MANUAL POR DIAGONAL FIJA — SIN ENERGIZAR SIN G4)};
+
+  \draw[ucbblue, fill=lgray, rounded corners=3pt] (0,0) rectangle (48.0,1.00);
+  \node[anchor=west, font=\footnotesize\bfseries, text=ucbblue] at (0.35,0.50) {LEYENDA R7:};
+  \draw[ucbblue, very thick] (3.0,0.50) -- (4.2,0.50) node[right, font=\footnotesize\bfseries]{SIM\_05\_R7/07/08 (potencia y drivers caracterizados en SPICE)};
+  \draw[ambercand, dashed, thick] (19.0,0.50) -- (20.2,0.50) node[right, font=\footnotesize\bfseries]{R7 CAND (mando manual, U1/U2 74HC14 acondicionamiento, sin validación integrada)};
+  \draw[alertred, dotted, very thick] (38.5,0.50) node[ocirc, scale=1.15]{} -- (39.7,0.50) node[right, font=\footnotesize\bfseries]{ABIERTO / PEND (S\_PWR, J\_*, prot. bus)};
+
+  % =========================================================================
+  % BARRA SUPERIOR DE ALIMENTACIÓN R7 (J12 -> F1 -> +12_RAW -> 7805/+5B y S_PWR/+12B)
+  % =========================================================================
+  \draw[ucbblue, fill=lgray, rounded corners=4pt] (8.2,27.75) rectangle (48.0,31.65);
+  \node[anchor=north west, font=\scriptsize\bfseries, text=ucbblue] at (8.45,31.54)
+    {ALIMENTACIÓN R7 (+12\_IN $\to$ F1 $\to$ +12\_RAW $\to$ 7805/+5B y S\_PWR/+12B; S\_PWR ABIERTO EN F0/F1)};
+
+  \draw[alertred, thick] (9.10,29.85) node[ocirc, scale=1.25]{};
+  \node[above=4pt, font=\scriptsize\bfseries, text=alertred] at (9.10,29.93) {J12 +12\_IN};
+  \draw[slateink] (9.10,28.95) node[ocirc, scale=1.1]{} -- (9.10,28.30) node[ground, scale=0.65]{};
+  \node[left=3pt, font=\tiny\bfseries] at (9.10,28.95) {J12--};
+  \draw[alertred, thick] (9.20,29.85) to[fuse, l={\tiny F1 (DC dim.)}, resistors/scale=0.75] (11.80,29.85) coordinate(raw12) node[circ]{};
+  \node[above=3pt, font=\scriptsize\bfseries, text=alertred] at (12.50,29.90) {+12\_RAW};
+
+  % Rama 7805 -> +5B
+  \draw[slateink] (raw12) -- (13.45,29.85) node[circ]{};
+  \draw[slateink] (13.45,29.85) to[C, l_={\tiny CIN5 330n}, capacitors/scale=0.62] (13.45,28.30) node[ground, scale=0.62]{};
+  \draw[slateink] (13.45,29.85) -- (14.65,29.85);
+  \draw[slateink, fill=white, rounded corners=2pt, thick] (14.65,29.20) rectangle (17.55,30.50);
+  \node[align=center, font=\scriptsize\bfseries] at (16.10,29.85) {UREG: 7805\\IN $\mid$ GND $\mid$ OUT};
+  \draw[slateink] (16.10,29.20) -- (16.10,28.30) node[ground, scale=0.62]{};
+  \draw[ucbblue, very thick] (17.55,29.85) -- (22.40,29.85) node[midway, above=3pt, font=\scriptsize\bfseries]{+5B (Optos y U1/U2)};
+  \draw[slateink] (18.95,29.85) node[circ]{} to[C, l_={\tiny COUT5 100n}, capacitors/scale=0.62] (18.95,28.30) node[ground, scale=0.62]{};
+  \draw[slateink] (21.30,29.85) node[circ]{} to[eC, l_={\tiny C5B 10$\mu$ $\ge$10V}, capacitors/scale=0.62] (21.30,28.30) node[ground, scale=0.62]{};
+
+  % Rama S_PWR -> +12B + CBULK + RDIS_BUS + CDEC12 + Prot. bus PEND
+  \draw[alertred, thick] (raw12) |- (23.20,30.58) -- (23.95,30.58) to[nos, l={\tiny S\_PWR [ABIERTO]}] (26.15,30.58) |- (26.70,29.85);
+  \draw[alertred, very thick] (26.70,29.85) -- (37.80,29.85) node[midway, above=3pt, font=\scriptsize\bfseries]{+12B (Solo potencia y drivers)};
+  \draw[slateink] (28.10,29.85) node[circ]{} to[eC, l_={\tiny CBULK 470$\mu$ $\ge$25V}, capacitors/scale=0.65] (28.10,28.30) node[ground, scale=0.62]{};
+  \draw[slateink] (31.00,29.85) node[circ]{} to[R, l_={\tiny RDIS\_BUS 10k}, resistors/scale=0.55] (31.00,28.30) node[ground, scale=0.62]{};
+  \draw[slateink] (33.70,29.85) node[circ]{} to[C, l_={\tiny CDEC12\_A/B 2$\times$100n}, capacitors/scale=0.62] (33.70,28.30) node[ground, scale=0.62]{};
+
+  \draw[alertred, dotted, fill=lred, rounded corners=2pt, thick] (35.75,28.20) rectangle (39.55,29.50);
+  \node[align=center, font=\tiny\bfseries, text=alertred] at (37.65,28.85) {Protección adicional bus\\{[PEND — sin N/P]}};
+  \draw[alertred, dotted, thick] (37.65,29.85) node[circ]{} -- (37.65,29.50);
+  \draw[alertred, dotted, thick] (37.65,28.20) -- (37.65,27.95) node[ground, scale=0.55]{};
+
+  \draw[ucbblue, fill=lblue, rounded corners=3pt] (40.00,27.95) rectangle (47.75,31.15);
+  \node[align=left, text width=7.3cm, font=\tiny, text=ucbblue] at (43.88,29.55) {%
+    \textbf{Reglas R7:}\\
+    $\bullet$ \textbf{Masas:} NUNCA unir \texttt{GND\_MCU} con \texttt{GND\_PWR}.\\
+    $\bullet$ \textbf{Desacoplo:} \texttt{CDEC\_U1/U2} ($100\,\mathrm{nF}$) entre pines 14--7.\\
+    $\bullet$ \textbf{Descarga:} $\tau\approx 4{,}7\,\mathrm{s}$; medir $<0{,}5\,\mathrm{V}$ antes de tocar.\\
+    $\bullet$ \textbf{Potencia:} placa soldada (NO protoboard).};
+
+  % =========================================================================
+  % COL 1: MANDO MANUAL (DOMINIO A) + 4 PC817 + U1/U2 (74HC14) + 4 JUMPERS
+  % =========================================================================
+  \draw[ucbblue, dashed, fill=lblue, rounded corners=4pt, line width=1.0pt] (0,1.25) rectangle (7.40,31.60);
+  \node[font=\footnotesize\bfseries, text=ucbblue] at (3.70,31.25) {DOMINIO A — MANDO MANUAL (GND\_MCU)};
+
+  % Fuente aislada J_TEST + S_TEST_H + S_TEST_L
+  \draw[ucbblue, fill=white, rounded corners=3pt, thick] (0.30,26.85) rectangle (7.10,30.90);
+  \node[anchor=north west, font=\scriptsize\bfseries, text=ucbblue] at (0.45,30.80) {J\_TEST (5V aislada lim.) $\to$ S\_TEST\_H / L};
+  \draw[alertred, thick] (0.75,29.40) node[ocirc, scale=1.1]{} node[right=2pt, font=\tiny\bfseries]{+5\_MCU};
+  \draw[ucbblue] (0.75,27.60) node[ocirc, scale=1.0]{} -- (0.75,27.15) node[ground, scale=0.55]{};
+  \node[right=2pt, font=\tiny\bfseries] at (0.75,27.60) {GND\_MCU};
+
+  \draw[slateink] (2.35,29.40) -- (2.85,29.40) to[nos, l={\tiny S\_TEST\_H (NO)}] (4.95,29.40) -- (5.55,29.40) node[ocirc, scale=1.1]{};
+  \node[right=2pt, font=\tiny\bfseries, text=ambercand] at (5.55,29.40) {JT\_H};
+  \draw[slateink] (2.35,29.40) |- (2.85,28.15) to[nos, l={\tiny S\_TEST\_L (NO)}] (4.95,28.15) -- (5.55,28.15) node[ocirc, scale=1.1]{};
+  \node[right=2pt, font=\tiny\bfseries, text=ucbblue] at (5.55,28.15) {JT\_L};
+  \node[anchor=west, font=\tiny, text=slateink] at (2.35,27.20) {Dos cables móviles hacia JT\_* (ver Config. A / B)};
+
+  % Barrera galvánica vertical con etiqueta limpia a la derecha de x=7.75 (sin cruzar J_TEST)
+  \draw[alertred, dashed, line width=1.8pt] (7.75,1.25) -- (7.75,31.60);
+  \node[draw=alertred, fill=lred, rounded corners=2pt, font=\scriptsize\bfseries, text=alertred, inner sep=3pt] at (14.90,27.15)
+    {BARRERA GALVÁNICA (4$\times$ PC817: Pin 3=C, Pin 4=E) — GND\_MCU $\ne$ GND\_PWR};
+
+  % 4 canales ópticos completos + U1/U2 (74HC14) + 4 Jumpers J_* (y = 23.3, 17.9, 12.5, 7.1)
+  \foreach \yc/\ch/\icpins/\jp/\drvnode in {%
+    23.3/PH\_A/{U1: 1$\to$2, 3$\to$4}/J\_PH\_A/IN\_P\_A,
+    17.9/NL\_A/{U1: 5$\to$6, 9$\to$8}/J\_NL\_A/IN\_N\_A,
+    12.5/PH\_B/{U1: 11$\to$10, 13$\to$12}/J\_PH\_B/IN\_P\_B,
+    7.1/NL\_B/{U2: 1$\to$2, 3$\to$4}/J\_NL\_B/IN\_N\_B} {
+
+    \node[anchor=west, font=\scriptsize\bfseries, text=ucbblue] at (0.30,\yc+1.25) {JT\_\ch\ (TEST\_\ch)};
+
+    % Lado mando: JT_k -> RPD_TEST 47k -> RLED 560 -> DREV -> PC817(1,2)
+    \draw[ucbblue, thick] (0.45,\yc+0.45) node[ocirc, scale=1.1]{} -- (1.75,\yc+0.45) node[circ]{};
+    \draw[slateink] (1.75,\yc+0.45) to[R, l_={\tiny RPD\_TEST 47k}, resistors/scale=0.52] (1.75,\yc-1.35) node[ground, scale=0.58]{};
+    \draw[slateink] (1.75,\yc+0.45) -- (2.30,\yc+0.45)
+      to[R, l={\tiny RLED 560$\Omega$}, resistors/scale=0.56] (4.40,\yc+0.45) coordinate(la) node[circ]{};
+    \draw[slateink] (4.40,\yc-1.35) node[ground, scale=0.55]{} to[D, l={\tiny DREV}, diodes/scale=0.50] (la);
+
+    % PC817 cruzando barrera (PIN 3 = COLECTOR = OPTO, PIN 4 = EMISOR = GND_PWR)
+    \draw[slateink, fill=white, rounded corners=2pt, thick] (6.55,\yc-0.95) rectangle (8.95,\yc+0.95);
+    \node[above=2pt, font=\tiny\bfseries] at (7.75,\yc+0.95) {UOP\_\ch\ (PC817)};
+    \draw[slateink] (la) -- (6.55,\yc+0.45) node[left=1pt, font=\tiny]{1};
+    \draw[slateink] (6.55,\yc-0.45) node[left=1pt, font=\tiny]{2} -- (5.85,\yc-0.45) -- (5.85,\yc-1.35) node[ground, scale=0.55]{};
+    \draw[slateink] (7.05,\yc+0.45) to[leD, diodes/scale=0.50] (7.05,\yc-0.45);
+    \draw[slateink] (8.35,\yc) node[npn, scale=0.54](pt){};
+    \draw[slateink] (pt.C) -| (8.95,\yc+0.45) node[right=1pt, font=\tiny\bfseries, text=ucbblue]{3 (C)};
+    \draw[slateink] (pt.E) -| (8.95,\yc-0.45) node[right=1pt, font=\tiny\bfseries, text=ucbblue]{4 (E)} -- (9.65,\yc-0.45) -- (9.65,\yc-1.35) node[ground, scale=0.55]{};
+
+    % Receptor: ROP 10k -> +5B, RB0 10k -> Q0 -> RPU0 1k -> 2x 74HC14 -> ISO -> Jumper J_* [ABIERTO] -> IN_*
+    \draw[slateink] (8.95,\yc+0.45) -- (10.35,\yc+0.45) node[circ]{};
+    \draw[slateink] (10.35,\yc+0.45) to[R, l={\tiny ROP 10k}, resistors/scale=0.48] (10.35,\yc+2.00);
+    \node[above, font=\tiny\bfseries, text=ucbblue] at (10.35,\yc+2.00) {+5B};
+    \draw[slateink] (10.35,\yc+0.45) to[R, l_={\tiny RB0 10k}, resistors/scale=0.54] (12.00,\yc+0.45);
+    \draw (12.80,\yc+0.45) node[npn, scale=0.60](q0){};
+    \node[font=\tiny\bfseries, anchor=west] at (13.05,\yc-0.22) {Q0\_\ch};
+    \draw[slateink] (12.00,\yc+0.45) -- (q0.B);
+    \draw[slateink] (q0.E) -- (12.80,\yc-0.70) node[ground, scale=0.55]{};
+
+    \draw[slateink] (q0.C) -- (12.80,\yc+1.35) coordinate(raw) node[circ]{};
+    \draw[slateink] (raw) to[R, l={\tiny RPU0 1k}, resistors/scale=0.46] (12.80,\yc+2.65);
+    \node[above, font=\tiny\bfseries, text=ucbblue] at (12.80,\yc+2.65) {+5B};
+
+    \draw[ambercand, dashed, fill=lamb, rounded corners=2pt] (13.65,\yc+0.88) rectangle (16.15,\yc+1.82);
+    \node[align=center, font=\tiny\bfseries, text=ambercand] at (14.90,\yc+1.35) {74HC14\\\icpins};
+    \draw[ambercand, dashed] (raw) -- (13.65,\yc+1.35);
+
+    % Salida ISO -> Jumper removible J_* (abierto en F0/F1; solo par diagonal en F3/G4) -> IN_*
+    \draw[ambercand, dashed] (16.15,\yc+1.35) -- (18.25,\yc+1.35) node[midway, above, font=\tiny\bfseries]{ISO\_\ch};
+    \draw[alertred, dotted, thick] (18.25,\yc+1.35) node[ocirc, scale=1.1]{} -- (19.65,\yc+1.35) node[ocirc, scale=1.1]{};
+    \node[above=3pt, font=\tiny\bfseries, text=alertred] at (18.95,\yc+1.35) {\jp\ [JUMPER]};
+    \draw[slateink, ->] (19.65,\yc+1.35) -- (21.65,\yc+1.35) node[midway, above, font=\tiny\bfseries, text=ucbblue]{\drvnode};
+  }
+
+  % Dos cajas separadas para Configuracion A y Configuracion B (MUTUAMENTE EXCLUYENTES)
+  \draw[ucbblue, fill=white, rounded corners=3pt, thick] (0.30,1.40) rectangle (7.10,5.20);
+  \node[anchor=north west, font=\tiny\bfseries, text=ucbblue] at (0.45,5.12) {EXCLUSIÓN FÍSICA (NUNCA AMBAS A LA VEZ)};
+  \draw[tealok, fill=lblue, rounded corners=2pt] (0.48,3.28) rectangle (6.92,4.72);
+  \node[align=left, text width=6.1cm, font=\tiny, text=ucbblue] at (3.70,4.00) {%
+    \textbf{CONFIGURACIÓN A (Diagonal PH\_A + NL\_B):}\\
+    Cables: \texttt{JT\_H}$\to$\texttt{JT\_PH\_A}, \texttt{JT\_L}$\to$\texttt{JT\_NL\_B}.\\
+    CERRADOS: \texttt{J\_PH\_A, J\_NL\_B} $\mid$ ABIERTOS: \texttt{J\_PH\_B, J\_NL\_A}.};
+  \draw[ambercand, fill=lamb, rounded corners=2pt] (0.48,1.58) rectangle (6.92,3.05);
+  \node[align=left, text width=6.1cm, font=\tiny, text=ambercand] at (3.70,2.32) {%
+    \textbf{CONFIGURACIÓN B (Diagonal PH\_B + NL\_A):}\\
+    Cables: \texttt{JT\_H}$\to$\texttt{JT\_PH\_B}, \texttt{JT\_L}$\to$\texttt{JT\_NL\_A}.\\
+    CERRADOS: \texttt{J\_PH\_B, J\_NL\_A} $\mid$ ABIERTOS: \texttt{J\_PH\_A, J\_NL\_B}.};
+
+  % Tabla de pines U1/U2 y referencias de encapsulados debajo de los canales opticos
+  \draw[slateink, fill=lgray, rounded corners=3pt] (8.20,1.25) rectangle (21.65,5.15);
+  \node[align=left, text width=12.9cm, font=\tiny, text=slateink] at (14.92,3.20) {%
+    \textbf{PINES DE \texttt{U1}/\texttt{U2} (74HC14, DIP14/SOIC14) Y TERMINALES FÍSICOS:}\\[2pt]
+    $\bullet$ \texttt{U1}: 1$\to$2$\to$3$\to$4 (\texttt{PH\_A}), 5$\to$6$\to$9$\to$8 (\texttt{NL\_A}), 11$\to$10$\to$13$\to$12 (\texttt{PH\_B}); pin 14=\texttt{+5B}, pin 7=\texttt{GND\_PWR}, \texttt{CDEC\_U1}=100n.\\
+    $\bullet$ \texttt{U2}: 1$\to$2$\to$3$\to$4 (\texttt{NL\_B}); \textbf{entradas no usadas 5, 9, 11, 13 a \texttt{GND\_PWR}}; salidas 6, 8, 10, 12 NC; pin 14=\texttt{+5B}, pin 7=\texttt{GND\_PWR}, \texttt{CDEC\_U2}=100n.\\
+    $\bullet$ \textbf{Verificación de lote:} confirmar C/B/E de BJT TO-92, G/D/S y \textbf{tab aislado} de IRF4905/IRLZ44N, muesca de PC817/74HC14 y \textbf{banda de cátodo} de \texttt{SS34}.\\
+    $\bullet$ \textbf{OFF / Inspección (F0/F1):} todos los cables y los 4 jumpers \texttt{J\_*} ABIERTOS. Cambiar A$\leftrightarrow$B solo sin fuentes y con bus $<0{,}5\,\mathrm{V}$.};
+
+  % =========================================================================
+  % COL 2: TODOS LOS COMPONENTES DE LOS 4 DRIVERS (SIN CAJAS NEGRAS)
+  % =========================================================================
+  \drawDriverPRSeven{22.15}{22.75}{A}
+  \drawDriverNRSeven{22.15}{16.75}{A}
+  \drawDriverPRSeven{22.15}{11.80}{B}
+  \drawDriverNRSeven{22.15}{5.80}{B}
+
+  % Notas de secuencia y seguridad debajo de los 4 drivers
+  \draw[alertred, fill=lred, rounded corners=3pt, line width=0.9pt] (22.15,1.25) rectangle (34.75,5.40);
+  \node[align=left, text width=12.1cm, font=\tiny, text=alertred] at (28.45,3.32) {%
+    \textbf{SECUENCIA OBLIGATORIA DE MANIOBRA Y SEGURIDAD (E4 R7):}\\[2pt]
+    $\bullet$ \textbf{Encendido en diagonal:} cerrar primero \texttt{S\_TEST\_H} (alto) y luego \texttt{S\_TEST\_L} (bajo). \textbf{Apagado:} abrir primero \texttt{S\_TEST\_L} y luego \texttt{S\_TEST\_H}.\\
+    $\bullet$ \textbf{Prohibido:} activar P y N de la misma rama simultáneamente (shoot-through); no conectar 4 mandos independientes con potencia presente.\\
+    $\bullet$ \textbf{Medición flotante:} usar sonda diferencial para $V_{\text{GS}}$ de \texttt{PH\_A/B}; NUNCA conectar pinza de masa del osciloscopio a \texttt{A}, \texttt{B} o \texttt{+12B}.\\
+    $\bullet$ \textbf{Sin G4 no hay demostración energizada:} F0--F3 son pruebas supervisadas de liberación.};
+
+  % =========================================================================
+  % COL 3: PUENTE H DE POTENCIA + 4 DIODOS SS34 + CARGA INICIAL RL (100 Ohm >=5W)
+  % =========================================================================
+  \draw[ucbblue, fill=white, rounded corners=4pt, line width=1.1pt] (35.30,1.25) rectangle (48.00,27.35);
+  \node[font=\footnotesize\bfseries, text=ucbblue] at (41.65,26.95) {PUENTE H DE POTENCIA + 4$\times$ SS34 + CARGA RL};
+
+  % Riel +12B y GND_PWR continuos
+  \draw[alertred, line width=2.2pt] (35.90,25.55) -- (47.40,25.55) node[midway, above=3pt, font=\scriptsize\bfseries]{+12B (S\_PWR abierto en F0/F1)};
+  \draw[slateink, line width=2.2pt] (35.90,3.00) -- (47.40,3.00);
+  \draw[slateink] (41.65,3.00) node[ground, scale=0.95]{} node[below=12pt, font=\footnotesize\bfseries]{GND\_PWR};
+
+  % 4 MOSFETs con bodydiode (PMOS arriba, NMOS abajo)
+  \draw (38.30,20.40) node[pmos, bodydiode, scale=1.15, color=ambercand](pha){};
+  \draw (45.00,20.40) node[pmos, bodydiode, xscale=-1, scale=1.15, color=ambercand](phb){};
+  \draw (38.30,8.50)  node[nmos, bodydiode, scale=1.15, color=ucbblue](nla){};
+  \draw (45.00,8.50)  node[nmos, bodydiode, xscale=-1, scale=1.15, color=ucbblue](nlb){};
+
+  \draw[alertred, very thick] (pha.S) -- (pha.S |- 0,25.55) node[circ]{};
+  \draw[alertred, very thick] (phb.S) -- (phb.S |- 0,25.55) node[circ]{};
+  \draw[ucbblue, very thick]  (pha.D) -- (nla.D);
+  \draw[ucbblue, very thick]  (phb.D) -- (nlb.D);
+  \draw[slateink, very thick] (nla.S) -- (nla.S |- 0,3.00) node[circ]{};
+  \draw[slateink, very thick] (nlb.S) -- (nlb.S |- 0,3.00) node[circ]{};
+
+  % 4 DIODOS EXTERNOS SCHOTTKY SS34 EN PARALELO (banda cátodo marcada en símbolo sD)
+  \draw[tealok, thick] (38.30,17.00) node[circ]{} -- (40.15,17.00)
+    to[sD, l_={\tiny\shortstack{DFAH\\SS34 (K arriba)}}, diodes/scale=0.65, color=tealok] (40.15,25.55) node[circ]{};
+  \draw[tealok, thick] (45.00,17.00) node[circ]{} -- (43.15,17.00)
+    to[sD, l={\tiny\shortstack{DFBH\\SS34 (K arriba)}}, diodes/scale=0.65, color=tealok] (43.15,25.55) node[circ]{};
+  \draw[tealok, thick] (40.15,3.00) node[circ]{}
+    to[sD, l_={\tiny\shortstack{DFAL\\SS34 (K arriba)}}, diodes/scale=0.65, color=tealok] (40.15,11.80) -- (38.30,11.80) node[circ]{};
+  \draw[tealok, thick] (43.15,3.00) node[circ]{}
+    to[sD, l={\tiny\shortstack{DFBL\\SS34 (K arriba)}}, diodes/scale=0.65, color=tealok] (43.15,11.80) -- (45.00,11.80) node[circ]{};
+
+  % Etiquetas de MOSFET desplazadas fuera de los hilos verticales
+  \node[anchor=east, align=right, font=\scriptsize\bfseries, text=ambercand] at (38.00,23.10) {PH\_A\\IRF4905\\(S=+12B, D=A)};
+  \node[anchor=west, align=left,  font=\scriptsize\bfseries, text=ambercand] at (45.30,23.10) {PH\_B\\IRF4905\\(S=+12B, D=B)};
+  \node[anchor=east, align=right, font=\scriptsize\bfseries, text=ucbblue]   at (38.00,5.75)  {NL\_A\\IRLZ44N\\(D=A, S=GND)};
+  \node[anchor=west, align=left,  font=\scriptsize\bfseries, text=ucbblue]   at (45.30,5.75)  {NL\_B\\IRLZ44N\\(D=B, S=GND)};
+
+  % Etiquetas de compuerta dentro del marco
+  \draw[ambercand, thick] (pha.G) -- ++(-0.35,0);
+  \node[above=2pt, font=\scriptsize\bfseries, text=ambercand] at ($(pha.G)+(-0.15,0)$) {G\_PH\_A};
+  \draw[ambercand, thick] (phb.G) -- ++(0.35,0);
+  \node[above=2pt, font=\scriptsize\bfseries, text=ambercand] at ($(phb.G)+(0.15,0)$) {G\_PH\_B};
+  \draw[ucbblue, thick] (nla.G) -- ++(-0.35,0);
+  \node[above=2pt, font=\scriptsize\bfseries, text=ucbblue] at ($(nla.G)+(-0.15,0)$) {G\_NL\_A};
+  \draw[ucbblue, thick] (nlb.G) -- ++(0.35,0);
+  \node[above=2pt, font=\scriptsize\bfseries, text=ucbblue] at ($(nlb.G)+(0.15,0)$) {G\_NL\_B};
+
+  % Nodos A, B y carga resistiva inicial RL = 100 Ohm >= 5W (motor ausente en base)
+  \draw[ucbblue] (38.30,14.40) node[circ, scale=1.35]{} node[left=8pt, font=\large\bfseries]{A};
+  \draw[ucbblue] (45.00,14.40) node[circ, scale=1.35]{} node[right=8pt, font=\large\bfseries]{B};
+  \draw[slateink, very thick] (38.30,14.40) to[R, l={\scriptsize\shortstack{RL = 100$\Omega$ $\ge$5W\\(carga inicial F3/G4)}}, resistors/scale=0.85] (45.00,14.40);
+  \node[below=10pt, align=center, font=\tiny\bfseries, text=alertred] at (41.65,14.20)
+    {Motor NO exigido en base (100 pts); solo en ampliación voluntaria con permiso adicional};
+
+\end{circuitikz}%
+}
+\end{document}

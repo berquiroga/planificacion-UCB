@@ -1,0 +1,86 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[a4paper, margin=1.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage{tgcursor}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage[table]{xcolor}
+\usepackage{booktabs, tabularx}
+\usepackage{tcolorbox}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{alertred}{RGB}{185, 28, 28}
+\definecolor{lblue}{RGB}{239, 246, 255}
+\definecolor{lred}{RGB}{254, 242, 242}
+
+\begin{document}
+\begin{tcolorbox}[colback=ucbblue, colframe=ucbblue, arc=3pt]
+  {\color{white}\large\bfseries IMT-221 CIRCUITOS ELECTRÓNICOS III — RÚBRICA Y ACTAS E4 (REVISIÓN R7)}\\[2pt]
+  {\color{lblue}\footnotesize UCB ``San Pablo'' — Sede Tarija \quad$\mid$\quad 8 diciembre 2026 \quad$\mid$\quad Base 100 pts + Bonificación control lazo cerrado hasta +10 (tope 100)}
+\end{tcolorbox}
+
+\section*{1. Rúbrica base (100 puntos — sin exigir PWM, motor ni compuertas adicionales)}
+\renewcommand{\arraystretch}{1.25}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}l X r@{}}
+\toprule
+\textbf{Criterio} & \textbf{Desglose verificable} & \textbf{Máx.} \\
+\midrule
+Ingeniería, nodos y BOM & Esquema completo y coherencia de nodos (6); BOM real y pinouts (5); cálculos y fuente/carga identificadas (4) & 15 \\
+Drivers y aislamiento & Dos P y dos N (2 pts c/u = 8); cuatro PC817 y acondicionamiento (1 pt/canal = 4); niveles $V_{\mathrm{GS}}$/ISO y retardos sustentados (8) & 20 \\
+Seguridad y estados & Tabla y explicación shoot-through (6); continuidad, separación de masas y polaridades (6); selección física de diagonal y OFF (7); procedimiento, protección y evidencias F0--F3 (6) & 25 \\
+Simulaciones & Archivos reproducibles y modelos declarados (5); driver y diagonal con niveles/transitorios (6); interpretación y límites (4) & 15 \\
+Montaje y demostración & Montaje completo e inspección (6); reposo y parada (4); diagonal A físicamente demostrada (4); diagonal B físicamente demostrada (4); medición $V_{AB}$/$I$ y coherencia (2) & 20 \\
+Informe y defensa individual & Informe IEEE $\le 4$ páginas y trazabilidad (2); respuestas individuales (3) & 5 \\
+\midrule
+\textbf{Total base} & \textit{Niveles por subcriterio: 100\% completo/trazable; 75\% fallas menores; 50\% parcial; 25\% incipiente; 0\% ausente/incorrecto.} & \textbf{100} \\
+\bottomrule
+\end{tabularx}
+
+\section*{2. Acta por grupo (F0--F3, puerta G4 y demostración P1--P7)}
+\noindent Grupo: \underline{\hspace{2.0cm}} \quad Integrantes: \underline{\hspace{6.2cm}} \quad Fecha: \underline{\hspace{2.2cm}}\\[4pt]
+Fuente: \underline{\hspace{3.6cm}} \quad Carga: \underline{\hspace{3.6cm}} \quad Revisión: \underline{\hspace{2.0cm}}\\[6pt]
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{@{}l X c@{}}
+\toprule
+\textbf{Prueba} & \textbf{Evidencia / medición} & \textbf{Estado} \\
+\midrule
+F0 continuidad, polaridades, aislamiento & & OK / OBS / PEND \\
+F1 lógica, PC817, pérdida de mando, carga salida & & OK / OBS / PEND \\
+F2 cuatro $V_{\mathrm{GS}}$ y transitorios & & OK / OBS / PEND \\
+F3 fuente limitada, carga resistiva, ambas diagonales, inactivos & & OK / OBS / PEND \\
+\textbf{G4 docente} & Firma: \underline{\hspace{3.0cm}} Fecha: \underline{\hspace{1.8cm}} Modo/carga: \underline{\hspace{2.6cm}} & \textbf{AUT / NO AUT} \\
+P1 reposo OFF & & OK / OBS / BLOQ \\
+P2 diagonal A & & OK / OBS / BLOQ \\
+P3 parada & & OK / OBS / BLOQ \\
+P4 reconfiguración desenergizada & & OK / OBS / BLOQ \\
+P5 diagonal B & & OK / OBS / BLOQ \\
+P6 parada final y mediciones $V_{AB}$/$I$ & & OK / OBS / BLOQ \\
+P7 defensa individual & & OK / OBS / PEND \\
+\bottomrule
+\end{tabularx}\\[4pt]
+\noindent Nota base: \underline{\hspace{1.6cm}} / 100. \quad Observaciones: \underline{\hspace{10.8cm}}
+
+\section*{3. Bonificación por control en lazo cerrado (opcional, hasta +10, tope 100)}
+\noindent Solo si MVP base completado, G4 vigente y permiso docente adicional firmado. PWM manual o simulación exclusiva no otorgan bonificación. Nota final $= \min(100,\ \text{nota base} + \text{bonificación})$.\\[4pt]
+\noindent Permiso docente: \underline{\hspace{2.5cm}} Fecha: \underline{\hspace{1.8cm}} Motor: \underline{\hspace{2.4cm}} Fuente/prot.: \underline{\hspace{2.4cm}} Diagonal: \underline{\hspace{1.0cm}} Límites $I$/duty: \underline{\hspace{1.8cm}}\\[5pt]
+\begin{tabularx}{\textwidth}{@{}l X r@{}}
+\toprule
+\textbf{Criterio} & \textbf{Evidencia verificable / observaciones} & \textbf{Puntos} \\
+\midrule
+Generación PWM & Frecuencia y ciclo de trabajo medidos, variación verificable & \underline{\hspace{0.8cm}} / 1 \\
+Instrumentación & Sensor identificado, calibración y medición reproducible de velocidad & \underline{\hspace{0.8cm}} / 2 \\
+Controlador y seguridad & Error y ajuste automático PWM; saturación, parada y pérdida de sensor & \underline{\hspace{0.8cm}} / 3 \\
+Dos referencias & Al menos dos referencias autorizadas, error estacionario cuantificado & \underline{\hspace{0.8cm}} / 2 \\
+Perturbación & Respuesta ante variación pequeña de carga autorizada dentro de límites & \underline{\hspace{0.8cm}} / 1 \\
+Análisis y defensa & Algoritmo, comparación con lazo abierto y limitaciones & \underline{\hspace{0.8cm}} / 1 \\
+\midrule
+\textbf{Total adicional} & & \underline{\hspace{0.8cm}} / 10 \\
+\bottomrule
+\end{tabularx}\\[6pt]
+\noindent Nota base: \underline{\hspace{1.5cm}} / 100 \qquad Bonificación: \underline{\hspace{1.5cm}} / 10 \qquad \textbf{Nota final (tope 100):} \underline{\hspace{1.5cm}} / 100.
+
+\end{document}

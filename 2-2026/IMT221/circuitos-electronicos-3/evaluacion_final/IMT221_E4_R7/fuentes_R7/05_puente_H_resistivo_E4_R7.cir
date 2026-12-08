@@ -1,0 +1,735 @@
+* ============================================================
+* IMT221 - E4 - PUENTE H
+* 05_puente_H_resistivo_E4.cir
+* REVISION R7 - verificacion temporal del paso 3
+*
+* Integracion:
+* - Logica funcional validada en banco 04
+* - 2 drivers P discretos
+* - 2 drivers N discretos
+* - 2 IRF4905
+* - 2 IRLZ44N
+* - Carga resistiva bidireccional
+*
+* R7: verificacion del candidato R6 a 12 ohm
+* - RGDN fijo en 100 ohm
+* - RGUP fijo: 1000 ohm
+* - RGP fijo: 22 ohm
+* - Conserva monitores de corriente QL
+*
+* Banco de simulacion.
+* No constituye autorizacion de energizacion fisica.
+* ============================================================
+
+* ------------------------------------------------------------
+* 1. MODELOS
+* ------------------------------------------------------------
+
+.lib standard.bjt
+.include irlz44n.spi
+.include irf4905.spi
+
+* ------------------------------------------------------------
+* 2. PARAMETROS GENERALES
+* ------------------------------------------------------------
+
+.param VBUS=12
+.param VLOGIC=5
+.param VTH=2.5
+
+.param FREQ=500
+.param PERIOD=1/FREQ
+.param DUTY=0.5
+
+.param TRISE=1u
+.param TFALL=1u
+.param PW=DUTY*PERIOD-(TRISE+TFALL)/2
+
+.param TBLANK=200u
+.param CTIMER=1n
+.param RCH=TBLANK/(CTIMER*ln(2))
+.param RDIS=100
+
+.param ROUT=100
+
+.param RSUP=0.1
+
+* Umbral diagnostico de tension de compuerta
+.param VGDIAG=2
+
+* Funcion de conversion a estado logico
+.func L(x) {if(x>VTH,1,0)}
+
+.param RGDNVAL=100
+
+* ------------------------------------------------------------
+* 3. ALIMENTACIONES
+* ------------------------------------------------------------
+
+V5B V5B 0 {VLOGIC}
+
+Vbus VSUP 0 {VBUS}
+RSOURCE VSUP V12 {RSUP}
+
+CBULK V12 0 10u
+CDEC12 V12 0 100n
+
+* ------------------------------------------------------------
+* 4. SENALES DE CONTROL
+* ------------------------------------------------------------
+
+* Habilitacion manual
+
+VARM ARM 0 PWL(
++ 0 0
++ 0.5m 0
++ 0.501m 5
++ 11.3m 5
++ 11.301m 0
++ 14m 0)
+
+* Power-on reset funcional
+
+VPOR POR_OK 0 PWL(
++ 0 0
++ 1m 0
++ 1.001m 5
++ 14m 5)
+
+* Comando RUN
+
+VRUN RUN_ISO 0 PWL(
++ 0 0
++ 1.5m 0
++ 1.501m 5
++ 7.3m 5
++ 7.301m 0
++ 8m 0
++ 8.001m 5
++ 14m 5)
+
+* Estado del controlador
+
+VCTRL CTRL_OK_ISO 0 PWL(
++ 0 0
++ 1.2m 0
++ 1.201m 5
++ 9.3m 5
++ 9.301m 0
++ 10m 0
++ 10.001m 5
++ 14m 5)
+
+* Seleccion de direccion
+
+VDIR DIR_ISO 0 PWL(
++ 0 5
++ 4.3m 5
++ 4.301m 0
++ 6.3m 0
++ 6.301m 5
++ 14m 5)
+
+* PWM de 500 Hz
+
+VPWM PWM_ISO 0 PULSE(
++ 0 {VLOGIC}
++ 2m {TRISE} {TFALL}
++ {PW} {PERIOD})
+
+* Blanking externo durante primera inversion
+
+VBLANK BLANK_N 0 PWL(
++ 0 5
++ 4.25m 5
++ 4.251m 0
++ 4.5m 0
++ 4.501m 5
++ 14m 5)
+
+* ------------------------------------------------------------
+* 5. LOGICA DE HABILITACION
+* ------------------------------------------------------------
+
+BEREQ E_REQ 0 V={
++ VLOGIC*L(V(ARM))
++ *L(V(RUN_ISO))
++ *L(V(CTRL_OK_ISO))
++ *L(V(POR_OK))
++ *L(V(BLANK_N))}
+
+BREQA REQ_A 0 V={
++ VLOGIC*L(V(E_REQ))*L(V(DIR_ISO))}
+
+BREQB REQ_B 0 V={
++ VLOGIC*L(V(E_REQ))*(1-L(V(DIR_ISO)))}
+
+* ------------------------------------------------------------
+* 6. TEMPORIZADORES DE INTERBLOQUEO
+* ------------------------------------------------------------
+
+* Temporizador A
+
+BTIMA 0 TIMER_A I={
++ (V(REQ_A)-V(TIMER_A))
++ /if(V(REQ_A)>VTH,RCH,RDIS)}
+
+CTIMA TIMER_A 0 {CTIMER}
+RREF_A TIMER_A 0 1G
+
+* Temporizador B
+
+BTIMB 0 TIMER_B I={
++ (V(REQ_B)-V(TIMER_B))
++ /if(V(REQ_B)>VTH,RCH,RDIS)}
+
+CTIMB TIMER_B 0 {CTIMER}
+RREF_B TIMER_B 0 1G
+
+* ------------------------------------------------------------
+* 7. VALIDACION DE DIRECCION
+* ------------------------------------------------------------
+
+BQUALA QUAL_A 0 V={
++ VLOGIC*L(V(REQ_A))*L(V(TIMER_A))}
+
+BQUALB QUAL_B 0 V={
++ VLOGIC*L(V(REQ_B))*L(V(TIMER_B))}
+
+BSAFEA SAFE_A 0 V={
++ VLOGIC*L(V(QUAL_A))*(1-L(V(QUAL_B)))}
+
+BSAFEB SAFE_B 0 V={
++ VLOGIC*L(V(QUAL_B))*(1-L(V(QUAL_A)))}
+
+BESAFE E_SAFE 0 V={
++ VLOGIC*max(L(V(SAFE_A)),L(V(SAFE_B)))}
+
+* ------------------------------------------------------------
+* 8. GENERACION DE COMANDOS
+* ------------------------------------------------------------
+
+* Sentido A:
+* PH_A permanece activo.
+* NL_B recibe PWM.
+*
+* Sentido B:
+* PH_B permanece activo.
+* NL_A recibe PWM.
+*
+* Todos los comandos son activos en alto.
+
+BPH_A CMD_PH_A 0 V={V(SAFE_A)}
+BPH_B CMD_PH_B 0 V={V(SAFE_B)}
+
+BNL_A CMD_NL_A 0 V={
++ VLOGIC*L(V(SAFE_B))*L(V(PWM_ISO))}
+
+BNL_B CMD_NL_B 0 V={
++ VLOGIC*L(V(SAFE_A))*L(V(PWM_ISO))}
+
+* Impedancia equivalente de las salidas logicas
+
+ROUT_PA CMD_PH_A IN_P_A {ROUT}
+ROUT_PB CMD_PH_B IN_P_B {ROUT}
+ROUT_NA CMD_NL_A IN_N_A {ROUT}
+ROUT_NB CMD_NL_B IN_N_B {ROUT}
+
+
+* ------------------------------------------------------------
+* 9. SUBCIRCUITO DRIVER P - REVISION R6
+* Driver complementario con apagado activo
+* ------------------------------------------------------------
+
+.subckt DRIVER_P IN G VDD GND
+
+* Entrada y desplazamiento de nivel
+
+RBP IN BP 2.2k
+RPD_BP BP GND 10k
+
+QP CP BP GND 2N3904
+
+RPU_CP VDD CP 1k
+
+* Etapa complementaria de salida
+
+QUP VDD CP OUT 2N3904
+QDN GND CP OUT 2N3906
+
+* Resistencia de compuerta
+
+RGP OUT G {RGPVAL}
+
+* Apagado pasivo complementario
+
+RSP VDD G 2.2k
+
+.ends DRIVER_P
+
+
+* ------------------------------------------------------------
+* 10. SUBCIRCUITO DRIVER N - REVISION R6
+* ------------------------------------------------------------
+
+.subckt DRIVER_N IN G VDD GND MON_QL
+
+* Etapa de activacion
+
+RIN1 IN B1 2.2k
+RPD1 B1 GND 10k
+
+Q1 C1 B1 GND 2N3904
+
+RBH C1 BH 2.2k
+RPUH VDD BH 10k
+
+QH CH BH VDD 2N3906
+
+RGUP CH G {RGUPVAL}
+
+* Etapa de descarga activa
+
+RIN2 IN B2 2.2k
+RPD2 B2 GND 10k
+
+Q2 LCTL B2 GND 2N3904
+
+RPU2 VDD LCTL 1k
+RBL LCTL BL 1k
+
+VQL CL CLQ 0
+QL CLQ BL GND 2N3904
+
+BMON_QL MON_QL GND V={I(VQL)}
+
+* Resistencia de descarga fija: 100 ohm (R6)
+
+RGDN G CL {RGDNVAL}
+
+* Apagado pasivo complementario
+
+RPDG G GND 100k
+
+.ends DRIVER_N
+
+
+* ------------------------------------------------------------
+* 11. INSTANCIAS DE LOS CUATRO DRIVERS
+* ------------------------------------------------------------
+
+XDRV_PA IN_P_A G_PH_A V12 0 DRIVER_P
+XDRV_PB IN_P_B G_PH_B V12 0 DRIVER_P
+
+XDRV_NA IN_N_A G_NL_A V12 0 IQL_A DRIVER_N
+XDRV_NB IN_N_B G_NL_B V12 0 IQL_B DRIVER_N
+
+* ------------------------------------------------------------
+* 12. PUENTE H - RAMA A
+* ------------------------------------------------------------
+
+* Orden de terminales del modelo: D G S
+
+XPH_A D_PH_A G_PH_A V12 irf4905
+
+* Sensor de corriente high-side A
+
+VIPH_A D_PH_A A 0
+
+* Sensor de corriente low-side A
+
+VINL_A A D_NL_A 0
+
+XNL_A D_NL_A G_NL_A 0 irlz44n
+
+* ------------------------------------------------------------
+* 13. PUENTE H - RAMA B
+* ------------------------------------------------------------
+
+XPH_B D_PH_B G_PH_B V12 irf4905
+
+VIPH_B D_PH_B B 0
+
+VINL_B B D_NL_B 0
+
+XNL_B D_NL_B G_NL_B 0 irlz44n
+
+* ------------------------------------------------------------
+* 14. CARGA RESISTIVA
+* ------------------------------------------------------------
+
+RL A B {RLOAD}
+
+* Referencias numericas de los nodos de salida
+* Introducidas en revision R2
+
+RREF_OUT_A A 0 10Meg
+RREF_OUT_B B 0 10Meg
+
+* ------------------------------------------------------------
+* 15. MONITORES
+* ------------------------------------------------------------
+
+* Tension diferencial sobre la carga
+
+BVLOAD VLOAD 0 V={V(A,B)}
+
+* Corriente de carga
+* Positiva: A hacia B
+
+BILOAD ILOAD_MON 0 V={I(RL)}
+
+* Corriente suministrada por la fuente
+
+BIBUS IBUS_MON 0 V={-I(Vbus)}
+
+* Magnitud VSG de los MOSFET P
+
+BVSG_PA VSG_PA 0 V={V(V12,G_PH_A)}
+BVSG_PB VSG_PB 0 V={V(V12,G_PH_B)}
+
+* ------------------------------------------------------------
+* 16. MONITORES DE CONDUCCION SIMULTANEA
+* ------------------------------------------------------------
+
+* Estos monitores son indicadores diagnosticos.
+* No constituyen una proteccion fisica.
+* El umbral de 2 V no define por si solo conduccion plena.
+
+BGOV_A GOVERLAP_A 0 V={
++ VLOGIC
++ *if(V(VSG_PA)>VGDIAG,1,0)
++ *if(V(G_NL_A)>VGDIAG,1,0)}
+
+BGOV_B GOVERLAP_B 0 V={
++ VLOGIC
++ *if(V(VSG_PB)>VGDIAG,1,0)
++ *if(V(G_NL_B)>VGDIAG,1,0)}
+
+* Corriente simultanea positiva en los dos MOSFET
+* de una misma rama.
+* Puede incluir componentes capacitivas.
+
+BIX_A IOVERLAP_A 0 V={
++ min(max(I(VIPH_A),0),max(I(VINL_A),0))}
+
+BIX_B IOVERLAP_B 0 V={
++ min(max(I(VIPH_B),0),max(I(VINL_B),0))}
+
+* ------------------------------------------------------------
+* 17. VERIFICACION DEL ESTADO INICIAL
+* ------------------------------------------------------------
+
+.meas tran INIT_VSG_PA MAX V(VSG_PA)
++ FROM 0.5m TO 1.4m
+
+.meas tran INIT_VSG_PB MAX V(VSG_PB)
++ FROM 0.5m TO 1.4m
+
+.meas tran INIT_VGS_NA MAX V(G_NL_A)
++ FROM 0.5m TO 1.4m
+
+.meas tran INIT_VGS_NB MAX V(G_NL_B)
++ FROM 0.5m TO 1.4m
+
+.meas tran INIT_ILOAD MAX abs(I(RL))
++ FROM 0.5m TO 1.4m
+
+* ------------------------------------------------------------
+* 18. FUNCIONAMIENTO EN SENTIDO A
+* ------------------------------------------------------------
+
+.meas tran A_VLOAD AVG V(A,B)
++ FROM 2.2m TO 2.8m
+
+.meas tran A_ILOAD AVG I(RL)
++ FROM 2.2m TO 2.8m
+
+.meas tran A_VSG_PA MIN V(VSG_PA)
++ FROM 2.2m TO 2.8m
+
+.meas tran A_VGS_NB MIN V(G_NL_B)
++ FROM 2.2m TO 2.8m
+
+.meas tran A_VSG_PB MAX V(VSG_PB)
++ FROM 2.2m TO 2.8m
+
+.meas tran A_VGS_NA MAX V(G_NL_A)
++ FROM 2.2m TO 2.8m
+
+.meas tran A_PWM_OFF MAX abs(I(RL))
++ FROM 3.2m TO 3.8m
+
+* ------------------------------------------------------------
+* 19. PRIMERA INVERSION DE GIRO
+* ------------------------------------------------------------
+
+.meas tran REV1_ILOAD_MAX MAX abs(I(RL))
++ FROM 4.4m TO 4.69m
+
+.meas tran REV1_IBUS_PEAK MAX -I(Vbus)
++ FROM 4.2m TO 4.9m
+
+.meas tran REV1_IOVERLAP_A MAX V(IOVERLAP_A)
++ FROM 4.2m TO 4.9m
+
+.meas tran REV1_IOVERLAP_B MAX V(IOVERLAP_B)
++ FROM 4.2m TO 4.9m
+
+* ------------------------------------------------------------
+* 20. FUNCIONAMIENTO EN SENTIDO B
+* ------------------------------------------------------------
+
+.meas tran B_VLOAD AVG V(A,B)
++ FROM 4.8m TO 4.9m
+
+.meas tran B_ILOAD AVG I(RL)
++ FROM 4.8m TO 4.9m
+
+.meas tran B_VSG_PB MIN V(VSG_PB)
++ FROM 4.8m TO 4.9m
+
+.meas tran B_VGS_NA MIN V(G_NL_A)
++ FROM 4.8m TO 4.9m
+
+.meas tran B_VSG_PA MAX V(VSG_PA)
++ FROM 4.8m TO 4.9m
+
+.meas tran B_VGS_NB MAX V(G_NL_B)
++ FROM 4.8m TO 4.9m
+
+.meas tran B_PWM_OFF MAX abs(I(RL))
++ FROM 5.2m TO 5.8m
+
+* ------------------------------------------------------------
+* 21. SEGUNDA INVERSION DE GIRO
+* ------------------------------------------------------------
+
+.meas tran REV2_ILOAD_MAX MAX abs(I(RL))
++ FROM 6.4m TO 6.49m
+
+.meas tran REV2_IBUS_PEAK MAX -I(Vbus)
++ FROM 6.2m TO 6.8m
+
+.meas tran REV2_IOVERLAP_A MAX V(IOVERLAP_A)
++ FROM 6.2m TO 6.8m
+
+.meas tran REV2_IOVERLAP_B MAX V(IOVERLAP_B)
++ FROM 6.2m TO 6.8m
+
+* ------------------------------------------------------------
+* 22. TIEMPOS DE INTERBLOQUEO EN COMPUERTAS
+* ------------------------------------------------------------
+
+* Primera inversion:
+* MOSFET P de rama A apagado -> MOSFET N de rama A activo
+
+.meas tran GAP_GATE_A
++ TRIG V(VSG_PA) VAL=0.5 FALL=1 TD=4.2m
++ TARG V(G_NL_A) VAL=2 RISE=1 TD=4.2m
+
+* Segunda inversion:
+* MOSFET P de rama B apagado -> MOSFET N de rama B activo
+
+.meas tran GAP_GATE_B
++ TRIG V(VSG_PB) VAL=0.5 FALL=1 TD=6.2m
++ TARG V(G_NL_B) VAL=2 RISE=1 TD=6.2m
+
+* Segunda inversion:
+* MOSFET N de rama A apagado -> MOSFET P de rama A activo
+
+.meas tran GAP_NP_A
++ TRIG V(G_NL_A) VAL=0.5 FALL=1 TD=6.2m
++ TARG V(VSG_PA) VAL=2 RISE=1 TD=6.2m
+
+* Nota:
+* En la primera inversion NL_B ya se encuentra apagado
+* por PWM antes de comenzar el blanking.
+* Su intervalo puede verificarse mediante las formas de onda.
+
+* ------------------------------------------------------------
+* 23. RESPUESTA ANTE DESHABILITACION
+* ------------------------------------------------------------
+
+.meas tran RUN_STOP_I MAX abs(I(RL))
++ FROM 7.45m TO 7.95m
+
+.meas tran CTRL_STOP_I MAX abs(I(RL))
++ FROM 9.45m TO 9.95m
+
+.meas tran ARM_STOP_I MAX abs(I(RL))
++ FROM 11.45m TO 13.9m
+
+* ------------------------------------------------------------
+* 24. ESTADO FINAL
+* ------------------------------------------------------------
+
+.meas tran FINAL_VSG_PA MAX V(VSG_PA)
++ FROM 13m TO 14m
+
+.meas tran FINAL_VSG_PB MAX V(VSG_PB)
++ FROM 13m TO 14m
+
+.meas tran FINAL_VGS_NA MAX V(G_NL_A)
++ FROM 13m TO 14m
+
+.meas tran FINAL_VGS_NB MAX V(G_NL_B)
++ FROM 13m TO 14m
+
+.meas tran FINAL_ILOAD MAX abs(I(RL))
++ FROM 13m TO 14m
+
+* ------------------------------------------------------------
+* 25. CORRIENTES Y TENSIONES EXTREMAS
+* ------------------------------------------------------------
+
+.meas tran IBUS_PEAK MAX -I(Vbus)
+
+.meas tran IBUS_REVERSE MAX I(Vbus)
+
+.meas tran ILOAD_PEAK MAX abs(I(RL))
+
+.meas tran VLOAD_MAX MAX V(A,B)
+.meas tran VLOAD_MIN MIN V(A,B)
+
+.meas tran VBUS_MIN MIN V(V12)
+.meas tran VBUS_MAX MAX V(V12)
+
+.meas tran VSG_PA_MAX MAX V(VSG_PA)
+.meas tran VSG_PB_MAX MAX V(VSG_PB)
+
+.meas tran VGS_NA_MAX MAX V(G_NL_A)
+.meas tran VGS_NB_MAX MAX V(G_NL_B)
+
+* ------------------------------------------------------------
+* 26. VERIFICACION DE SOLAPAMIENTO
+* ------------------------------------------------------------
+
+.meas tran GOVERLAP_A_MAX MAX V(GOVERLAP_A)
+.meas tran GOVERLAP_B_MAX MAX V(GOVERLAP_B)
+
+.meas tran IOVERLAP_A_MAX MAX V(IOVERLAP_A)
+.meas tran IOVERLAP_B_MAX MAX V(IOVERLAP_B)
+
+* ------------------------------------------------------------
+* 27. CARGA SOBRE LAS SALIDAS LOGICAS
+* ------------------------------------------------------------
+
+.meas tran ILOGIC_PA_MAX MAX abs(I(ROUT_PA))
+.meas tran ILOGIC_PB_MAX MAX abs(I(ROUT_PB))
+.meas tran ILOGIC_NA_MAX MAX abs(I(ROUT_NA))
+.meas tran ILOGIC_NB_MAX MAX abs(I(ROUT_NB))
+
+.meas tran VINPUT_PA_MIN MIN V(IN_P_A)
++ FROM 2.2m TO 2.8m
+
+.meas tran VINPUT_NB_MIN MIN V(IN_N_B)
++ FROM 2.2m TO 2.8m
+
+* ------------------------------------------------------------
+* 28. POTENCIA SOBRE LA CARGA
+* ------------------------------------------------------------
+
+.meas tran PLOAD_A AVG (V(A,B)*I(RL))
++ FROM 2.2m TO 2.8m
+
+.meas tran PLOAD_B AVG (V(A,B)*I(RL))
++ FROM 4.8m TO 4.9m
+
+.meas tran PLOAD_AVG AVG (V(A,B)*I(RL))
++ FROM 0 TO 14m
+
+* ------------------------------------------------------------
+* 29. DIAGNOSTICO ADICIONAL - REVISION R4
+* ------------------------------------------------------------
+
+* Excursion de compuerta N con comando P activo
+* y comando N inactivo
+
+BPAR_NA PAR_NA 0 V={
++ V(G_NL_A)
++ *L(V(CMD_PH_A))
++ *(1-L(V(CMD_NL_A)))}
+
+BPAR_NB PAR_NB 0 V={
++ V(G_NL_B)
++ *L(V(CMD_PH_B))
++ *(1-L(V(CMD_NL_B)))}
+
+* Excursion de compuerta P con comando N activo
+* y comando P inactivo
+
+BPAR_PA PAR_PA 0 V={
++ V(VSG_PA)
++ *L(V(CMD_NL_A))
++ *(1-L(V(CMD_PH_A)))}
+
+BPAR_PB PAR_PB 0 V={
++ V(VSG_PB)
++ *L(V(CMD_NL_B))
++ *(1-L(V(CMD_PH_B)))}
+
+.meas tran N_FALSE_A MAX V(PAR_NA)
+.meas tran N_FALSE_B MAX V(PAR_NB)
+
+.meas tran P_FALSE_A MAX V(PAR_PA)
+.meas tran P_FALSE_B MAX V(PAR_PB)
+
+* Duracion acumulada del solapamiento de compuertas
+
+.meas tran GOV_INT_A INTEG V(GOVERLAP_A)
++ FROM 0 TO 14m
+
+.meas tran GOV_INT_B INTEG V(GOVERLAP_B)
++ FROM 0 TO 14m
+
+.meas tran GOV_TIME_A PARAM GOV_INT_A/VLOGIC
+.meas tran GOV_TIME_B PARAM GOV_INT_B/VLOGIC
+
+* Carga electrica asociada al solapamiento
+* Incluye contribuciones capacitivas
+
+.meas tran QOVERLAP_A INTEG V(IOVERLAP_A)
++ FROM 0 TO 14m
+
+.meas tran QOVERLAP_B INTEG V(IOVERLAP_B)
++ FROM 0 TO 14m
+
+* Corriente maxima de colector de QL
+.meas tran IQL_A_PEAK MAX abs(V(IQL_A))
+.meas tran IQL_B_PEAK MAX abs(V(IQL_B))
+
+* Corriente eficaz de colector
+.meas tran IQL_A_RMS RMS V(IQL_A)
+.meas tran IQL_B_RMS RMS V(IQL_B)
+
+* Corriente absoluta promedio
+.meas tran IQL_A_AVG AVG abs(V(IQL_A))
+.meas tran IQL_B_AVG AVG abs(V(IQL_B))
+
+* ------------------------------------------------------------
+* 30. BARRIDO PARAMETRICO
+* ------------------------------------------------------------
+
+.param RLOAD=12
+.param RGUPVAL=1000
+.param RGPVAL=22
+
+
+
+
+* ------------------------------------------------------------
+* 31. CONFIGURACION NUMERICA
+* ------------------------------------------------------------
+
+.temp 25
+
+.options method=gear solver=alt
+.options reltol=0.001 abstol=1n vntol=10u
+.options itl4=100
+
+.options plotwinsize=0
+
+.tran 0 14m 0 50n
+
+.end

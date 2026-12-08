@@ -1,0 +1,34 @@
+﻿valor,cantidad,referencias
+100,2,RGDN_A; RGDN_B
+100 ohm >=5W carga inicial,1,RL
+100k,2,RPDG_N_A; RPDG_N_B
+100n,5,COUT5; CDEC12_A; CDEC12_B; CDEC_U1; CDEC_U2
+10k,16,ROP_PH_A; RB0_PH_A; ROP_NL_A; RB0_NL_A; ROP_PH_B; RB0_PH_B; ROP_NL_B; RB0_NL_B; RPD1_A; RPUH_A; RPD2_A; RPD_BP_A; RPD1_B; RPUH_B; RPD2_B; RPD_BP_B
+10k 0.25W,1,RDIS_BUS
+10u >=10V,1,C5B
+1N4148,4,DREV_PH_A; DREV_NL_A; DREV_PH_B; DREV_NL_B
+1k,8,RPU0_PH_A; RPU0_NL_A; RPU0_PH_B; RPU0_NL_B; RGUP_A; RBL_A; RGUP_B; RBL_B
+1k 0.5W,4,RPU2_A; RPU2_B; RPU_CP_A; RPU_CP_B
+2.2k,10,RIN1_A; RBH_A; RIN2_A; RBP_A; RSP_A; RIN1_B; RBH_B; RIN2_B; RBP_B; RSP_B
+22,2,RGP_A; RGP_B
+2N3904,14,Q0_PH_A; Q0_NL_A; Q0_PH_B; Q0_NL_B; Q1_A; Q2_A; QL_A; QP_A; Q1_B; Q2_B; QL_B; QP_B; QUP_A; QUP_B
+2N3906,4,QH_A; QH_B; QDN_A; QDN_B
+330n,1,CIN5
+470u >=25V candidato,1,CBULK
+47k,8,RPD_TEST_PH_A; RPD_TEST_NL_A; RPD_TEST_PH_B; RPD_TEST_NL_B; RPD_IN_PH_A; RPD_IN_NL_A; RPD_IN_PH_B; RPD_IN_NL_B
+560 ohm (5V); 330 ohm solo 3.3V opcional,4,RLED_PH_A; RLED_NL_A; RLED_PH_B; RLED_NL_B
+74HC14,2,U1; U2
+7805,1,UREG
+IRF4905,2,PH_A; PH_B
+IRLZ44N,2,NL_A; NL_B
+PC817,4,UOP_PH_A; UOP_NL_A; UOP_PH_B; UOP_NL_B
+SPST normalmente abierto,2,S_TEST_H; S_TEST_L
+SS34,4,DFAH; DFBH; DFAL; DFBL
+entrada fuente DC limitada,1,J12
+fuente aislada 5V limitada,1,J_TEST
+fusible DC dimensionar por carga y cable,1,F1
+interruptor DC adecuado,1,S_PWR
+jumper removible,4,J_PH_A; J_NL_A; J_PH_B; J_NL_B
+terminal de entrada seleccionable,4,JT_PH_A; JT_NL_A; JT_PH_B; JT_NL_B
+terminal salida mando alto,1,JT_H
+terminal salida mando bajo,1,JT_L

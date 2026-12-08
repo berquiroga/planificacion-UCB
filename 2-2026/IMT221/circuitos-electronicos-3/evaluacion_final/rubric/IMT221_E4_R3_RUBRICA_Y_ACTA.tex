@@ -1,0 +1,153 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage{tgcursor}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.55cm, top=1.75cm, bottom=1.65cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{alertred}{RGB}{170, 25, 25}
+\definecolor{okgreen}{RGB}{22, 101, 52}
+
+\newcommand{\chk}{$\square$}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{15pt}
+\lhead{\textbf{UCB ``San Pablo'' — Sede Tarija} $\mid$ IMT-221 Circuitos Electrónicos III}
+\chead{}
+\rhead{E4 — Rúbrica y Acta de Pruebas}
+\lfoot{Edición 03/12/2026 $\mid$ G4 es puerta de seguridad, no puntaje}
+\rfoot{Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{IMT-221 (CIRCUITOS ELECTRÓNICOS III) — E4: RÚBRICA Y ACTA DE PRUEBAS}]
+  \centering
+  \textbf{Universidad Católica Boliviana ``San Pablo'' — Sede Tarija $\cdot$ 3 de diciembre de 2026}\\[2pt]
+  \footnotesize Acompaña la guía de construcción progresiva E4 $\mid$ Escala base: 100 puntos (bonificación P evaluable aparte, tope institucional 100/100).
+\end{tcolorbox}
+
+\section*{1. Rúbrica base (/100 puntos)}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l r X r}
+  \toprule
+  \textbf{Criterio} & \textbf{Máx.} & \textbf{Evidencia esperada} & \textbf{Obtenido} \\
+  \midrule
+  Ingeniería, nodos y BOM & 15 & 4 MOSFET, E2 reutilizado, BOM real, fuente/motor identificados & \underline{\hspace{1.2cm}} \\
+  Drivers y aislamiento & 20 & 2 \textit{low-side}, 2 \textit{high-side}, \texttt{PC817} $\times 4$; niveles y retardos sustentados & \underline{\hspace{1.2cm}} \\
+  Seguridad e interbloqueo & 25 & ARM/ENABLE, estados OFF, ausencia de mando cruzado, inspección y G4 & \underline{\hspace{1.2cm}} \\
+  Simulaciones & 15 & Archivos LTspice reproducibles; estados y transitorios, modelos declarados & \underline{\hspace{1.2cm}} \\
+  Montaje y demostración & 20 & Giro directo/inverso, parada, 2 PWM por sentido \textbf{solo con G4} & \underline{\hspace{1.2cm}} \\
+  Informe y defensa individual & 5 & IEEE $\le 4$ páginas, trazabilidad y respuestas técnicas & \underline{\hspace{1.2cm}} \\
+  \midrule
+  \textbf{Total MVP} & \textbf{100} & \textit{(Bonificación P se mantiene fuera de este subtotal)} & \underline{\hspace{1.2cm}} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tcolorbox}[colback=alertred!6!white, colframe=alertred, boxrule=0.6pt]
+  \footnotesize
+  \textbf{Regla de habilitación (puerta de seguridad G4 $\ne$ nota):} sin \textbf{G4 firmado} se prohíbe toda prueba E4 energizada; no se conceden puntos de demostración física por capturas \texttt{SIM}. F1--F3 requieren procedimiento liberado y supervisión docente. Los puntos documentales/técnicos se califican por separado; registrar pruebas bloqueadas de manera transparente.
+\end{tcolorbox}
+
+\section*{2. Acta de inspección y pruebas por grupo}
+
+\textbf{Grupo:} \underline{\hspace{2.2cm}} \quad \textbf{Motor exacto:} \underline{\hspace{3.6cm}} \quad \textbf{Placa:} \underline{\hspace{2.8cm}}\\[4pt]
+\textbf{Integrantes:} \hrulefill
+
+\vspace{3pt}
+\footnotesize
+\renewcommand{\arraystretch}{1.48}
+\begin{longtable}{|p{5.5cm}|p{6.5cm}|p{4.3cm}|}
+  \hline
+  \textbf{Prueba / Puerta} & \textbf{Resultado / Evidencia (registro manual)} & \textbf{Estado} \\
+  \hline
+  \endfirsthead
+  \hline
+  \textbf{Prueba / Puerta} & \textbf{Resultado / Evidencia (registro manual)} & \textbf{Estado} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \textbf{F0:} \textit{pinout}, continuidad, aislamiento con energías desconectadas & & \chk\,OK \;\chk\,OBS \;\chk\,PEND \\
+  \hline
+  \textbf{F1:} lógica/\texttt{PC817} y apagado en \textit{reset}/pérdida de mando & & \chk\,OK \;\chk\,OBS \;\chk\,PEND \\
+  \hline
+  \textbf{F2:} cuatro $V_{GS}$ referenciados correctamente y transitorios & & \chk\,OK \;\chk\,OBS \;\chk\,PEND \\
+  \hline
+  \textbf{F3:} puente sin motor, fuente limitada, sin solapamiento peligroso & & \chk\,OK \;\chk\,OBS \;\chk\,PEND \\
+  \hline
+  \rowcolor{alertred!9}
+  \textbf{\textcolor{alertred}{G4 docente (posterior a F0--F3)}} & \textbf{Firma:} \underline{\hspace{2.4cm}} \;\textbf{Fecha:} \underline{\hspace{1.6cm}} & \textbf{\chk\,AUT \;\;\chk\,NO AUT} \\
+  \hline
+  \textbf{P1:} arranque y reposo OFF & & \chk\,OK \;\chk\,OBS \;\chk\,BLOQ \\
+  \hline
+  \textbf{P2:} giro $\texttt{A} \to \texttt{B}$ & & \chk\,OK \;\chk\,OBS \;\chk\,BLOQ \\
+  \hline
+  \textbf{P3:} PWM dos consignas $\texttt{A} \to \texttt{B}$ & & \chk\,OK \;\chk\,OBS \;\chk\,BLOQ \\
+  \hline
+  \textbf{P4:} parada & & \chk\,OK \;\chk\,OBS \;\chk\,BLOQ \\
+  \hline
+  \textbf{P5:} giro $\texttt{B} \to \texttt{A}$ & & \chk\,OK \;\chk\,OBS \;\chk\,BLOQ \\
+  \hline
+  \textbf{P6:} PWM dos consignas $\texttt{B} \to \texttt{A}$ & & \chk\,OK \;\chk\,OBS \;\chk\,BLOQ \\
+  \hline
+  \textbf{P7:} cambio de dirección tras paro completo & & \chk\,OK \;\chk\,OBS \;\chk\,BLOQ \\
+  \hline
+  \textbf{P8:} aislamiento/seguridad explicados y trazables & & \chk\,OK \;\chk\,OBS \;\chk\,BLOQ \\
+  \hline
+  \textbf{P9:} preguntas individuales & & \chk\,OK \;\chk\,OBS \;\chk\,PEND \\
+\end{longtable}
+\normalsize
+\renewcommand{\arraystretch}{1.0}
+
+\newpage
+\section*{3. Bonificación posterior al MVP — hasta +5 puntos (fuera del subtotal base)}
+
+\begin{tcolorbox}[colback=okgreen!5!white, colframe=okgreen, boxrule=0.6pt]
+  \footnotesize
+  \textbf{Habilitación previa obligatoria (todos requeridos):}\\[3pt]
+  \chk\ MVP completado (100\% de las pruebas requeridas satisfactorias) \quad
+  \chk\ G4 vigente \quad
+  \chk\ Docente firma permiso adicional: \underline{\hspace{3.5cm}}
+\end{tcolorbox}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{X r r}
+  \toprule
+  \textbf{Criterio adicional (Control proporcional P)} & \textbf{Máximo} & \textbf{Obtenido} \\
+  \midrule
+  Medición reproducible de velocidad & 1 & \underline{\hspace{1.4cm}} \\
+  Ensayo base de lazo abierto documentado & 1 & \underline{\hspace{1.4cm}} \\
+  Control P implementado y comparación de respuestas & 2 & \underline{\hspace{1.4cm}} \\
+  Saturación, pérdida de sensor y seguridad & 1 & \underline{\hspace{1.4cm}} \\
+  \midrule
+  \textbf{Máximo bonificación} & \textbf{+5} & \underline{\hspace{1.4cm}} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Nota final institucional} ($\min(\text{Total MVP} + \text{Bonus},\; 100)$): \underline{\hspace{2.2cm}} / 100.\\[3pt]
+{\footnotesize La nota institucional se limita a \textbf{100/100}. No evaluar el bonus si el MVP sigue incompleto, aunque exista simulación de control.}
+
+\end{document}
