@@ -1,0 +1,145 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage{tgcursor}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath, amssymb}
+\usepackage[margin=1.7cm, top=1.95cm, bottom=1.85cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\refname}{Referencias}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{offcolor}{RGB}{235, 242, 250}
+\definecolor{movcolor}{RGB}{253, 237, 236}
+\definecolor{alertred}{RGB}{170, 25, 25}
+\definecolor{warnamber}{RGB}{185, 110, 0}
+\definecolor{readcolor}{RGB}{255, 248, 225}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\small\textbf{\textcolor{alertred}{CONFIDENCIAL DOCENTE}}}
+\chead{\small Solucionario y Rúbrica — IMT-221 Recuperatorio EC3 (E1–E3)}
+\rhead{\small 27/11/2026}
+\lfoot{\footnotesize Universidad Católica Boliviana ``San Pablo'' — Sede Tarija $\mid$ NO DISTRIBUIR}
+\rfoot{\footnotesize Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\newcommand{\ucbbox}[4]{%
+  \vspace{4pt}\noindent
+  \fcolorbox{#1}{#2}{%
+    \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+      \vspace{2pt}%
+      {\small\textbf{\textcolor{#1}{#3}}}\\[2pt]
+      {\footnotesize #4}%
+      \vspace{2pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\begin{document}
+
+\begin{center}
+    {\Large\textbf{\textcolor{alertred}{SOLUCIONARIO RESERVADO — IMT-221 Recuperatorio EC3 con E1--E3}}}\\[2pt]
+    {\small Fecha propuesta: 27/11/2026 $\mid$ \textbf{40 puntos, 75 minutos, sin calculadora, formulario incluido}}
+\end{center}
+
+\ucbbox{alertred}{movcolor}{Control de difusión y reglas de corrección}{%
+    \textbf{No distribuir junto al cuadernillo estudiantil.} No se requiere prueba física. Se concede crédito parcial por procedimiento, hipótesis y unidades. No volver a sumar ni restar notas del informe del Hito 3 (es otro instrumento; integración y reemplazo dependen de normativa). Para convertir $/40$ a escala interna $/100$: $N_{100} = (\text{puntaje}/40)\times 100$. \textbf{No inferir escala institucional de aprobación si no consta.}
+}
+
+% ============================================================================
+% P1 — E1 (10 PUNTOS)
+% ============================================================================
+\section*{P1 — E1 (10 puntos)}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item \textbf{(2 pt):} $+12\,\mathrm{V} \to R_L \to D \to \text{canal } D\text{--}S \to \texttt{GND\_PWR}$, \textit{gate} separado y rotulado. \textbf{1 pt} topología completa; \textbf{1 pt} corriente convencional correcta.
+    \item \textbf{(3 pt):} $I_D(\text{ON}) = 12/100 = 0.12\,\mathrm{A} = 120\,\mathrm{mA}$ \textbf{(1)}; $V_{DS}(\text{ON}) = 0\,\mathrm{V}$ \textbf{(1)}; $V_{DS}(\text{OFF}) = 12\,\mathrm{V}$ con $I_D(\text{OFF}) = 0$ y $P = VI = 0$ ideal \textbf{(1)}. En OFF hay tensión sin corriente; no implica potencia alta.
+    \item \textbf{(3 pt):} $P_{RL}(\text{ON}) = I^2 R = (0.12)^2(100) = 1.44\,\mathrm{W}$ \textbf{(1)}; $P_{RL}(\text{prom}) = 0.5(1.44) = 0.72\,\mathrm{W}$ \textbf{(1)}; $T = 1/f = 1/100\,\mathrm{s} = 10\,\mathrm{ms}$ \textbf{(1)}. Promedio ideal de carga resistiva y conmutación perfecta.
+    \item \textbf{(2 pt):} $V_{GS} = 5 - 0 = 5\,\mathrm{V}$ \textbf{(0.5)}; \textbf{X} tiene garantía declarada a $5\,\mathrm{V}$, \textbf{Y} no a ese punto \textbf{(1)}; $V_{GS(\text{th})}$ implica inicio de conducción a corriente pequeña, no $R_{DS(\text{on})}$ garantizada \textbf{(0.5)}. Se acepta matiz ``sin datos adicionales no deducir pérdidas de Y''.
+\end{enumerate}
+
+% ============================================================================
+% P2 — E2 (10 PUNTOS)
+% ============================================================================
+\section*{P2 — E2 (10 puntos)}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item \textbf{(2 pt):} $I_F = (5 - 1)/1000 = 4\,\mathrm{mA}$ \textbf{(1.5)}; en LOW, LED OFF ideal \textbf{(0.5)}. Son números \textbf{ficticios}, no reemplazan $560\,\Omega$ del diseño real.
+    \item \textbf{(3 pt):} $5 - V = V - 1$ porque $2/(2\,\mathrm{k\Omega}) = 1/(1\,\mathrm{k\Omega})$ \textbf{(1)}; $2V = 6 \implies V_{\text{IN\_ISO}} = 3\,\mathrm{V}$ \textbf{(1)}; la carga por ramas de base provoca caída en el \textit{pull-up}, no $5\,\mathrm{V}$ \textbf{(1)}.
+    \item \textbf{(3 pt):} HIGH: LED ON $\to$ fototransistor conduce y baja \texttt{OPTO\_N} $\to$ \texttt{Q0} OFF $\to$ \texttt{VIN\_ISO} alto cargado $\to$ \texttt{Q1/Q2} ON $\to$ \texttt{QH} carga \textit{gate} / \texttt{QL} OFF $\to$ NMOS ON \textbf{(1.5)}. LOW o desconectado con \textit{pull-down}: LED OFF $\to$ fototransistor OFF $\to$ \texttt{OPTO\_N} sube $\to$ \texttt{Q0} ON $\to$ \texttt{VIN\_ISO} bajo $\to$ \texttt{QH} OFF / \texttt{QL} descarga \textit{gate} $\to$ NMOS OFF \textbf{(1.5)}. \textbf{No afirmar OFF físicamente verificado} solo por la secuencia prevista.
+    \item \textbf{(2 pt):} unir tierras anula el aislamiento galvánico \textbf{(1)}; sonda de osciloscopio de banco con pinzas a ambos dominios puede unir tierras vía chasis común/protección \textbf{(1)}.
+\end{enumerate}
+
+% ============================================================================
+% P3 — E3 (12 PUNTOS)
+% ============================================================================
+\section*{P3 — E3 (12 puntos)}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item \textbf{(2 pt):} conserva driver PC817+BJT+NMOS; retira resistor de $100\,\Omega$; agrega $R$--$L$ inductivo y $D_F$; \textbf{cátodo $D_F \to +12\,\mathrm{V}$, ánodo $D_F \to D$} (\textbf{1} por transición, \textbf{1} por esquema/polaridad).
+    \item \textbf{(3 pt):} ON: $+12\,\mathrm{V} \to R\text{--}L \to D \to S \to \texttt{GND}$ \textbf{(1)}; OFF: $R\text{--}L \to D \to D_F \to +12\,\mathrm{V} \to R\text{--}L$ como lazo de recirculación con la misma dirección de corriente por el devanado \textbf{(1)}; $v_L = L\,di/dt$, la corriente es continua instantáneamente en un inductor ideal \textbf{(1)}.
+    \item \textbf{(3 pt):} $\tau = 12\,\mathrm{mH} / 12\,\Omega = 1\,\mathrm{ms}$ \textbf{(1.5)}; $E_L = \frac{1}{2}(0.012)(1)^2 = 0.006\,\mathrm{J} = 6\,\mathrm{mJ}$ \textbf{(1.5)}. Se requiere unidad.
+    \item \textbf{(2 pt):} durante recirculación $V_{DS} \approx 12 + 1 = 13\,\mathrm{V}$ \textbf{(1)}; sin trayectoria, un transitorio potencialmente peligroso eleva el \textit{drain}; con parásitos el máximo real puede ser distinto \textbf{(1)}.
+    \item \textbf{(2 pt):} \textbf{No basta} $I_{\text{nom}} = 0.2\,\mathrm{A}$ ni la corriente media del diodo $0.3\,\mathrm{A}$ para garantizar seguridad \textbf{(1)}; indicar dos verificaciones: corriente de bloqueo/arranque o corriente transitoria real; \textit{rating} de pulsos/térmico/recuperación, $V_{RRM}$, protección de fuente, margen de temperatura \textbf{(0.5 + 0.5)}. No aprobar montaje con datos de ejemplo.
+\end{enumerate}
+
+% ============================================================================
+% P4 — INSTRUMENTACIÓN Y EVIDENCIA (8 PUNTOS)
+% ============================================================================
+\newpage
+\section*{P4 — Instrumentación y evidencia (8 puntos)}
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item \textbf{(4 pt; 1 c/u):} \textbf{A} incorrecta (\texttt{SIM} $\neq$ \texttt{MED}); \textbf{B} incorrecta (tierras de sonda/chasis anulan barrera); \textbf{C} incorrecta (sin corriente de bloqueo/dimensionamiento no autoriza G3); \textbf{D} pendiente de verificar experimentalmente, aunque su descripción de un ensayo no comprobado sea honesta. \textit{Nota:} si el estudiante clasifica D como ``correcta como declaración de estado'' y explica que queda pendiente validar OFF, otorgar punto completo.
+    \item \textbf{(2 pt):} \texttt{SIM}: archivo \texttt{.asc/.cir}, modelo/parámetros y captura/log con señales identificadas \textbf{(1)}; \texttt{MED}: instrumento + montaje autorizado + condiciones y registro legible, con referencia de medición \textbf{(1)}.
+    \item \textbf{(2 pt):} criterio motor/protección: diodo real, corriente de bloqueo, cálculo/margen, fusible/fuente \textbf{(1)}; criterio cableado/instrumentación: G3, aislamiento y \textit{pinouts}, estado OFF, puesta a tierra de sonda, fuente limitada e inspección \textbf{(1)}.
+\end{enumerate}
+
+% ============================================================================
+% MATRIZ DOCENTE DE COMPETENCIA Y AUDITORÍA SIN CALCULADORA
+% ============================================================================
+\section*{Matriz docente de competencia}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.32}
+\noindent\begin{tabularx}{\textwidth}{|c|>{\hsize=1.00\hsize\raggedright\arraybackslash}X|r|>{\hsize=1.00\hsize\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{ucbblue!15}
+\textbf{P} & \textbf{Tema} & \textbf{Puntos} & \textbf{Evidencia de aprendizaje} \\ \hline
+\textbf{1} & E1 y examen EC3 anterior: KVL, $I_D$, $P$, $D$, $V_{GS}$/datasheet & 10 & Cálculo y distinción tensión/corriente en OFF \\ \hline
+\textbf{2} & E2 y Hito 3: PC817, receptor cargado, driver, tierras & 10 & Entrada, estados, límites del aislamiento \\ \hline
+\textbf{3} & E3 y Hito 3: inductancia, recirculación, diodo & 12 & Diseño, corriente y seguridad de carga inductiva \\ \hline
+\textbf{4} & Evidencia y seguridad transversal & 8 & \texttt{SIM}/\texttt{MED}, instrumentos y bloqueo de energización \\ \hline
+\rowcolor{offcolor}
+\multicolumn{2}{|l|}{\textbf{Total}} & \textbf{40} & \\ \hline
+\end{tabularx}
+\endgroup
+
+\vspace{6pt}
+\ucbbox{warnamber}{readcolor}{Auditoría de dificultad sin calculadora}{%
+    \begin{itemize}\setlength\itemsep{1.5pt}\setlength\parskip{0pt}
+        \item \textbf{P1:} $12/100 = 0.12$; $0.12^2\times 100 = 12^2/100 = 1.44$; $1.44\times\frac{1}{2} = 0.72$; $1/100\,\mathrm{s} = 10\,\mathrm{ms}$.
+        \item \textbf{P2:} $(5 - 1)/1000 = 4\,\mathrm{mA}$; $5 - V = V - 1 \implies V = 3\,\mathrm{V}$.
+        \item \textbf{P3:} $12\,\mathrm{mH}/12\,\Omega = 1\,\mathrm{ms}$; $\frac{1}{2}\cdot 12\,\mathrm{mH}\cdot 1^2 = 6\,\mathrm{mJ}$; $12 + 1 = 13\,\mathrm{V}$.
+        \item \textbf{P4:} razonamiento técnico sin cálculos numéricos.
+    \end{itemize}
+}
+
+\end{document}

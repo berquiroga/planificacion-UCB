@@ -1,0 +1,122 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.7cm, top=1.9cm, bottom=1.8cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{alertred}{RGB}{170, 25, 25}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{IMT-121} $\mid$ \textcolor{alertred}{\textbf{DOCUMENTO DOCENTE}}}
+\chead{}
+\rhead{Evaluación Final Integradora $\mid$ Matriz y Acta (A4)}
+\lfoot{UCB Sede Tarija — Gestión 2-2026 $\mid$ Estado: Borrador para aprobación}
+\rfoot{Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\newcommand{\chkbox}{$\square$}
+\newcommand{\chkdone}{$\boxtimes$}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{A4 — MATRIZ DE ESPECIFICACIONES Y HOJA DOCENTE DE APLICACIÓN}]
+  \centering
+  \textbf{Universidad Católica Boliviana ``San Pablo'' — Sede Tarija} \quad$\cdot$\quad
+  IMT-121 Circuitos Electrónicos I \quad$\cdot$\quad \textbf{Gestión 2-2026}
+\end{tcolorbox}
+
+\section*{1. Matriz de especificaciones y distribución temporal}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l l r r X}
+  \toprule
+  \textbf{Ítem} & \textbf{EC / Competencia} & \textbf{Máximo} & \textbf{Min. orient.} & \textbf{Evidencia esperada} \\
+  \midrule
+  P1 & EC1, nodos CC & 20 & 15 & KCL, tensiones $V_a, V_b$, corriente $I_{R3}$ \\
+  P2 & EC2, Thévenin y carga & 20 & 15 & $V_{\text{th}}$, $R_{\text{th}}$, $V_L$, $P_L$, explicación \\
+  P3 & EC3, RC temporal & 25 & 20 & $V_i, V_f$, $R_{\text{eq}}$, $\tau$, $v_C(t)$, interpretación \\
+  P4 & EC4, RC sinusoidal & 25 & 20 & Pico/fasor, $H(j\omega)$, $f_c$, magnitud y fase \\
+  P5 & Transversal & 10 & 10 & Selección por criterios y trazabilidad \\
+  Lectura & --- & 0 & 5 & Lectura de condiciones y reconfiguraciones \\
+  Revisión & --- & 0 & 5 & Control de unidades, signos y coherencia \\
+  \midrule
+  \textbf{TOTAL} & & \textbf{100} & \textbf{90} & \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{2. Planilla individual de corrección}
+
+\begin{tcolorbox}[colback=white, colframe=ucbblue!70, boxrule=0.6pt]
+  \small
+  \textbf{Estudiante:} \hrulefill \quad \textbf{Paralelo:} \underline{\hspace{1.4cm}} \quad \textbf{Fecha:} \underline{\hspace{2.2cm}}\\[6pt]
+  \textbf{P1:} \underline{\hspace{0.9cm}}/20 \quad
+  \textbf{P2:} \underline{\hspace{0.9cm}}/20 \quad
+  \textbf{P3:} \underline{\hspace{0.9cm}}/25 \quad
+  \textbf{P4:} \underline{\hspace{0.9cm}}/25 \quad
+  \textbf{P5:} \underline{\hspace{0.9cm}}/10 \quad
+  \textbf{TOTAL:} \underline{\hspace{1.1cm}}/100\\[6pt]
+  \textbf{Observaciones:} \hrulefill\\[6pt]
+  \hrulefill\\[6pt]
+  \textbf{Corrector:} \hrulefill \quad \textbf{Firma:} \underline{\hspace{3.5cm}}
+\end{tcolorbox}
+
+\section*{3. Checklist previo a la aplicación}
+
+\begin{itemize}\setlength\itemsep{2.5pt}
+  \item[\chkbox] Modalidad escrita integradora y duración (90 min) ratificadas.
+  \item[\chkdone] \textbf{Decisión docente confirmada:} formulario común A3 y calculadora científica sin CAS ni conexión a Internet autorizados para el examen final.
+  \item[\chkbox] Verificar impresión del formulario A3 idéntico para todos y comunicar prohibición de teléfonos, apuntes y guías resueltas.
+  \item[\chkbox] Fecha, horario, reglas de aplicación y condiciones de accesibilidad confirmadas.
+  \item[\chkbox] Uso institucional y ponderación de nota global definidos; resolución sobre PFI ausente formalizada conforme a normativa.
+  \item[\chkbox] A1 contiene esquemas y espacios; A3 es idéntico para todos; A2 permanece separado y custodiado.
+  \item[\chkbox] Se probó la legibilidad impresa del circuito N y de los signos de fuente y polaridad.
+  \item[\chkbox] No se confundieron laboratorios, recuperatorios ni PFI con el examen final.
+\end{itemize}
+
+\section*{4. Acta de decisión institucional pendiente}
+
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue!80, boxrule=0.6pt]
+  \small
+  \renewcommand{\arraystretch}{1.55}
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X}
+    Modalidad aprobada: & \hrulefill \\
+    Fecha y horario definitivos: & \hrulefill \\
+    Peso en la nota final: & \hrulefill \\
+    Regla de sustitución (PFI/componente): & \hrulefill \\
+    Material autorizado (confirmado): & Formulario común A3 y calculadora científica sin Internet ni CAS (decisión docente). \\
+    Autoridad y fecha de aprobación: & \hrulefill \\
+    Firmantes: & \hrulefill \\
+  \end{tabularx}
+\end{tcolorbox}
+
+\section*{5. Dependencias administrativas e información por verificar}
+
+\begin{tcolorbox}[colback=alertred!5!white, colframe=alertred!80, title=\textbf{Control de fuentes e incidencias pendientes (CONTENT-SPEC ISSUE)}]
+  \footnotesize
+  \begin{enumerate}\setlength\itemsep{2pt}
+    \item \textbf{Documentos curriculares no adjuntos en el paquete:} \texttt{course(20260911-154723).md}, \texttt{state(20261201-161742).md}, \texttt{session(20261201-161744).md} y las guías W04, W07, W08, W13, W16 y W17S1; cotejar continuidad notacional antes de la distribución definitiva.
+    \item \textbf{Normativa institucional:} el cambio de modalidad no aprueba automáticamente la sustitución formal de un PFI no ejecutado ni fija la ponderación final (no trasladar automáticamente reparto 40/60).
+    \item \textbf{Instrumento propuesto:} se mantiene como borrador técnico sujeto a ratificación de fecha, carga temporal estimada (80 min de resolución) y maqueta impresa.
+  \end{enumerate}
+\end{tcolorbox}
+
+\end{document}

@@ -1,0 +1,209 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage{tgcursor}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath, amssymb}
+\usepackage[margin=1.7cm, top=1.95cm, bottom=1.85cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\refname}{Referencias}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{offcolor}{RGB}{235, 242, 250}
+\definecolor{movcolor}{RGB}{253, 237, 236}
+\definecolor{alertred}{RGB}{170, 25, 25}
+\definecolor{bordergray}{RGB}{150, 160, 175}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\small\textbf{IMT-221} $\mid$ Circuitos Electrónicos III}
+\chead{\small Recuperatorio Escrito Individual EC3 (E1–E3)}
+\rhead{\small 27/11/2026}
+\lfoot{\footnotesize Universidad Católica Boliviana ``San Pablo'' — Sede Tarija $\mid$ SIN CALCULADORA}
+\rfoot{\footnotesize Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\newcommand{\ucbbox}[4]{%
+  \vspace{3pt}\noindent
+  \fcolorbox{#1}{#2}{%
+    \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+      \vspace{2pt}%
+      {\small\textbf{\textcolor{#1}{#3}}}\\[2pt]
+      {\footnotesize #4}%
+      \vspace{2pt}%
+    }%
+  }\vspace{3pt}%
+}
+
+\newcommand{\espacio}[1]{%
+  \vspace{3pt}\noindent
+  \fcolorbox{bordergray}{white}{%
+    \parbox[t][#1][t]{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+      {\scriptsize\textcolor{bordergray}{\textit{Espacio de desarrollo (fórmulas, sustituciones, unidades y explicación):}}}%
+    }%
+  }\vspace{4pt}%
+}
+
+\begin{document}
+
+% ============================================================================
+% ENCABEZADO COMPACTO (SIN PORTADA EXCESIVA)
+% ============================================================================
+\begin{center}
+    {\large\textbf{\textcolor{ucbblue}{IMT-221 — Circuitos Electrónicos III}}}\\[2pt]
+    {\normalsize\textbf{Recuperatorio Escrito Individual — Contenidos EC3 Integrados con Hito 3 (E1--E3)}}\\[3pt]
+    \rule{\textwidth}{1.1pt}
+\end{center}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.40}
+\noindent\begin{tabularx}{\textwidth}{|>{\hsize=1.20\hsize\raggedright\arraybackslash}X|>{\hsize=0.80\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Nombre y apellidos:} \rule{6.8cm}{0.2pt} & \textbf{Nota:} \rule{3.8cm}{0.2pt} \\ \hline
+\textbf{Fecha:} viernes 27 de noviembre de 2026 &  \\ \hline
+\textbf{Duración:} \textbf{75 minutos} de resolución $\mid$ \textbf{Puntaje interno:} \textbf{40 puntos} & \textbf{Modalidad:} \textbf{\textcolor{alertred}{SIN CALCULADORA}} (formulario al final) \\ \hline
+\end{tabularx}
+\endgroup
+
+\ucbbox{ucbblue}{offcolor}{Instrucciones generales}{%
+    \begin{enumerate}\setlength\itemsep{1.5pt}\setlength\parskip{0pt}
+        \item Resuelva de manera individual. Presente la fórmula, las sustituciones, la unidad y una explicación cuando se solicite.
+        \item Puede utilizar el \textbf{formulario incluido al final} de este cuadernillo. No necesita memorizar el \textit{pinout} comercial ni consultar hojas de datos externas. \textbf{Material externo no permitido.}
+        \item \textbf{Todos los valores eléctricos usados en los problemas son hipótesis didácticas explícitas}, no recomendaciones de compra ni garantías de dispositivos comerciales.
+        \item Cuando se pregunta por un ensayo de laboratorio, \textbf{explique qué debe verificarse}: no se exige construir, medir ni utilizar LTspice durante el examen.
+        \item Una respuesta correctamente razonada puede recibir crédito parcial aunque contenga un error aritmético aislado. No se acreditarán resultados de simulación o medición inventados.
+        \item \textbf{Alcance:} E1 (NMOS \textit{low-side} resistivo), E2 (driver BJT y PC817), E3 (carga inductiva y recirculación). \textbf{E4/puente H queda excluido.}
+    \end{enumerate}
+}
+
+% ============================================================================
+% PROBLEMA 1 — E1 (10 PUNTOS; 17 MIN)
+% ============================================================================
+\section*{Problema 1 — E1: circuito \textit{low-side}, PWM y potencia \hfill {\normalsize\normalfont(10 puntos; 17 min)}}
+
+Un NMOS ideal se utiliza como interruptor \textit{low-side} de una carga resistiva $R_L = 100\,\Omega$ conectada a un bus de $12\,\mathrm{V}$. El \textit{source} está en \texttt{GND\_PWR}; el \textit{drain} está entre la carga y el MOSFET. Se ordena una señal PWM de $100\,\mathrm{Hz}$ con ciclo de trabajo $D = 1/2$. Para este ejercicio, el MOSFET se modela como $V_{DS(\text{ON})} = 0\,\mathrm{V}$ y circuito abierto en OFF; se desprecian transitorios.
+
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item \textbf{(2 pt)} Dibuje el circuito con $+12\,\mathrm{V}$, $R_L$, \textit{drain}, \textit{source}, \textit{gate} y \texttt{GND\_PWR}. Trace el sentido convencional de la corriente durante ON.
+    \item \textbf{(3 pt)} Determine $I_D(\text{ON})$, $V_{DS}(\text{ON})$ y $V_{DS}(\text{OFF})$. Explique por qué $V_{DS}(\text{OFF})$ puede ser alta aun cuando la corriente sea cero.
+    \item \textbf{(3 pt)} Calcule $P_{RL}(\text{ON})$, $P_{RL}(\text{prom})$ y el período PWM $T$ en $\mathrm{ms}$. Indique las hipótesis del cálculo de potencia promedio.
+    \item \textbf{(2 pt)} Se comparan dos dispositivos ficticios para esta carga: \textbf{X} tiene $R_{DS(\text{on})}$ especificada a $V_{GS} = 5\,\mathrm{V}$; \textbf{Y} solo la tiene especificada a $V_{GS} = 10\,\mathrm{V}$. Si el \textit{gate} está a $5\,\mathrm{V}$ y el \textit{source} a $0\,\mathrm{V}$, indique qué especificación puede invocarse y por qué \textbf{$V_{GS(\text{th})}$ no basta} para declarar conducción de baja pérdida.
+\end{enumerate}
+
+
+% ============================================================================
+% PROBLEMA 2 — E2 (10 PUNTOS; 20 MIN)
+% ============================================================================
+\section*{Problema 2 — E2: entrada optoaislada y niveles del receptor \hfill {\normalsize\normalfont(10 puntos; 20 min)}}
+
+Se estudia un circuito \textbf{conceptual} de E2 con los dos dominios siguientes, sin enlace eléctrico entre sus tierras:
+\begin{itemize}\setlength\itemsep{1.5pt}
+    \item \textbf{Dominio A:} GPIO de $0$ a $5\,\mathrm{V}$, resistencia $R_{\text{LED}} = 1\,\mathrm{k\Omega}$ y LED infrarrojo del \textbf{PC817}. En ON se toma $V_{F,\text{LED}} = 1\,\mathrm{V}$ \textbf{solo para facilitar el cálculo manual}.
+    \item \textbf{Dominio B:} una fuente local de $5\,\mathrm{V}$, el fototransistor del PC817, el inversor NPN \texttt{Q0}, los transistores \texttt{Q1/Q2} y la salida \texttt{QH/QL} que carga/descarga el \textit{gate} de un NMOS \textit{low-side} alimentado desde $12\,\mathrm{V}$.
+    \item Para calcular un nivel alto \textbf{aproximado} de \texttt{VIN\_ISO}, suponga $R_{\text{PU0}} = 1\,\mathrm{k\Omega}$, dos resistencias de base iguales $R_{\text{IN1}} = R_{\text{IN2}} = 2\,\mathrm{k\Omega}$, y $V_{BE} = 1\,\mathrm{V}$ en cada una de las dos ramas. Son valores \textbf{hipotéticos del examen}.
+\end{itemize}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item \textbf{(2 pt)} Calcule la corriente $I_F$ del LED interno cuando $\text{GPIO} = 5\,\mathrm{V}$. Indique qué sucede cuando $\text{GPIO} = 0\,\mathrm{V}$.
+    \item \textbf{(3 pt)} Con \texttt{Q0} en corte, obtenga $V_{\text{IN\_ISO}}$ mediante KCL:
+    \[\frac{5 - V_{\text{IN\_ISO}}}{1\,\mathrm{k\Omega}} = \frac{2\,(V_{\text{IN\_ISO}} - 1)}{2\,\mathrm{k\Omega}}.\]
+    Explique por qué $V_{\text{IN\_ISO}}$ no es necesariamente $5\,\mathrm{V}$.
+    \item \textbf{(3 pt)} Complete el funcionamiento de E2 para \textbf{GPIO HIGH} y \textbf{GPIO LOW/desconectado}: estado del LED, fototransistor, \texttt{Q0}, rama \texttt{QH/QL} y \textit{gate} del NMOS. Se espera \textbf{\textit{gate} próximo a $12\,\mathrm{V}$ en ON} y \textbf{a $0\,\mathrm{V}$ en OFF}, como objetivo funcional, no como resultado de un ensayo.
+    \item \textbf{(2 pt)} Una persona conecta un cable entre \texttt{GND\_MCU} y \texttt{GND\_PWR} para ``mejorar la referencia''. ¿Qué ocurre con el aislamiento galvánico? Mencione una manera en que una conexión de instrumento también podría anularlo.
+\end{enumerate}
+
+
+% ============================================================================
+% PROBLEMA 3 — E3 (12 PUNTOS; 23 MIN)
+% ============================================================================
+\section*{Problema 3 — E3: carga inductiva y protección de apagado \hfill {\normalsize\normalfont(12 puntos; 23 min)}}
+
+El mismo NMOS y driver E2 pasan a E3. Se retira la resistencia de $100\,\Omega$ y se conecta \textbf{una carga inductiva ficticia} formada por $R = 12\,\Omega$ y $L = 12\,\mathrm{mH}$ en serie entre $+12\,\mathrm{V}$ y el \textit{drain}. Se supone fuerza contraelectromotriz nula. Para el instante de apagado \textbf{se declara} que la corriente es $I_0 = 1\,\mathrm{A}$. El diodo idealizado tiene caída directa de $V_F = 1\,\mathrm{V}$. Se ignoran inductancias parásitas.
+
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item \textbf{(2 pt)} Explique \textbf{qué se conserva}, \textbf{qué se retira} y \textbf{qué se agrega} al pasar de E2 a E3. Dibuje la carga y el diodo $D_F$ indicando \textbf{ánodo y cátodo}.
+    \item \textbf{(3 pt)} Marque la trayectoria de corriente durante \textbf{ON} y la trayectoria de recirculación durante \textbf{OFF}. Explique por qué una corriente inductiva no puede caer instantáneamente a cero.
+    \item \textbf{(3 pt)} Calcule la constante de tiempo $\tau = L/R$ y la energía almacenada en la inductancia al apagar, $E_L = \frac{1}{2}L I_0^2$. Exprese las respuestas en $\mathrm{ms}$ y $\mathrm{mJ}$.
+    \item \textbf{(2 pt)} Estime $V_{DS}$ durante la recirculación y explique el riesgo de apagar \textbf{sin un camino adecuado de corriente}. Distinga la estimación ideal del valor real con transitorios parásitos.
+    \item \textbf{(2 pt)} En un motor \textbf{distinto al modelo ficticio}, un grupo conoce una corriente nominal de $0.2\,\mathrm{A}$, pero \textbf{no conoce la corriente de arranque/bloqueo}. Propone un diodo cuya corriente media nominal es $0.3\,\mathrm{A}$. ¿Basta ese dato para aprobar la protección? Indique \textbf{dos verificaciones concretas} necesarias antes de G3.
+\end{enumerate}
+
+% ============================================================================
+% PROBLEMA 4 — INSTRUMENTACIÓN, EVIDENCIA Y SEGURIDAD (8 PUNTOS; 15 MIN)
+% ============================================================================
+\section*{Problema 4 — Instrumentación, evidencia y decisión de seguridad \hfill {\normalsize\normalfont(8 puntos; 15 min)}}
+
+Un equipo presenta las siguientes afirmaciones:
+\begin{itemize}\setlength\itemsep{2pt}
+    \item[\textbf{A.}] ``LTspice muestra $V_{GS}$ alternando entre $0$ y $12\,\mathrm{V}$; por tanto, ya medimos el \textit{gate} real''.
+    \item[\textbf{B.}] ``El PC817 está en el dibujo; por eso podemos unir \texttt{GND\_MCU} y \texttt{GND\_PWR} mediante las pinzas de tierra del osciloscopio''.
+    \item[\textbf{C.}] ``Con el diodo de recirculación en paralelo con la carga inductiva, el motor ya puede energizarse aunque no se haya comprobado su corriente de bloqueo''.
+    \item[\textbf{D.}] ``El circuito E2 solo se mantiene en ON cuando el PWM está HIGH; en el laboratorio aún no se ha comprobado el comportamiento al desconectar la entrada''.
+\end{itemize}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item \textbf{(4 pt)} Clasifique \textbf{A, B, C y D} como afirmaciones \textbf{correctas, incorrectas o pendientes de verificación} y justifique cada clasificación con una frase técnica.
+    \item \textbf{(2 pt)} Escriba un ejemplo de evidencia \texttt{SIM} y otro de evidencia \texttt{MED} válidos, indicando qué archivo, dato o condición respalda cada una.
+    \item \textbf{(2 pt)} Indique \textbf{dos requisitos verificables previos a autorizar la primera energización E3}. Al menos uno debe referirse al motor/protección y otro a la seguridad del montaje o instrumentación.
+\end{enumerate}
+
+
+% ============================================================================
+% FORMULARIO INCLUIDO (EN PÁGINA NUEVA)
+% ============================================================================
+\newpage
+\begin{center}
+    {\Large\textbf{\textcolor{ucbblue}{FORMULARIO INCLUIDO — Recuperatorio E1--E3}}}\\[3pt]
+    {\footnotesize\textbf{Las expresiones se aplican únicamente bajo las hipótesis indicadas en cada problema.}}
+\end{center}
+\vspace{4pt}
+
+\ucbbox{ucbblue}{offcolor}{1. Tensiones, circuitos resistivos y potencia}{%
+    \[V_{GS} = V_G - V_S, \qquad V_{DS} = V_D - V_S, \qquad V = I R, \qquad P = V I = I^2 R = \frac{V^2}{R}\]
+    \[I_{\text{ON}} \approx \frac{V_{\text{BUS}}}{R_L + R_{DS(\text{on})}}, \qquad P_{\text{MOS,cond}} \approx I_D^2 R_{DS(\text{on})}\]
+    \[D = \frac{t_{\text{ON}}}{T}, \qquad f = \frac{1}{T}, \qquad P_{\text{prom}} \approx D\,P_{\text{ON}}\]
+}
+
+\ucbbox{ucbblue}{offcolor}{2. Optoacoplador y BJT}{%
+    \[I_F \approx \frac{V_{\text{GPIO,H}} - V_{F,\text{LED}}}{R_{\text{LED}}}, \qquad I_B \approx \frac{V_{\text{in}} - V_{BE}}{R_B}\]
+    \[\mathrm{CTR} = \frac{I_C}{I_F}\times 100\,\% \quad \text{(solo bajo condiciones de hoja de datos)}\]
+    \[\sum I_{\text{nodo}} = 0, \qquad V_{BE} = V_B - V_E\]
+}
+
+\ucbbox{ucbblue}{offcolor}{3. Inductancia, energía y recirculación}{%
+    \[v_L = L\frac{di}{dt}, \qquad \tau = \frac{L}{R}, \qquad E_L = \frac{1}{2} L I^2\]
+    \[V_{\text{BUS}} = R\,i + L\frac{di}{dt} \quad \text{(modelo $R$--$L$ sin FEM)}\]
+    \[V_{DS,\text{OFF}} \approx V_{\text{BUS}} + V_F \quad \text{(diodo conduciendo, sin parasitismos)}\]
+}
+
+\ucbbox{ucbblue}{offcolor}{4. Conversiones útiles}{%
+    \[1\,\mathrm{k\Omega} = 1000\,\Omega, \qquad 1\,\mathrm{mA} = 10^{-3}\,\mathrm{A}, \qquad 1\,\mathrm{mH} = 10^{-3}\,\mathrm{H}, \qquad 1\,\mathrm{ms} = 10^{-3}\,\mathrm{s}, \qquad 1\,\mathrm{mJ} = 10^{-3}\,\mathrm{J}\]
+}
+
+\vspace{12pt}
+\begin{center}
+    \rule{0.68\textwidth}{0.5pt}\\[4pt]
+    {\small\textbf{Fin del examen.}}
+\end{center}
+
+\end{document}

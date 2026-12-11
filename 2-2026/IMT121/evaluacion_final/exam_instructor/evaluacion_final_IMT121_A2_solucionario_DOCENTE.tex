@@ -1,0 +1,232 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.7cm, top=1.9cm, bottom=1.8cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage[american]{circuitikz}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{alertred}{RGB}{170, 25, 25}
+\newcommand{\phasor}[1]{\widetilde{#1}}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{IMT-121} $\mid$ \textcolor{alertred}{\textbf{EXCLUSIVO DOCENTE}}}
+\chead{}
+\rhead{Evaluación Final Integradora $\mid$ Solucionario y Rúbrica (A2)}
+\lfoot{UCB Sede Tarija — Gestión 2-2026 $\mid$ Confidencial — No mezclar con A1}
+\rfoot{Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=alertred!7!white, colframe=alertred, title=\textbf{A2 — SOLUCIONARIO DESARROLLADO Y RÚBRICA (EXCLUSIVO DOCENTE)}]
+  \centering
+  \textbf{IMT-121 Circuitos Electrónicos I — Evaluación Final Global Integradora (100 puntos)}\\[2pt]
+  \footnotesize\textbf{Acceso restringido:} este documento jamás debe distribuirse ni mezclarse con A1. Todas las cifras son hipotéticas y verificadas mediante cálculo simbólico/numérico independiente.
+\end{tcolorbox}
+
+% =========================================================================
+% P1 — 20 PUNTOS (T1 / WE1)
+% =========================================================================
+\section*{P1 — Tensiones nodales en CC (T1 / EC1) \hfill {\normalsize\normalfont(20 puntos)}}
+
+\textbf{Desarrollo completo (WE1):}
+Con referencia \texttt{GND} ($0\,\mathrm{V}$) y nodo conocido $V_S = +18\,\mathrm{V}$, las incógnitas son $V_a$ y $V_b$. Planteando KCL con corrientes salientes en \texttt{a} y \texttt{b} (sin carga externa; $R_4$ es parte interna de la red):
+\[
+  \frac{V_a - 18}{3000} + \frac{V_a}{6000} + \frac{V_a - V_b}{2000} = 0, \qquad
+  \frac{V_b - V_a}{2000} + \frac{V_b}{4000} = 0.
+\]
+Multiplicando por $6000$ y $4000$, respectivamente:
+\[
+  6V_a - 3V_b = 36, \qquad -2V_a + 3V_b = 0.
+\]
+Equivalente matricial en conductancias ($\mathrm{mS}$ y $\mathrm{mA}$):
+\[
+  \begin{bmatrix} 1 & -0.5 \\ -0.5 & 0.75 \end{bmatrix}
+  \begin{bmatrix} V_a \\ V_b \end{bmatrix}
+  = \begin{bmatrix} 6 \\ 0 \end{bmatrix}\;(\mathrm{mA})
+  \implies \mathbf{V_a = 9\,\mathrm{V}}, \quad \mathbf{V_b = 6\,\mathrm{V}}.
+\]
+Corriente por $R_3$ de \texttt{a} hacia \texttt{b}: $I_{R3} = (9 - 6)/2000 = \mathbf{1.50\,\mathrm{mA}}$ (positiva porque $V_a > V_b$).
+
+\textbf{Verificación adicional:} en \texttt{a}: $(18-9)/3\,\mathrm{k\Omega} = 3\,\mathrm{mA}$ entra; $9/6\,\mathrm{k\Omega} = 1.5\,\mathrm{mA}$ y $(9-6)/2\,\mathrm{k\Omega} = 1.5\,\mathrm{mA}$ salen. En \texttt{b}: $1.5\,\mathrm{mA}$ entra por $R_3$ y $6/4\,\mathrm{k\Omega} = 1.5\,\mathrm{mA}$ sale por $R_4$. Matriz de conductancias invertible definida positiva.
+
+\textbf{Rúbrica P1 (20 p):}
+\begin{itemize}\setlength\itemsep{1.5pt}
+  \item \textbf{1a [4 p]:} \texttt{GND} referencia $0\,\mathrm{V}$ [1]; $V_S = +18\,\mathrm{V}$ [1]; incógnitas $V_a, V_b$ [2].
+  \item \textbf{1b [8 p]:} KCL en \texttt{a} [4]; KCL en \texttt{b} [4]. Admitir forma matricial correctamente equivalente.
+  \item \textbf{1c [6 p]:} álgebra/resolución [3]; $V_a = 9\,\mathrm{V}$ [1.5]; $V_b = 6\,\mathrm{V}$ [1.5].
+  \item \textbf{1d [2 p]:} $I_{R3} = 1.50\,\mathrm{mA}$ de \texttt{a} a \texttt{b} [1.5]; interpretación física del signo positivo [0.5].
+\end{itemize}
+\textit{Errores típicos a vigilar:} tratar \texttt{S} como incógnita; confundir \texttt{a} con \texttt{b}; considerar $R_4$ como carga externa; creer que una corriente negativa invalida KCL.
+
+% =========================================================================
+% P2 — 20 PUNTOS (T2 / WE2)
+% =========================================================================
+\section*{P2 — Equivalente de Thévenin, carga y potencia (T2 / EC2) \hfill {\normalsize\normalfont(20 puntos)}}
+
+\textbf{Desarrollo completo (WE2):}
+Con puerto \texttt{b}--\texttt{GND} abierto hacia el exterior ($R_4$ permanece dentro): $\mathbf{V_{\text{th}} = V_{b,\text{oc}} = 6\,\mathrm{V}}$.
+Anulando la fuente ideal de $18\,\mathrm{V}$ (cortocircuito):
+\[
+  R_1 \parallel R_2 = \frac{3\times 6}{3+6} = 2\,\mathrm{k\Omega}, \qquad
+  (R_1 \parallel R_2) + R_3 = 2 + 2 = 4\,\mathrm{k\Omega}, \qquad
+  R_{\text{th}} = 4\,\mathrm{k\Omega} \parallel R_4 = 4 \parallel 4 = \mathbf{2\,\mathrm{k\Omega}}.
+\]
+Con carga externa $R_L = 2.00\,\mathrm{k\Omega}$ entre \texttt{b} y \texttt{GND}:
+\[
+  V_L = 6\,\frac{2}{2+2} = \mathbf{3\,\mathrm{V}}, \qquad
+  I_L = \frac{3}{2000} = \mathbf{1.5\,\mathrm{mA}}, \qquad
+  P_L = \frac{3^2}{2000} = \mathbf{4.50\,\mathrm{mW}}.
+\]
+
+\begin{center}
+\begin{circuitikz}[scale=0.80, transform shape, thick]
+  \draw[dashed, ucbblue, fill=ucbblue!4] (-0.9,-0.4) rectangle (3.5,2.55);
+  \node[font=\scriptsize\bfseries, text=ucbblue] at (1.3, 2.32) {Equivalente de Thévenin (Red N)};
+  \draw (0,0) to[V, l={$V_{\text{th}}=6\,\mathrm{V}$}, invert] (0,1.9)
+        to[R, l={$R_{\text{th}}=2\,\mathrm{k\Omega}$}] (3.5,1.9) coordinate(nb) node[above right]{\textbf{b}}
+        to[short, o-, i={$I_L = 1.5\,\mathrm{mA}$}] (5.7,1.9)
+        to[R, l={$R_L = 2\,\mathrm{k\Omega}$}, v={$V_L = 3\,\mathrm{V}$}] (5.7,0)
+        to[short, -o] (3.5,0) -- (0,0);
+  \draw (3.5,0) node[ground]{};
+\end{circuitikz}
+\end{center}
+
+\textbf{Control alternativo sin Thévenin:} al conectar $R_L = 2\,\mathrm{k\Omega}$, la conductancia de \texttt{b} a tierra pasa a $1/4\,\mathrm{k\Omega} + 1/2\,\mathrm{k\Omega}$, resultando $V_a = 7.5\,\mathrm{V}$, $V_b = 3\,\mathrm{V}$ y $P_L = 3^2/2000 = 4.50\,\mathrm{mW}$. La tensión del puerto cae de $6\,\mathrm{V}$ a $3\,\mathrm{V}$ por la caída interna en $R_{\text{th}}$ (y $R_L = R_{\text{th}}$ corresponde a máxima transferencia resistiva CC).
+
+\textbf{Rúbrica P2 (20 p):}
+\begin{itemize}\setlength\itemsep{1.5pt}
+  \item \textbf{2a [5 p]:} puerto externo abierto manteniendo $R_4$ dentro [2]; $V_{\text{th}} = 6\,\mathrm{V}$ positivo en \texttt{b} [3]. Admitir uso de P1 u otro método.
+  \item \textbf{2b [7 p]:} fuente de $18\,\mathrm{V}$ en corto [2]; $R_1\parallel R_2 = 2\,\mathrm{k\Omega}$ [2]; serie con $R_3 = 4\,\mathrm{k\Omega}$ [1]; $R_{\text{th}} = R_4 \parallel 4\,\mathrm{k\Omega} = 2\,\mathrm{k\Omega}$ [2].
+  \item \textbf{2c [6 p]:} esquema Thévenin + carga y divisor [2]; $V_L = 3\,\mathrm{V}$ [2]; $P_L = 4.50\,\mathrm{mW}$ [2].
+  \item \textbf{2d [2 p]:} cae tensión interna sobre $R_{\text{th}}$ cuando circula corriente [2].
+\end{itemize}
+
+% =========================================================================
+% P3 — 25 PUNTOS (T3 / WE3)
+% =========================================================================
+\section*{P3 — Conmutación y transitorio RC (T3 / EC3) \hfill {\normalsize\normalfont(25 puntos)}}
+
+\textbf{Desarrollo completo (WE3):}
+Por continuidad ideal de tensión en el capacitor, $V_i = v_C(0^+) = v_C(0^-) = \mathbf{1.00\,\mathrm{V}}$. En estado estacionario CC, $C$ es circuito abierto ($i_C(\infty)=0$), por lo que $V_f = v_C(\infty) = \mathbf{6.00\,\mathrm{V}}$.
+Desactivando la fuente independiente $V_{\text{th}}$ en la red postconmutación (sin $R_L$ de P2):
+\[
+  R_{\text{eq}} = R_{\text{th}} + R_s = 2.00 + 1.00 = \mathbf{3.00\,\mathrm{k\Omega}}, \qquad
+  \tau = R_{\text{eq}} C = 3000 \times 20\times 10^{-6} = \mathbf{0.060\,\mathrm{s} = 60\,\mathrm{ms}}.
+\]
+\[
+  v_C(t) = 6 + (1 - 6)\,e^{-t/0.060} = \mathbf{6 - 5\,e^{-t/0.060}\,\mathrm{V}} \quad (t \ge 0,\; t\text{ en s}).
+\]
+A $t = 60.0\,\mathrm{ms} = \tau$: $v_C(60\,\mathrm{ms}) = 6 - 5\,e^{-1} = 6 - 5(0.367879) = \mathbf{4.161\,\mathrm{V}}$ ($4.1606\,\mathrm{V}$).
+En una $\tau$ se recorre el 63.21\% del \textbf{cambio total de $5\,\mathrm{V}$} ($1 + 5\times 0.63212 = 4.161\,\mathrm{V}$), no el 63.21\% de la tensión final absoluta.
+
+\textbf{Verificación:} $v_C(0) = 1\,\mathrm{V}$, $v_C(\infty) = 6\,\mathrm{V}$, $dv_C/dt = +(5/\tau)e^{-t/\tau} > 0$. \textit{Nota de independencia:} aplicar $V_{\text{th}}=6\,\mathrm{V}$ y $R_{\text{th}}=2\,\mathrm{k\Omega}$ dados en P3 aun si P1/P2 fueron incorrectos.
+
+\textbf{Rúbrica P3 (25 p):}
+\begin{itemize}\setlength\itemsep{1.5pt}
+  \item \textbf{3a [5 p]:} continuidad $V_i = 1\,\mathrm{V}$ [3]; circuito abierto final CC $V_f = 6\,\mathrm{V}$ [2].
+  \item \textbf{3b [7 p]:} fuente de Thévenin desactivada [1]; $R_{\text{eq}} = 2\,\mathrm{k\Omega} + 1\,\mathrm{k\Omega} = 3\,\mathrm{k\Omega}$ [3]; $\tau = 60\,\mathrm{ms}$ [3].
+  \item \textbf{3c [7 p]:} forma estándar correcta [3]; $v_C(t) = 6 - 5e^{-t/0.060}\,\mathrm{V}$ ($t$ en s) con signos y unidades [4].
+  \item \textbf{3d [4 p]:} evaluación $e^{-1} = 0.367879$ [2]; $v_C(60\,\mathrm{ms}) = 4.1606\,\mathrm{V}$ [2].
+  \item \textbf{3e [2 p]:} 63.21\% del cambio total de $5\,\mathrm{V}$ (no de la tensión final absoluta) [2].
+\end{itemize}
+
+% =========================================================================
+% P4 — 25 PUNTOS (T4 / WE4)
+% =========================================================================
+\section*{P4 — Filtro RC en régimen senoidal (T4 / EC4) \hfill {\normalsize\normalfont(25 puntos)}}
+
+\textbf{Desarrollo completo (WE4):}
+Red autónoma (sin $R_{\text{th}}$ de etapas previas). Con $f = 200\,\mathrm{Hz}$:
+\[
+  \omega = 2\pi(200) = \mathbf{1256.637\,\mathrm{rad/s}}, \qquad
+  \phasor{V}_{\text{in}} = \mathbf{5.00\angle 30^\circ\,\mathrm{V}}\text{ (pico)}, \qquad
+  Z_C = \frac{1}{j\omega C_f} = \mathbf{-j\,1591.55\,\Omega}.
+\]
+Divisor fasorial multiplicando numerador y denominador por $j\omega C_f$:
+\[
+  H(j\omega) = \frac{Z_C}{R_f + Z_C} = \frac{\frac{1}{j\omega C_f}}{R_f + \frac{1}{j\omega C_f}} = \mathbf{\frac{1}{1 + j\omega R_f C_f}}.
+\]
+Parámetros de frecuencia y respuesta:
+\[
+  \tau_f = R_f C_f = 0.75\,\mathrm{ms}, \qquad f_c = \frac{1}{2\pi\tau_f} = \mathbf{212.207\,\mathrm{Hz}}, \qquad x = \frac{f}{f_c} = \omega\tau_f = \mathbf{0.942478}.
+\]
+\[
+  |H| = \frac{1}{\sqrt{1+x^2}} = \mathbf{0.727727}, \qquad \varphi_H = -\arctan(x) = \mathbf{-43.3038^\circ}.
+\]
+\[
+  V_{\text{out,pico}} = 5\times 0.727727 = \mathbf{3.63864\,\mathrm{V}}, \qquad \varphi_{\text{out}} = 30^\circ - 43.3038^\circ = \mathbf{-13.3038^\circ}.
+\]
+\[
+  v_{\text{out}}(t) = \mathbf{3.639\cos(2\pi\cdot 200t - 13.304^\circ)\,\mathrm{V}}.
+\]
+\textbf{Validación independiente:} forma rectangular $H = (1-jx)/(1+x^2) = 0.529587 - j0.499124$. Al aumentar mucho la frecuencia, $|H| \to 0$ y $\varphi_H \to -90^\circ$; la frecuencia de salida sigue siendo $200\,\mathrm{Hz}$. La fase absoluta ($-13.30^\circ$) se distingue de la fase relativa a la entrada ($-43.30^\circ$).
+
+\textbf{Rúbrica P4 (25 p):}
+\begin{itemize}\setlength\itemsep{1.5pt}
+  \item \textbf{4a [4 p]:} $\omega = 1256.637\,\mathrm{rad/s}$ [1]; $\phasor{V}_{\text{in}} = 5\angle 30^\circ\,\mathrm{V}$ [1]; $Z_C = -j1591.55\,\Omega$ [2].
+  \item \textbf{4b [5 p]:} divisor $Z_C/(R_f+Z_C)$ [2]; multiplicación por $j\omega C_f$ y resultado $H = 1/(1+j\omega R_f C_f)$ [3].
+  \item \textbf{4c [5 p]:} $\tau_f = 0.75\,\mathrm{ms}$ [1]; $f_c = 212.207\,\mathrm{Hz}$ [2]; $x = 0.942478$ [2].
+  \item \textbf{4d [6 p]:} $|H| = 0.727727$ [2]; $\varphi_H = -43.3038^\circ$ [2]; $V_{\text{out,pico}} = 3.63864\,\mathrm{V}$ [2].
+  \item \textbf{4e [5 p]:} fase absoluta $-13.3038^\circ$ [2]; $v_{\text{out}}(t) = 3.639\cos(2\pi\cdot 200t - 13.304^\circ)\,\mathrm{V}$ [2]; tendencia a alta frecuencia ($|H|\downarrow$, $\varphi_H\to -90^\circ$) y distinción fase absoluta/relativa [1].
+\end{itemize}
+
+% =========================================================================
+% P5 — 10 PUNTOS (T5 / WE5)
+% =========================================================================
+\section*{P5 — Decisión de diseño y evidencia (T5 / Transversal) \hfill {\normalsize\normalfont(10 puntos)}}
+
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+  \toprule
+  \textbf{Frecuencia} & \textbf{Opción A ($1.50\,\mathrm{k\Omega}$)} & \textbf{Opción B ($3.00\,\mathrm{k\Omega}$)} & \textbf{Requisito} & \textbf{Evaluación} \\
+  \midrule
+  $200\,\mathrm{Hz}$ & $0.727727$ ($0.728$) \textbf{CUMPLE} & $0.468650$ ($0.469$) \textcolor{alertred}{FALLA} & $|H| \ge 0.65$ & Solo A cumple \\
+  $1000\,\mathrm{Hz}$ & $0.207584$ ($0.208$) \textbf{CUMPLE} & $0.105511$ ($0.106$) \textbf{CUMPLE} & $|H| \le 0.25$ & Ambas cumplen \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Selección:} \textbf{Elegir Opción A.} Aunque B atenúa más a $1000\,\mathrm{Hz}$, incumple la preservación de la señal útil a $200\,\mathrm{Hz}$.
+
+\textbf{Rúbrica P5 (10 p):}
+\begin{itemize}\setlength\itemsep{1.5pt}
+  \item \textbf{5a [5 p]:} evaluación a $200\,\mathrm{Hz}$ ($A=0.728\ge 0.65$, $B=0.469<0.65$) [2]; a $1000\,\mathrm{Hz}$ ambas $\le 0.25$ [1]; selección justificada de \textbf{A} por cumplir ambos requisitos [2].
+  \item \textbf{5b [3 p]:} simulación SPICE (barrido AC a $200/1000\,\mathrm{Hz}$ e identificación de $V(\text{out})/V(\text{in})$ y fase) [1]; banco futuro (CH1/CH2, $V_{pp}$ a ambas frecuencias, desfase y autorización/seguridad) [1]; al menos una limitación realista (tolerancias R/C, carga de sonda, impedancia de generador) [1].
+  \item \textbf{5c [2 p]:} clasificar los cuatro valores como \textbf{predicciones del modelo ideal} (no mediciones) [1]; justificación por ausencia de adquisición física/capturas [1].
+\end{itemize}
+
+% =========================================================================
+% POLÍTICA GENERAL DE CORRECCIÓN
+% =========================================================================
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue, title=\textbf{Política general de corrección}]
+  \footnotesize
+  \begin{itemize}\setlength\itemsep{1.5pt}
+    \item \textbf{Suma auditada:} $20 + 20 + 25 + 25 + 10 = 100$ puntos.
+    \item \textbf{Errores de arrastre:} puntuar el procedimiento posterior correcto y coherente con un valor anterior erróneo sin penalizar dos veces el mismo origen, salvo magnitudes físicamente imposibles no advertidas. P3 es independiente por datos explícitos y P4 usa nueva topología.
+    \item \textbf{Equivalencias aceptadas:} KCL con corrientes entrantes o salientes, forma polar o rectangular, unidades coherentes ($\mathrm{k\Omega}/\mathrm{mA}/\mathrm{mW}$ y $\mathrm{s}/\mathrm{ms}$).
+    \item \textbf{Tolerancias orientativas por redondeo:} tensiones $\pm 0.02\,\mathrm{V}$, $f_c$ $\pm 0.5\,\mathrm{Hz}$, ganancias $\pm 0.005$, ángulos $\pm 0.5^\circ$, tiempos $\pm 0.5\,\mathrm{ms}$ (admitir diferencias mayores si provienen de redondeos intermedios explícitos y justificados).
+    \item \textbf{Desarrollo obligatorio:} sin procedimiento no se otorga puntaje total aunque coincida el valor final. No exigir datos reales de laboratorio ni archivos.
+  \end{itemize}
+\end{tcolorbox}
+
+\end{document}

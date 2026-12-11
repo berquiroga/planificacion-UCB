@@ -1,0 +1,94 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.65cm, top=1.85cm, bottom=1.75cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\newcommand{\phasor}[1]{\widetilde{#1}}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} $\mid$ Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-121 Circuitos Electrónicos I $\mid$ Formulario Común (A3)}
+\lfoot{Gestión 2-2026 $\mid$ Autorizado por decisión docente}
+\rfoot{Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{A3 — FORMULARIO MATEMÁTICO COMÚN (ESTUDIANTES)}]
+  \centering
+  \textbf{Universidad Católica Boliviana ``San Pablo'' — Sede Tarija} \quad$\cdot$\quad
+  IMT-121 Circuitos Electrónicos I \quad$\cdot$\quad \textbf{Evaluación Final Integradora}\\
+  \footnotesize\textit{Autorizado por decisión docente. Entregar una copia idéntica a cada estudiante junto con A1. No contiene resultados particulares.}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=white, colframe=ucbblue!80, title=\textbf{1. Circuitos de Corriente Continua (CC), Redes y Thévenin}]
+  \begin{align*}
+    V &= I R, & G &= \frac{1}{R}, & \sum I_{\text{nodo}} &= 0, & I_{a \to b} &= \frac{V_a - V_b}{R}, & \mathbf{G}\mathbf{V} &= \mathbf{I}
+  \end{align*}
+  \begin{align*}
+    R_{\text{serie}} &= \sum R_i, & \frac{1}{R_{\text{par}}} &= \sum \frac{1}{R_i}, & P &= V I = I^2 R = \frac{V^2}{R}
+  \end{align*}
+  \begin{itemize}\setlength\itemsep{2pt}
+    \item \textbf{Equivalente de Thévenin:} $V_{\text{th}} = V_{\text{oc}}$ (tensión de circuito abierto en el puerto). Para hallar $R_{\text{th}}$, anular fuentes independientes de tensión (cortocircuito) y de corriente (circuito abierto).
+    \item \textbf{Carga conectada $R_L$:}
+      \[
+        V_L = V_{\text{th}}\,\frac{R_L}{R_{\text{th}} + R_L}, \qquad P_L = \frac{V_L^2}{R_L}.
+      \]
+    \item \textbf{Máxima transferencia de potencia resistiva en CC:} ocurre cuando $R_L = R_{\text{th}}$.
+  \end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=white, colframe=ucbblue!80, title=\textbf{2. Respuesta Transitoria de Primer Orden (RC)}]
+  \begin{align*}
+    v_C(0^+) &= v_C(0^-), & \tau &= R_{\text{eq}} C
+  \end{align*}
+  \[
+    v_C(t) = V_f + (V_i - V_f)\,e^{-t/\tau} \quad (t \ge 0), \qquad v_C(\tau) = V_i + 0.63212\,(V_f - V_i)
+  \]
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=white, colframe=ucbblue!80, title=\textbf{3. Régimen Senoidal Permanente y Fasores Pico}]
+  \begin{align*}
+    v(t) &= V_m \cos(\omega t + \varphi) \;\longleftrightarrow\; \phasor{V} = V_m \angle \varphi, & \omega &= 2\pi f, & T &= \frac{1}{f}, & j^2 &= -1
+  \end{align*}
+  \begin{align*}
+    Z_R &= R, & Z_L &= j\omega L, & Z_C &= \frac{1}{j\omega C} = -\frac{j}{\omega C}, & \phasor{V}_{\text{out}} &= \phasor{V}_{\text{in}}\,\frac{Z_{\text{out}}}{Z_{\text{serie}} + Z_{\text{out}}}
+  \end{align*}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=white, colframe=ucbblue!80, title=\textbf{4. Filtro RC Pasabajos Ideal (Salida sobre el Capacitor $C$)}]
+  \begin{align*}
+    H(j\omega) &= \frac{Z_C}{R + Z_C} = \frac{1}{1 + j\omega R C}, & f_c &= \frac{1}{2\pi R C}, & x &= \omega R C = \frac{f}{f_c}
+  \end{align*}
+  \begin{align*}
+    |H| &= \frac{1}{\sqrt{1 + x^2}}, & \varphi_H &= -\arctan(x), & V_{\text{out,pico}} &= |H|\,V_{\text{in,pico}}, & \varphi_{\text{out}} &= \varphi_{\text{in}} + \varphi_H
+  \end{align*}
+  \[
+    G_{\text{dB}} = 20\log_{10}|H| \quad (\text{si se requiere interpretación})
+  \]
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue!70, title=\textbf{5. Prefijos, Unidades y Constantes}]
+  \[
+    1\,\mathrm{k\Omega} = 10^3\,\Omega, \qquad 1\,\mu\mathrm{F} = 10^{-6}\,\mathrm{F}, \qquad 1\,\mathrm{ms} = 10^{-3}\,\mathrm{s}, \qquad 1\,\mathrm{mW} = 10^{-3}\,\mathrm{W}, \qquad \pi \approx 3.14159265
+  \]
+\end{tcolorbox}
+
+\end{document}

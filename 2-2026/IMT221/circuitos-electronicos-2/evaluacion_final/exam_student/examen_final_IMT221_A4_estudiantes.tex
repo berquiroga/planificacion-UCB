@@ -1,0 +1,210 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.7cm, top=1.9cm, bottom=1.8cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage[american]{circuitikz}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{alertred}{RGB}{170, 25, 25}
+\definecolor{bordergray}{RGB}{150, 160, 175}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} $\mid$ Circuitos Electrónicos II}
+\chead{}
+\rhead{IMT-221 $\mid$ Examen Final Integrador (A4)}
+\lfoot{Evaluación individual 100\% escrita $\mid$ Borrador docente}
+\rfoot{Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\newcommand{\espacio}[1]{%
+  \begin{tcolorbox}[colback=white, colframe=bordergray, boxrule=0.5pt, height=#1, left=6pt, right=6pt, top=4pt, bottom=4pt]
+    {\scriptsize\color{bordergray}\textit{Espacio de desarrollo (modelo, sustituciones con unidades e interpretación física):}}
+  \end{tcolorbox}%
+}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{A4 — IMT-221: EXAMEN FINAL INTEGRADOR — CUADERNILLO ESTUDIANTIL (BORRADOR DOCENTE)}]
+  \centering
+  \textbf{UCB Tarija $\cdot$ Circuitos Electrónicos II $\cdot$ Evaluación individual, 100\% escrita}
+\end{tcolorbox}
+
+\noindent\textbf{Nombre:} \hrulefill \quad \textbf{Fecha:} \underline{\hspace{2.8cm}}
+
+\vspace{2pt}
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue!75, boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+  \footnotesize
+  \textbf{Duración de diseño propuesta:} 120 minutos (\textbf{pendiente de confirmación oficial}). \quad \textbf{Puntaje:} 100 puntos.\\
+  \textbf{Material:} calculadora científica y formulario común (A3) proporcionado por el docente. Sin montaje ni simulación durante la prueba.\\
+  \textbf{Instrucciones:} Identifique el modelo, sustituya con unidades y explique qué implican los resultados. Los parámetros numéricos de este examen son \textbf{hipotéticos} y no provienen de mediciones de los laboratorios. Se admite rediseño alternativo técnicamente justificado. Cada etapa incluye datos propios: \textbf{no necesita haber resuelto la anterior}. Las ecuaciones generales están en el formulario común.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=ucbblue!3!white, colframe=ucbblue!70, title=\textbf{Caso único — Monitoreo de cambios lentos de una variable mediante puente NTC}]
+  \footnotesize
+  Un equipo quiere estimar variaciones lentas de la resistencia de un NTC a partir de la \textbf{amplitud} de una señal producida por un puente excitado con portadora senoidal de \textbf{$10\,\mathrm{kHz}$}. Existe una interferencia de red de \textbf{$50\,\mathrm{Hz}$}. La propuesta inicial \textbf{no se ha validado en conjunto}: el Twin-T y su posición, las referencias eléctricas, la capacidad de la detección a $10\,\mathrm{kHz}$ y la compatibilidad entre bandas deben evaluarse. \textbf{No se pide diseñar un demodulador, un controlador ni una cadena física nueva.}
+\end{tcolorbox}
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.35cm,
+  blk/.style={draw=ucbblue, fill=ucbblue!6, rounded corners=2pt, align=center, font=\scriptsize\bfseries, minimum height=0.95cm, inner sep=3pt},
+  warn/.style={draw=alertred, fill=alertred!6, rounded corners=2pt, align=center, font=\scriptsize\bfseries, minimum height=0.95cm, inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+  \node[blk] (b1) {Puente NTC\\($10\,\mathrm{kHz}$, $A(t)$ lenta)};
+  \node[warn, right=of b1] (b2) {Twin-T pasivo\\(notch $50\,\mathrm{Hz}$)};
+  \node[blk, right=of b2] (b3) {In-Amp\\(Hito 2)};
+  \node[warn, right=of b3] (b4) {Sallen--Key LP\\($\sim 10\,\mathrm{Hz}$, Lab 6)};
+  \node[warn, right=of b4] (b5) {Superdiodo\\(Lab 5)};
+  \node[blk, right=of b5] (b6) {Indicador};
+  \draw[arr] (b1) -- (b2);
+  \draw[arr] (b2) -- (b3);
+  \draw[arr] (b3) -- (b4);
+  \draw[arr] (b4) -- (b5);
+  \draw[arr] (b5) -- (b6);
+\end{tikzpicture}
+\end{center}
+
+% =========================================================================
+% E1 — ARQUITECTURA, BANDAS Y NODOS (20 PUNTOS)
+% =========================================================================
+\section*{E1. Arquitectura, bandas y nodos \hfill {\normalsize\normalfont(20 puntos)}}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item \textbf{(6 pts)} Identifique la \textbf{información útil}, la portadora y la interferencia, incluyendo sus frecuencias relevantes. Explique la diferencia entre amplitud lenta y oscilación rápida.
+  \item \textbf{(7 pts)} Detecte \textbf{dos} incompatibilidades técnicas concretas en la cadena propuesta, con mecanismo físico: una debe considerar la ubicación del pasa-bajos; otra puede tratar carga, referencia, saturación o detector.
+  \item \textbf{(4 pts)} Distinga el propósito del Twin-T centrado a $50\,\mathrm{Hz}$ y el del Sallen--Key cercano a $10\,\mathrm{Hz}$; indique por qué no son intercambiables.
+  \item \textbf{(3 pts)} Nombre \textbf{dos nodos} donde mediría amplitud/espectro y qué pregunta respondería cada medición.
+\end{enumerate}
+
+% =========================================================================
+% E2 — HITOS 1 Y 2: CARGA, DIFERENCIAL Y MODO COMÚN (25 PUNTOS)
+% =========================================================================
+\section*{E2. Hitos 1 y 2 — Carga, diferencial y modo común \hfill {\normalsize\normalfont(25 puntos)}}
+
+\textbf{Ensayo de carga independiente:} a \textbf{$10\,\mathrm{kHz}$}, el puente se aproxima por un equivalente de Thévenin con $V_{\text{Th}} = 120\,\mathrm{mV\text{ pico}}$ e impedancia resistiva $R_{\text{Th}} = 6.0\,\mathrm{k\Omega}$. La etapa pasiva que se le conecta presenta $R_{\text{in}} = 18.0\,\mathrm{k\Omega}$ a esa frecuencia. No extrapole esta resistencia aproximada a otras frecuencias.
+
+\begin{center}
+\begin{circuitikz}[scale=0.80, transform shape, thick]
+  \draw[dashed, ucbblue, fill=ucbblue!4] (-1.8,-0.45) rectangle (3.6,2.85);
+  \node[font=\scriptsize\bfseries, text=ucbblue, anchor=south] at (0.9, 2.92) {Puente NTC (Thévenin a $10\,\mathrm{kHz}$)};
+  \draw (0,0) to[sV, l={$V_{\text{Th}} = 120\,\mathrm{mV_p}$}] (0,1.85)
+        to[R, l={$R_{\text{Th}} = 6.0\,\mathrm{k\Omega}$}] (3.6,1.85)
+        to[short, o-] (5.4,1.85)
+        to[R, l={$R_{\text{in}} = 18.0\,\mathrm{k\Omega}$}, v={$V_c$}] (5.4,0)
+        to[short, -o] (3.6,0) -- (0,0);
+  \draw (3.6,0) node[ground]{};
+\end{circuitikz}
+\end{center}
+
+\textbf{Ensayo independiente del In-Amp:} entradas respecto de \texttt{GND} común $v_+ = 0.756\,\mathrm{V}$, $v_- = 0.744\,\mathrm{V}$; modelo $A_d = 40\,\mathrm{V/V}$, $A_{\text{cm}} = 0.020\,\mathrm{V/V}$, $V_{\text{offset}} = +0.010\,\mathrm{V}$. Suponga linealidad solo para realizar el cálculo; la alimentación y los rangos reales no se suministran. En un segundo instante se agregan $+0.200\,\mathrm{V}$ \textbf{a ambas entradas}.
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item \textbf{(7 pts)} Calcule la amplitud sobre $R_{\text{in}}$, el factor de carga $K_L$ y la pérdida en $\mathrm{dB}$ respecto de $V_{\text{Th}}$; explique qué significa (y qué \textbf{no} significa) esa pérdida.
+  \item \textbf{(7 pts)} Halle $v_d$, $v_{\text{cm}}$, aporte diferencial, común y \textit{offset}, y la salida del In-Amp en el primer instante.
+  \item \textbf{(5 pts)} Calcule $\mathrm{CMRR}$ en forma lineal y en $\mathrm{dB}$, con unidades o indicación de magnitud adimensional.
+  \item \textbf{(4 pts)} Calcule la nueva salida y el cambio debido a la interferencia común; explique por qué no se cancela exactamente.
+  \item \textbf{(2 pts)} Cite \textbf{dos} condiciones del circuito físico que faltaría verificar para admitir los resultados anteriores.
+\end{enumerate}
+
+% =========================================================================
+% E3 — LAB 5: RECTIFICACIÓN Y LÍMITES (15 PUNTOS)
+% =========================================================================
+\section*{E3. Lab 5 — Rectificación y límites \hfill {\normalsize\normalfont(15 puntos)}}
+
+\textbf{Ensayo aislado de laboratorio a $100\,\mathrm{Hz}$:} una senoide sin \textit{offset} se aplica separadamente a (D) un rectificador convencional de media onda positiva modelado por $v_{o,D} = \max(v_i - V_\gamma, 0)$ con \textbf{umbral ficticio $V_\gamma = 0.50\,\mathrm{V}$}, y (P) un superdiodo \textbf{idealizado} no inversor: $v_i$ entra a $(+)$, salida interna del op-amp $v_a$ al ánodo del diodo, cátodo a salida $v_{o,P}$, entrada $(-)$ sensa $v_{o,P}$, carga desde $v_{o,P}$ a \texttt{GND}. Se estudian picos de entrada de \textbf{$0.35\,\mathrm{V}$} y \textbf{$0.90\,\mathrm{V}$}. Hay rieles suficientes \textit{solo para el modelo idealizado}.
+
+\begin{center}
+\begin{circuitikz}[scale=0.74, transform shape, thick]
+  % (D) Convencional
+  \node[font=\footnotesize\bfseries, text=ucbblue] at (1.6, 2.45) {(D) Rectificador convencional};
+  \draw (0,1.45) node[left]{$v_i$} to[D, l={$V_\gamma=0.50\,\mathrm{V}$}, o-*] (2.5,1.45) to[short, -o] (3.4,1.45) node[right]{$v_{o,D}$};
+  \draw (2.5,1.45) to[R, l_={$R_L$}] (2.5,-0.2) node[ground]{};
+  % Separador visual
+  \draw[dashed, gray!60] (4.3,-0.6) -- (4.3,2.6);
+  % (P) Superdiodo (lazo de realimentación separado de la rama de R_L)
+  \node[font=\footnotesize\bfseries, text=ucbblue] at (8.9, 2.45) {(P) Superdiodo no inversor (idealizado)};
+  \draw (6.8,1.2) node[op amp, noinv input up](oa){};
+  \draw (5.0,1.69) node[left]{$v_i$} to[short, o-] (oa.+);
+  \draw (oa.out) -- ++(0.35,0) coordinate(va) node[above]{$v_a$}
+        to[D, *-*] ++(1.95,0) coordinate(vfb)
+        to[short, *-*] ++(1.15,0) coordinate(vop)
+        to[short, -o] ++(0.80,0) node[right]{$v_{o,P}$};
+  % Lazo de realimentación negativa desde vfb (completamente libre de R_L)
+  \draw[ucbblue] (vfb) -- ++(0,-1.45) -| (5.3,0.71) -- (oa.-);
+  % Resistencia de carga R_L separada a la derecha en vop
+  \draw (vop) to[R, l={$R_L$}] ++(0,-1.45) node[ground]{};
+\end{circuitikz}
+\end{center}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item \textbf{(5 pts)} Obtenga los picos de salida del circuito D y del P para ambas amplitudes. Explique la diferencia.
+  \item \textbf{(5 pts)} Describa para $v_i > 0$ y $v_i < 0$ estado del diodo P, realimentación, salida $v_{o,P}$ y tendencia de $v_a$. ¿Cuándo no es válida la igualdad virtual de entradas?
+  \item \textbf{(5 pts)} ¿Demuestra este ensayo de $100\,\mathrm{Hz}$ que el mismo LM358N puede detectar fielmente la \textbf{amplitud de la portadora de $10\,\mathrm{kHz}$}? Responda y nombre \textbf{tres} verificaciones o límites relevantes. No se pide cálculo de un detector nuevo.
+\end{enumerate}
+
+
+% =========================================================================
+% E4 — LAB 6: SALLEN–KEY, BODE Y COMPATIBILIDAD (25 PUNTOS)
+% =========================================================================
+\section*{E4. Lab 6 — Sallen--Key, Bode y compatibilidad \hfill {\normalsize\normalfont(25 puntos)}}
+
+\textbf{Sección independiente ideal de filtro:} Sallen--Key pasa-bajos en ganancia unitaria. $V_{\text{in}}$--$R_1$--$x$--$R_2$--$y \to (+)$; $C_2$ entre $y$ y \texttt{GND}; $C_1$ entre $x$ y salida $v_o$; la entrada $(-)$ está unida \textbf{directamente} a $v_o$. $R_1 = R_2 = 12.0\,\mathrm{k\Omega}$, $C_1 = C_2 = 1.00\,\mu\mathrm{F}$, amplificador ideal sin carga. Use la topología del formulario común. \textbf{Las lecturas de $50\,\mathrm{Hz}$ y $10\,\mathrm{kHz}$ son predicciones ideales, NO medidas del LM358N.}
+
+\begin{center}
+\begin{circuitikz}[scale=0.76, transform shape, thick]
+  \draw (0,1.4) node[left]{$V_{\text{in}}$} to[R, l={$R_1=12\,\mathrm{k\Omega}$}, o-*] (2.4,1.4) coordinate(nx) node[below]{$x$}
+        to[R, l={$R_2=12\,\mathrm{k\Omega}$}, *-*] (4.8,1.4) coordinate(ny) node[above]{$y$}
+        -- (5.7,1.4);
+  \draw (ny) to[C, l_={$C_2=1\,\mu\mathrm{F}$}] (4.8,0) node[ground]{};
+  \draw (6.9,1.0) node[op amp, noinv input up](oa){};
+  \draw (5.7,1.4) -- (oa.+);
+  \draw (oa.out) to[short, -o] (9.0,1.0) node[right]{$v_o$};
+  \draw (oa.out) -- ++(0.3,0) coordinate(vo) -- ++(0,-1.9) -| (5.4,0.5) -- (oa.-);
+  \draw (nx) -- (2.4,2.6) to[C, l={$C_1=1\,\mu\mathrm{F}$}] (8.3,2.6) -| (vo);
+\end{circuitikz}
+\end{center}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item \textbf{(7 pts)} Escriba $H(s)$, obtenga $RC$, $\omega_0$, $f_0$ y $Q$ (con unidades). ¿Es Butterworth de segundo orden?
+  \item \textbf{(6 pts)} Determine la \textbf{ganancia en $\mathrm{dB}$} y la \textbf{fase} en $f = f_0$ y la frecuencia de corte de $-3\,\mathrm{dB}$. Explique por qué no coincide con $f_0$.
+  \item \textbf{(5 pts)} Determine la magnitud y atenuación teórica en $\mathrm{dB}$ a \textbf{$50\,\mathrm{Hz}$}. ¿Alcanza esta sección por sí sola $-40\,\mathrm{dB}$ a esa frecuencia?
+  \item \textbf{(7 pts)} Determine o estime la atenuación teórica de esta \textbf{sección ideal} a \textbf{$10\,\mathrm{kHz}$}. ¿Qué ocurriría con la información transportada por la portadora al colocarla \textbf{antes} de cualquier recuperación de amplitud? ¿Por qué no debe presentarse ese valor ideal como medición física?
+\end{enumerate}
+
+
+% =========================================================================
+% E5 — DIAGNÓSTICO Y REDISEÑO VERIFICABLE (15 PUNTOS)
+% =========================================================================
+\section*{E5. Diagnóstico y rediseño verificable \hfill {\normalsize\normalfont(15 puntos)}}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item \textbf{(6 pts)} Proponga una \textbf{cadena de bloques candidata} para recuperar la magnitud que varía lentamente. Ubique una función explícita de \textbf{detección/recuperación de amplitud} antes del filtrado de baja frecuencia, y justifique el papel de los otros bloques. Se aceptan órdenes alternativos motivados; no diseñe un demodulador en componentes.
+  \item \textbf{(6 pts)} Proponga \textbf{tres ensayos reproducibles}, cada uno con: estímulo o condición controlada, nodo(s) de medida, resultado que buscaría y evidencia que archivaría. Debe cubrir \textbf{carga/interfaz}, \textbf{In-Amp o interferencia} y \textbf{detección más filtrado}.
+  \item \textbf{(3 pts)} Diferencie \textbf{resultado calculado}, \textbf{resultado simulado} y \textbf{resultado medido}; explique qué exigiría para declarar validada la cadena completa.
+\end{enumerate}
+
+
+\vspace{4pt}
+\begin{center}\textbf{Fin.} Revise las unidades, los supuestos y las explicaciones. No confunda frecuencia de la portadora con frecuencia de la variable lenta.\end{center}
+
+\end{document}

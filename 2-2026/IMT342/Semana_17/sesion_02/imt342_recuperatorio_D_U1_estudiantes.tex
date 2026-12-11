@@ -1,0 +1,141 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage{tgcursor}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath, amssymb}
+\usepackage[margin=1.75cm, top=2.0cm, bottom=1.9cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\refname}{Referencias}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{offcolor}{RGB}{235, 242, 250}
+\definecolor{readcolor}{RGB}{255, 248, 225}
+\definecolor{movcolor}{RGB}{253, 237, 236}
+\definecolor{alertred}{RGB}{170, 25, 25}
+\definecolor{warnamber}{RGB}{185, 110, 0}
+\definecolor{bordergray}{RGB}{150, 160, 175}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\small\textbf{IMT-342} $\mid$ Robótica}
+\chead{\small Recuperatorio Integrado U1 + U2 — Cuadernillo U1}
+\rhead{\small\textbf{Versión D}}
+\lfoot{\footnotesize Universidad Católica Boliviana ``San Pablo'' — Sede Tarija}
+\rfoot{\footnotesize Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\newcommand{\ucbbox}[4]{%
+  \vspace{4pt}\noindent
+  \fcolorbox{#1}{#2}{%
+    \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+      \vspace{2pt}%
+      {\small\textbf{\textcolor{#1}{#3}}}\\[2pt]
+      {\footnotesize #4}%
+      \vspace{2pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\newcommand{\espacio}[1]{%
+  \vspace{3pt}\noindent
+  \fcolorbox{bordergray}{white}{%
+    \parbox[t][#1][t]{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+      {\scriptsize\textcolor{bordergray}{\textit{Desarrollo, matrices, verificación y justificación:}}}%
+    }%
+  }\vspace{4pt}%
+}
+
+\begin{document}
+
+% ============================================================================
+% PORTADA / CABECERA CUADERNILLO U1 (45 MIN — SIN CALCULADORA NI FORMULARIO)
+% ============================================================================
+\begin{center}
+    {\large\textbf{\textcolor{ucbblue}{UNIVERSIDAD CATÓLICA BOLIVIANA ``SAN PABLO'' — SEDE TARIJA}}}\\[2pt]
+    {\small Departamento de Ciencias de la Tecnología e Innovación $\mid$ Ingeniería Mecatrónica}\\[5pt]
+    \rule{\textwidth}{1.2pt}\\[5pt]
+    {\LARGE\textbf{\textcolor{ucbblue}{IMT-342 — Robótica $\mid$ Recuperatorio Integrado U1 + U2}}}\\[2pt]
+    {\large\textbf{Cuadernillo ETAPA I (Unidad I) — Versión D}}\\[4pt]
+    \rule{\textwidth}{1.2pt}
+\end{center}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.45}
+\noindent\begin{tabularx}{\textwidth}{|>{\hsize=1.25\hsize\raggedright\arraybackslash}X|>{\hsize=0.75\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Nombre:} \rule{7.8cm}{0.2pt} & \textbf{Fecha:} \rule{3.8cm}{0.2pt} \\ \hline
+\textbf{Modalidad:} individual, escrita & \textbf{Versión:} \textbf{\textcolor{ucbblue}{D}} (Bloque U1) \\ \hline
+\textbf{Duración bloque U1:} \textbf{45 minutos} {\scriptsize(reloj total del examen: 90 min netos)} & \textbf{Puntaje U1:} \textbf{50 puntos} ($\text{nota\_U1} = 2\times\text{pts\_U1}$ / 100) \\ \hline
+\end{tabularx}
+\endgroup
+
+\ucbbox{alertred}{movcolor}{Condiciones obligatorias — Etapa I (Unidad I)}{%
+    \textbf{Recursos en U1 (45 min):} \textbf{SIN calculadora ni formulario}, como en el EC1 original. Al finalizar, \textbf{entregue este bloque U1 antes de recibir el cuadernillo U2 y los recursos de Etapa II} (calculadora científica no programable y formulario oficial EC2 impreso).\\[2pt]
+    \textbf{Registro separado:} Unidad I = 50 puntos; Unidad II = 50 puntos. Se reportan por separado: \texttt{nota\_U1 = 2 × puntos\_U1}, \texttt{nota\_U2 = 2 × puntos\_U2}, ambas sobre 100. Explique decisiones, operaciones y verificaciones; un número sin razonamiento recibe crédito reducido.
+}
+
+\ucbbox{ucbblue}{offcolor}{Caso único — De un modelo 2R a una decisión de movimiento}{%
+    Un robot \textbf{planar didáctico de dos juntas revolutas (2R)} posiciona una herramienta en el plano horizontal $xy$. \textbf{Aviso de alcance:} se utiliza un \textbf{robot planar didáctico, no la geometría completa del ABB IRB120} (y en U2 un \textbf{modelo dinámico equivalente 1R}). Todas las longitudes están en metros ($\mathrm{m}$) y los ángulos en radianes ($\mathrm{rad}$).\\[2pt]
+    \textbf{Parámetros geométricos (DH estándar):} $a_1 = 2\,\mathrm{m}$, $a_2 = 1\,\mathrm{m}$, $d_1 = d_2 = 0$, $\alpha_1 = \alpha_2 = 0$, $\theta_1 = q_1$, $\theta_2 = q_2$.\\[2pt]
+    \textbf{Configuración de referencia:}
+    $\mathbf{q}_B = \begin{bmatrix} q_{1B} \\ q_{2B} \end{bmatrix} = \begin{bmatrix} \pi/2 \\ -\pi/2 \end{bmatrix}.$
+}
+
+% ============================================================================
+% ETAPA I — PREGUNTAS I.1 A I.5 (50 PUNTOS)
+% ============================================================================
+\section*{ETAPA I — Unidad I: modelos, transformaciones y cinemática directa \hfill {\normalsize\normalfont(50 pts; 45 min)}}
+
+\subsection*{I.1 — Interpretar el modelo antes de calcular \hfill {\normalsize\normalfont(6 puntos)}}
+Identifique qué representan geométricamente $\theta_i, d_i, a_i, \alpha_i$ en la \textbf{convención DH estándar}. Indique cuáles son variables articulares para este mecanismo y por qué.
+
+\subsection*{I.2 — Construir el modelo local \hfill {\normalsize\normalfont(12 puntos)}}
+A partir de la tabla DH proporcionada, construya en la configuración $\mathbf{q}_B$ las transformaciones \textbf{numéricas}:
+\[{}^0T_1(q_{1B}), \qquad {}^1T_2(q_{2B}).\]
+Debe mostrarse la estructura matricial y justificarse cómo aparecen la orientación y la traslación de cada eslabón.
+
+\subsection*{I.3 — Obtener y leer la pose final \hfill {\normalsize\normalfont(12 puntos)}}
+Escriba la \textbf{cadena correcta de marcos}, obtenga ${}^0T_2 = {}^0T_1\,{}^1T_2$, y extraiga:
+\[{}^0\mathbf{p}_2, \qquad {}^0R_2.\]
+Interprete físicamente ambos resultados. ¿Por qué no se puede invertir arbitrariamente el orden de las matrices?
+
+\subsection*{I.4 — Verificación independiente \hfill {\normalsize\normalfont(10 puntos)}}
+Sin repetir la multiplicación de matrices, compruebe mediante geometría/trigonometría planar si la posición calculada es coherente con las longitudes y ángulos dados. Indique además una propiedad que debe satisfacer la matriz ${}^0R_2$ para representar una orientación físicamente válida.
+
+
+\subsection*{I.5 — Auditoría de resultados de un compañero \hfill {\normalsize\normalfont(10 puntos)}}
+Un compañero afirma que, para \textbf{este mismo robot}, una postura produce
+\[\mathbf{p}_{\mathrm{propuesta}} = \begin{bmatrix} 4 \\ 0 \\ 0 \end{bmatrix}\,\mathrm{m}\]
+y propone como rotación
+\[R_{\mathrm{propuesta}} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 1 \end{bmatrix}.\]
+Evalúe \textbf{por separado} las dos afirmaciones. Justifique con una \textbf{restricción geométrica} para la posición y una \textbf{propiedad matemática} para la rotación. No hace falta recalcular toda la FK.
+
+
+\vspace{2pt}
+\begin{center}
+    \rule{0.78\textwidth}{0.6pt}\\[3pt]
+    {\small\textbf{FIN DEL BLOQUE U1 — Entregar este cuadernillo antes de recibir los recursos y el cuadernillo de U2.}}
+\end{center}
+
+\end{document}

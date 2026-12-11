@@ -1,0 +1,157 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.7cm, top=1.9cm, bottom=1.8cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{alertred}{RGB}{170, 25, 25}
+\definecolor{okgreen}{RGB}{22, 101, 52}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{IMT-221} $\mid$ \textcolor{alertred}{\textbf{CONFIDENCIAL — SOLO DOCENTE}}}
+\chead{}
+\rhead{Examen Final Integrador $\mid$ Solucionario y Rúbrica (A5)}
+\lfoot{UCB Sede Tarija $\mid$ NO entregar a estudiantes junto con A4}
+\rfoot{Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=alertred!7!white, colframe=alertred, title=\textbf{A5 — IMT-221: SOLUCIONARIO Y RÚBRICA CONFIDENCIAL — EXAMEN FINAL INTEGRADOR}]
+  \centering
+  \textbf{NO ENTREGAR A ESTUDIANTES junto con el cuadernillo A4.}\\[2pt]
+  \footnotesize Los cálculos corresponden a modelos hipotéticos autocontenidos; no certifican hardware. Los 100 puntos son internos al examen y no redefinen el peso del bloque final en la asignatura (50\% de la nota de curso; conciliación administrativa 40\% físico / 60\% escrito pendiente).
+\end{tcolorbox}
+
+% =========================================================================
+% E1 — ARQUITECTURA (20 PTS)
+% =========================================================================
+\section*{E1 — Arquitectura, bandas y nodos \hfill {\normalsize\normalfont(20 puntos)}}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item \textbf{6 pts:} información útil = amplitud/envolvente que depende lentamente del NTC [2]; portadora \textbf{$10\,\mathrm{kHz}$} [2]; interferencia \textbf{$50\,\mathrm{Hz}$} y distinción entre variable lenta y oscilación rápida [2].
+  \item \textbf{7 pts:} pasa-bajos $\sim 10\,\mathrm{Hz}$ colocado antes del detector atenúa fuertemente la portadora de $10\,\mathrm{kHz}$, por lo que la información codificada en amplitud deja de estar disponible en esa posición [4]. Segundo riesgo con mecanismo físico: Twin-T pasivo carga el puente; problemas de referencias/tierra; posible saturación del In-Amp; superdiodo de $100\,\mathrm{Hz}$ no validado a $10\,\mathrm{kHz}$; una etapa mal ubicada transforma el espectro [3]. Aceptar alternativas argumentadas.
+  \item \textbf{4 pts:} Twin-T: rechazo selectivo alrededor de \textbf{$50\,\mathrm{Hz}$} [2]. Sallen--Key: pasa-bajos que conserva frecuencias bajas y atenúa altas [1]; no sustituye un \textit{notch} y su orden en la cadena importa [1].
+  \item \textbf{3 pts:} ejemplos válidos: salida del puente sin y con Twin-T para comprobar carga; salida del In-Amp para verificar amplitud/saturación; antes y después del detector para comprobar envolvente; entrada/salida del LP posdetección para verificar filtrado. Dos pares nodo--propósito razonables [1.5 c/u].
+\end{enumerate}
+
+% =========================================================================
+% E2 — CARGA E IN-AMP (25 PTS)
+% =========================================================================
+\section*{E2 — Hitos 1 y 2: carga, diferencial y modo común \hfill {\normalsize\normalfont(25 puntos)}}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item \textbf{7 pts:} divisor a $10\,\mathrm{kHz}$:
+    \[
+      V_c = V_{\text{Th}}\,\frac{R_{\text{in}}}{R_{\text{Th}} + R_{\text{in}}} = 120\,\mathrm{mV_p}\cdot\frac{18}{6+18} = \mathbf{90\,\mathrm{mV_p}}\;[3], \qquad
+      K_L = \frac{90}{120} = \mathbf{0.75\,\mathrm{V/V}}\;[2],
+    \]
+    $G_L = 20\log_{10}(0.75) = \mathbf{-2.4988\,\mathrm{dB} \approx -2.50\,\mathrm{dB}}$ [1]. Significa pérdida de amplitud \textbf{por carga} relativa al circuito abierto a $10\,\mathrm{kHz}$, \textbf{no} rechazo a $50\,\mathrm{Hz}$ del \textit{notch} ni atenuación independiente de la frecuencia [1].
+  \item \textbf{7 pts:} $v_d = 0.756 - 0.744 = \mathbf{0.012\,\mathrm{V}} = 12\,\mathrm{mV}$ [1.5]; $v_{\text{cm}} = (0.756+0.744)/2 = \mathbf{0.750\,\mathrm{V}}$ [1.5]; aporte diferencial $v_{od} = 40\times 0.012 = \mathbf{0.480\,\mathrm{V}}$ [1]; aporte común $v_{ocm} = 0.020\times 0.750 = \mathbf{0.015\,\mathrm{V}}$ [1]; \textit{offset} $\mathbf{+0.010\,\mathrm{V}}$ [0.5]; salida total $v_o = 0.480 + 0.015 + 0.010 = \mathbf{0.505\,\mathrm{V}}$ [1.5].
+  \item \textbf{5 pts:} $\mathrm{CMRR} = |40/0.020| = \mathbf{2000}$ (razón adimensional $\mathrm{V/V}$) [2]; $\mathrm{CMRR}_{\text{dB}} = 20\log_{10}(2000) = \mathbf{66.0206\,\mathrm{dB}}$ [3].
+  \item \textbf{4 pts:} tras añadir $+0.200\,\mathrm{V}$ a ambas entradas: $v_+ = 0.956\,\mathrm{V}$, $v_- = 0.944\,\mathrm{V}$, $v_d = 0.012\,\mathrm{V}$, $v_{\text{cm}} = 0.950\,\mathrm{V}$ [1]; $v_o' = 0.480 + 0.019 + 0.010 = \mathbf{0.509\,\mathrm{V}}$ [2]; $\Delta v_o = \mathbf{+0.004\,\mathrm{V}} = 4\,\mathrm{mV}$ porque $A_{\text{cm}} \ne 0$ [1] (dar crédito completo si calcula $\Delta v_o = A_{\text{cm}}\Delta v_{\text{cm}}$ directamente).
+  \item \textbf{2 pts:} dos condiciones físicas por verificar [1 c/u]: rango de modo común de entradas; tensiones de alimentación y excursión de salida; ancho de banda/GBW para $10\,\mathrm{kHz}$; carga y corriente de salida; \textit{offset} real/temperatura; referencias y conexiones. No afirmar viabilidad física sin datos.
+\end{enumerate}
+
+% =========================================================================
+% E3 — RECTIFICACIÓN (15 PTS)
+% =========================================================================
+\section*{E3 — Lab 5: rectificación y límites \hfill {\normalsize\normalfont(15 puntos)}}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item \textbf{5 pts:} circuito D con $V_p = 0.35\,\mathrm{V}$: $\max(0.35 - 0.50, 0) = \mathbf{0\,\mathrm{V}}$ [1]; D con $V_p = 0.90\,\mathrm{V}$: $\max(0.90 - 0.50, 0) = \mathbf{0.40\,\mathrm{V}}$ [1]; superdiodo P idealizado: $\mathbf{0.35\,\mathrm{V}}$ y $\mathbf{0.90\,\mathrm{V}}$ [2]; explicación de compensación de caída solo con lazo cerrado lineal [1].
+  \item \textbf{5 pts:} $v_i > 0$: diodo ON, lazo negativo cerrado, $v_{o,P} \approx v_i$, $v_a \approx v_{o,P} + v_D$ [2.5]. $v_i < 0$: diodo bloquea, lazo abierto, $v_{o,P} \approx 0$ por carga, $v_a$ tiende hacia el riel negativo/saturación [2]. No imponer $v_+ \approx v_-$ con lazo abierto [0.5].
+  \item \textbf{5 pts:} \textbf{NO} [1.5]. Al menos tres límites/verificaciones relevantes [3$\times$1]: GBW/ganancia efectiva a $10\,\mathrm{kHz}$, \textit{slew rate} y dinámica interna de $v_a$, tiempo de recuperación de saturación, excursión/rieles y modo común, distorsión en cruces por cero, capacidad de carga, medición de fidelidad de envolvente a $10\,\mathrm{kHz}$, validación del modelo exacto del fabricante; descripción de la diferencia de frecuencia y alcance del ensayo de $100\,\mathrm{Hz}$ [0.5]. \textbf{No} basta verificar únicamente SR.
+\end{enumerate}
+
+% =========================================================================
+% E4 — FILTRO SALLEN-KEY (25 PTS)
+% =========================================================================
+\section*{E4 — Lab 6: Sallen--Key, Bode y compatibilidad \hfill {\normalsize\normalfont(25 puntos)}}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item \textbf{7 pts:} \[H(s) = \frac{1}{1 + sC_2(R_1+R_2) + s^2 R_1 R_2 C_1 C_2} = \frac{1}{(1 + 0.012s)^2} = \frac{1}{1 + 0.024s + 0.000144s^2}\quad [2]\] $RC = \mathbf{0.012\,\mathrm{s}}$ [1]; $\omega_0 = 1/(RC) = \mathbf{83.3333\,\mathrm{rad/s}}$ [1]; $f_0 = \omega_0/(2\pi) = \mathbf{13.2629\,\mathrm{Hz}}$ [1]; $Q = \mathbf{0.5}$ [1]; \textbf{no es Butterworth} (que exige $Q = 1/\sqrt{2} \approx 0.7071$) [1].
+  \item \textbf{6 pts:} en $f = f_0$: $|H| = KQ = 0.5$, $G = 20\log_{10}(0.5) = \mathbf{-6.0206\,\mathrm{dB}}$ [2]; $\varphi = \mathbf{-90^\circ}$ [1]; $f_{-3\,\mathrm{dB}} = f_0\sqrt{\sqrt{2} - 1} = \mathbf{8.53593\,\mathrm{Hz}}$ [2]; explicar que $-3\,\mathrm{dB}$ corresponde a $|H| \approx 0.7071$ mientras en $f_0$ la magnitud es $0.5$ [1].
+  \item \textbf{5 pts:} a $50\,\mathrm{Hz}$: $x = 50/13.2629 = \mathbf{3.769911}$ [1]; $|H| = 1/(1+x^2) = \mathbf{0.06573658}$ [1.5]; $G = 20\log_{10}(|H|) = \mathbf{-23.64386\,\mathrm{dB}}$ [1.5]; \textbf{no alcanza $-40\,\mathrm{dB}$} por sí sola [1].
+  \item \textbf{7 pts:} a $10\,\mathrm{kHz}$: $x = 10000/13.2629 = \mathbf{753.9822}$ [1.5]; $|H| = 1/(1+x^2) = \mathbf{1.759045\times 10^{-6}}$ [2]; $G \approx \mathbf{-115.09446\,\mathrm{dB}}$ [1.5]; atenuación ideal casi completa \textbf{antes de detectar envolvente}, destruyendo la información útil [1]; el modelo ideal solo rige bajo sus supuestos y no demuestra la respuesta física de un LM358N a $10\,\mathrm{kHz}$ (acoplos parásitos y límites del op-amp) [1].
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{semilogxaxis}[
+  width=0.90\textwidth, height=5.0cm,
+  xlabel={Frecuencia $f$ [Hz]}, ylabel={$|H(j2\pi f)|$ [dB]},
+  title={\footnotesize\bfseries V7 — Bode teórico ideal ($R=12\,\mathrm{k\Omega}, C=1\,\mu\mathrm{F}$): NO es medición ni LTspice},
+  xmin=1, xmax=15000, ymin=-128, ymax=6,
+  grid=both, minor grid style={dotted, gray!40},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize}
+]
+  \addplot[ucbblue, thick, domain=1:12000, samples=120] {20*log10(1/(1+(x/13.2629)^2))};
+  \addplot[only marks, mark=*, alertred, mark size=1.8pt] coordinates {(8.536,-3.01) (13.263,-6.02) (50,-23.64) (10000,-115.09)};
+  \draw[dashed, gray] (axis cs:1,-40) -- (axis cs:15000,-40);
+\end{semilogxaxis}
+\end{tikzpicture}
+\end{center}
+\textit{\footnotesize Comprobación de unidades: $RC$ en $\mathrm{s}$, $\omega_0$ en $\mathrm{rad/s}$, $f_0$ en $\mathrm{Hz}$, $Q$ adimensional, $G$ en $\mathrm{dB}$. Nunca usar $10\log_{10}(V_{\text{out}}/V_{\text{in}})$ para razones de amplitudes de tensión.}
+
+% =========================================================================
+% E5 — REDISEÑO Y PRUEBA (15 PTS)
+% =========================================================================
+\section*{E5 — Diagnóstico y rediseño verificable \hfill {\normalsize\normalfont(15 puntos)}}
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.30cm,
+  blk/.style={draw=ucbblue, fill=ucbblue!6, rounded corners=2pt, align=center, font=\scriptsize\bfseries, minimum height=0.92cm, inner sep=3pt},
+  ok/.style={draw=okgreen, fill=okgreen!8, rounded corners=2pt, align=center, font=\scriptsize\bfseries, minimum height=0.92cm, inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+  \node[blk] (c1) {Puente NTC\\($10\,\mathrm{kHz}$, $A(t)$)};
+  \node[blk, right=of c1] (c2) {Aislamiento /\\In-Amp};
+  \node[blk, right=of c2] (c3) {Notch $50\,\mathrm{Hz}$\\(condicional)};
+  \node[ok, right=of c3] (c4) {Detección $A(t)$\\(validada $10\,\mathrm{kHz}$)};
+  \node[ok, right=of c4] (c5) {LP $\sim 10\,\mathrm{Hz}$\\(posdetección)};
+  \node[blk, right=of c5] (c6) {Salida\\calib.};
+  \draw[arr] (c1) -- (c2); \draw[arr] (c2) -- (c3); \draw[arr] (c3) -- (c4);
+  \draw[arr] (c4) -- (c5); \draw[arr] (c5) -- (c6);
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item \textbf{6 pts:} detector/recuperación de amplitud antes del LP lento [3]; interfaz/condiciones del In-Amp [1]; \textit{notch} condicionado por el espectro observado [1]; justificación física [1]. Se aceptan otros órdenes equivalentes motivados; no exigir proyecto detallado de demodulador.
+  \item \textbf{6 pts:} tres ensayos reproducibles con entrada/condición, nodos, resultado esperado y evidencia archivada [2 c/u]: (a) carga (puente abierto/conectado a $10\,\mathrm{kHz}$); (b) In-Amp ($v_d$ y $v_{\text{cm}}$ controlados, no saturación, rieles); (c) detector + LP (portadora $10\,\mathrm{kHz}$ con amplitud lenta conocida, registro antes/después del LP).
+  \item \textbf{3 pts:} predicho = ecuación bajo hipótesis [1]; simulado = solución de modelo ejecutado con componentes documentados [1]; medido = registro instrumental del montaje real y validación de cadena completa con señal útil, ruido, referencias y criterios cuantificados [1].
+\end{enumerate}
+
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue, title=\textbf{Equidad, política de corrección y control administrativo}]
+  \footnotesize
+  \begin{itemize}\setlength\itemsep{1.5pt}
+    \item \textbf{Suma auditada:} $\mathrm{E1}(20) + \mathrm{E2}(25) + \mathrm{E3}(15) + \mathrm{E4}(25) + \mathrm{E5}(15) = 100$ puntos. Crédito parcial por modelo, unidades, cálculo, interpretación y reconocimiento de evidencia faltante; \textbf{no duplicar} penalización por error propagado.
+    \item \textbf{Límites de alcance:} no exigir PID, osciladores, clase AB, margen de fase de control ni diseño detallado de demodulador.
+    \item \textbf{Comparabilidad con práctica A1:} misma familia conceptual con parámetros distintos ($120/6/18$, $A_d=40$, $V_\gamma=0.50$, $R=12\,\mathrm{k\Omega}$) frente a A1 ($150/7.5/5$, $A_d=25$, $V_\gamma=0.40$, $R=20\,\mathrm{k\Omega}$).
+    \item \textbf{Pendientes administrativos:} confirmar fecha, aula, duración oficial (120 min propuestos; si fuese 105 min, comprimir cálculos sin retirar competencias), restricción exacta de calculadora y conciliación institucional del reemplazo de la parte física (40\% físico / 60\% escrito dentro del 50\% final). Guías originales de Hito 1/Hito 2/Lab 5/Lab 6 no adjuntadas en esta entrega.
+  \end{itemize}
+\end{tcolorbox}
+
+\end{document}

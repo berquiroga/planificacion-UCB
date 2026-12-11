@@ -1,0 +1,196 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=1.75cm, top=1.95cm, bottom=1.85cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage[american]{circuitikz}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{bordergray}{RGB}{150, 160, 175}
+\newcommand{\phasor}[1]{\widetilde{#1}}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\textbf{UCB Sede Tarija} $\mid$ Ing. Mecatrónica}
+\chead{}
+\rhead{IMT-121 Circuitos Electrónicos I $\mid$ Evaluación Final Integradora (A1)}
+\lfoot{Gestión 2-2026 $\mid$ Borrador sujeto a aprobación}
+\rfoot{Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\newcommand{\espacio}[1]{%
+  \begin{tcolorbox}[colback=white, colframe=bordergray, boxrule=0.5pt, height=#1, left=6pt, right=6pt, top=4pt, bottom=4pt]
+    {\scriptsize\color{bordergray}\textit{Espacio de resolución (muestre procedimiento, signos, unidades e interpretación):}}
+  \end{tcolorbox}%
+}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=ucbblue!5!white, colframe=ucbblue, title=\textbf{A1 — IMT-121: EVALUACIÓN FINAL GLOBAL INTEGRADORA (BORRADOR SUJETO A APROBACIÓN)}]
+  \centering
+  \textbf{Universidad Católica Boliviana ``San Pablo'' — Sede Tarija} \quad$\cdot$\quad
+  IMT-121 Circuitos Electrónicos I \quad$\cdot$\quad \textbf{Gestión 2-2026}
+\end{tcolorbox}
+
+\noindent\textbf{Nombre:} \hrulefill \quad \textbf{Fecha (07/12/26):} \underline{\hspace{2.6cm}} \quad \textbf{Paralelo:} \underline{\hspace{1.4cm}}
+
+\vspace{2pt}
+\begin{tcolorbox}[colback=gray!5, colframe=ucbblue!75, boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+  \footnotesize
+  \textbf{Puntaje:} 100 puntos. \quad \textbf{Tiempo:} 90 minutos totales (5 min lectura, 80 min resolución, 5 min revisión).\\
+  \textbf{Material autorizado por decisión docente:} formulario matemático común \textbf{A3} entregado junto con el examen (idéntico para todos) y calculadora científica sin conexión a Internet ni sistema de álgebra computacional (CAS).\\
+  \textbf{No permitidos:} apuntes, teléfonos, guías resueltas ni material adicional. Fecha y demás reglas institucionales por formalizar.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=ucbblue!3!white, colframe=ucbblue!60, boxrule=0.5pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+  \footnotesize
+  \textbf{Contexto común:} Un banco de acondicionamiento de señales puede operar con una red de suministro en CC, un puerto de carga, una etapa transitoria y un filtro de entrada sinusoidal. Cada problema especifica su propia configuración. \textbf{Los circuitos se reconfiguran entre P1 y P4; NO están todos conectados a la vez.} No hay datos experimentales en este examen: todos los valores son hipotéticos de diseño. Muestre procedimiento, signos, unidades e interpretación. Si falla un problema, utilice los datos independientes entregados en el siguiente.
+\end{tcolorbox}
+
+% =========================================================================
+% P1 — TENSIONES NODALES EN CC (20 PTS; 15 MIN)
+% =========================================================================
+\section*{P1 — Tensiones nodales en CC \hfill {\normalsize\normalfont(20 puntos; 15 min)}}
+
+\textbf{Circuito N:} Fuente ideal $V_S = 18.0\,\mathrm{V}$ entre \texttt{GND} ($-$) y nodo \texttt{S} ($+$). Resistores: $R_1 = 3.00\,\mathrm{k\Omega}$ entre \texttt{S} y \texttt{a}; $R_2 = 6.00\,\mathrm{k\Omega}$ entre \texttt{a} y \texttt{GND}; $R_3 = 2.00\,\mathrm{k\Omega}$ entre \texttt{a} y \texttt{b}; $R_4 = 4.00\,\mathrm{k\Omega}$ entre \texttt{b} y \texttt{GND}. El puerto de servicio es \texttt{b}--\texttt{GND}. \textbf{No hay carga externa.}
+
+\begin{center}
+\begin{circuitikz}[scale=0.84, transform shape, thick]
+  \draw (0,0) to[V, l={$V_S = 18.0\,\mathrm{V}$}, invert] (0,2.4) coordinate(ns) node[above left]{\textbf{S}}
+        to[R, l={$R_1 = 3.00\,\mathrm{k\Omega}$}, *-*] (3.4,2.4) coordinate(na) node[above]{\textbf{a}}
+        to[R, l={$R_3 = 2.00\,\mathrm{k\Omega}$}, *-*] (6.8,2.4) coordinate(nb) node[above]{\textbf{b}}
+        to[short, -o] (8.2,2.4) node[right]{\footnotesize $+$\,puerto};
+  \draw (na) to[R, l_={$R_2 = 6.00\,\mathrm{k\Omega}$}, *-*] (3.4,0);
+  \draw (nb) to[R, l_={$R_4 = 4.00\,\mathrm{k\Omega}$}, *-*] (6.8,0);
+  \draw (0,0) -- (6.8,0) to[short, -o] (8.2,0) node[right]{\footnotesize $-$\,puerto};
+  \draw (3.4,0) node[ground]{} node[below right=4pt]{\footnotesize\texttt{GND}};
+  \node[font=\footnotesize\itshape, text=red!65!black, align=left] at (9.0, 1.2) {sin carga\\externa};
+\end{circuitikz}
+\end{center}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item[\textbf{1a [4 p].}] Identifique variables nodales incógnitas y referencia; indique qué potencial conocido presenta \texttt{S}.
+  \item[\textbf{1b [8 p].}] Formule las dos ecuaciones KCL (o matriz de conductancias) con signos y unidades.
+  \item[\textbf{1c [6 p].}] Halle $V_a$ y $V_b$ sin conectar carga externa.
+  \item[\textbf{1d [2 p].}] Calcule la corriente que circula de \texttt{a} hacia \texttt{b} por $R_3$ y explique el sentido si da positiva.
+\end{enumerate}
+
+
+% =========================================================================
+% P2 — THÉVENIN Y CARGA (20 PTS; 15 MIN)
+% =========================================================================
+\section*{P2 — Thévenin y carga \hfill {\normalsize\normalfont(20 puntos; 15 min)}}
+
+\textbf{Circuito N exactamente como en P1}, puerto \texttt{b}--\texttt{GND}. El resistor $R_4$ forma parte de la red \textbf{interna} y no debe retirarse. Solo se conecta una carga externa cuando se indique.
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item[\textbf{2a [5 p].}] Determine la tensión de Thévenin $V_{\text{th}}$ con polaridad positiva en \texttt{b} (puerto abierto hacia el exterior).
+  \item[\textbf{2b [7 p].}] Halle $R_{\text{th}}$ visto desde \texttt{b}--\texttt{GND}, desactivando correctamente la fuente independiente de $18\,\mathrm{V}$. Dibuje o describa la combinación de resistencias.
+  \item[\textbf{2c [6 p].}] Conecte una carga nueva $R_L = 2.00\,\mathrm{k\Omega}$ entre \texttt{b} y \texttt{GND}. Calcule $V_L$ y la potencia $P_L$ disipada en $R_L$.
+  \item[\textbf{2d [2 p].}] Explique por qué $V_L$ no coincide necesariamente con $V_{\text{th}}$.
+\end{enumerate}
+
+
+% =========================================================================
+% P3 — CONMUTACIÓN Y TRANSITORIO RC (25 PTS; 20 MIN)
+% =========================================================================
+\section*{P3 — Conmutación y transitorio RC \hfill {\normalsize\normalfont(25 puntos; 20 min)}}
+
+\textbf{Nueva configuración:} En $t < 0$ un circuito de precarga independiente mantuvo un capacitor $C = 20.0\,\mu\mathrm{F}$ en $v_C(0^-) = +1.00\,\mathrm{V}$ (positivo en nodo \texttt{c} respecto de \texttt{GND}). En $t = 0$ se desconecta la precarga y un interruptor conecta ese capacitor a través de $R_s = 1.00\,\mathrm{k\Omega}$ con el puerto de suministro de P1/P2. Durante esta etapa \textbf{no existe $R_L$ de P2}. Para que P3 sea independiente, se entregan los valores de referencia \textbf{solo para P3}: el suministro equivale a $V_{\text{th}} = +6.00\,\mathrm{V}$ con $R_{\text{th}} = 2.00\,\mathrm{k\Omega}$.
+
+\begin{center}
+\begin{circuitikz}[scale=0.84, transform shape, thick]
+  \draw (0,0) to[V, l={$V_{\text{th}} = 6.00\,\mathrm{V}$}, invert] (0,2.2)
+        to[R, l={$R_{\text{th}} = 2.00\,\mathrm{k\Omega}$}] (2.9,2.2)
+        to[R, l={$R_s = 1.00\,\mathrm{k\Omega}$}] (5.6,2.2)
+        to[cspst, l={$t=0$}] (7.4,2.2) coordinate(nc) node[above]{\textbf{c}}
+        to[C, l={$C = 20.0\,\mu\mathrm{F}$}, v={$v_C(t)$}] (7.4,0) -- (0,0);
+  \draw (3.7,0) node[ground]{} node[below right=4pt]{\footnotesize\texttt{GND}};
+  \node[font=\footnotesize, align=left] at (10.0, 1.75) {Precarga desconectada\\en $t=0$\\$v_C(0^-) = +1.00\,\mathrm{V}$};
+\end{circuitikz}
+\end{center}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item[\textbf{3a [5 p].}] Establezca $v_C(0^+)$ y $v_C(\infty)$ con fundamento físico.
+  \item[\textbf{3b [7 p].}] Determine la resistencia equivalente vista por $C$ con la fuente desactivada y la constante de tiempo $\tau$.
+  \item[\textbf{3c [7 p].}] Escriba $v_C(t)$ para $t \ge 0$, con unidades y signos consistentes.
+  \item[\textbf{3d [4 p].}] Calcule $v_C(60.0\,\mathrm{ms})$.
+  \item[\textbf{3e [2 p].}] Interprete qué fracción del cambio final ha ocurrido después de una $\tau$.
+\end{enumerate}
+
+% =========================================================================
+% P4 — FILTRO RC EN RÉGIMEN SENOIDAL (25 PTS; 20 MIN)
+% =========================================================================
+\section*{P4 — Filtro RC en régimen senoidal \hfill {\normalsize\normalfont(25 puntos; 20 min)}}
+
+\textbf{Circuito F autónomo:} Se \textbf{retiran} el circuito N, la carga $R_L$, $R_s$, el capacitor de P3 y la precarga. Una fuente senoidal \textbf{ideal} de impedancia interna nula genera $v_{\text{in}}(t) = 5.00\cos(2\pi\cdot 200t + 30^\circ)\,\mathrm{V}$. Se conecta $R_f = 1.50\,\mathrm{k\Omega}$ entre \texttt{IN} y \texttt{OUT} y $C_f = 0.50\,\mu\mathrm{F}$, \textbf{no polarizado}, entre \texttt{OUT} y \texttt{GND}; salida $v_{\text{out}} = v_C$.
+
+\begin{center}
+\begin{circuitikz}[scale=0.84, transform shape, thick]
+  \draw (0,0) to[sV, l={Fuente ideal $v_{\text{in}}(t)$}] (0,2.2) node[above]{\textbf{IN}}
+        to[R, l={$R_f = 1.50\,\mathrm{k\Omega}$}, *-*] (4.0,2.2) coordinate(nout) node[above]{\textbf{OUT}}
+        to[short, -o] (5.4,2.2) node[right]{\footnotesize $+$};
+  \draw (nout) to[C, l_={$C_f = 0.50\,\mu\mathrm{F}$}] (4.0,0);
+  \draw (0,0) -- (4.0,0) to[short, -o] (5.4,0) node[right]{\footnotesize $-$};
+  \draw (2.0,0) node[ground]{} node[below right=4pt]{\footnotesize\texttt{GND}};
+  \node[font=\footnotesize] at (6.5, 1.1) {$v_{\text{out}}(t) = v_C(t)$};
+\end{circuitikz}
+\end{center}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item[\textbf{4a [4 p].}] Indique $\omega$, el fasor pico de $\phasor{V}_{\text{in}}$ y $Z_C$ a $200\,\mathrm{Hz}$.
+  \item[\textbf{4b [5 p].}] Parta del divisor fasorial $Z_C/(R_f + Z_C)$ y demuestre la transferencia $H(j\omega)$ simplificada.
+  \item[\textbf{4c [5 p].}] Determine $f_c$ en Hz y la relación $x = f/f_c$.
+  \item[\textbf{4d [6 p].}] Determine $|H|$, el desfase relativo $\varphi_H$ y la amplitud pico de salida a $200\,\mathrm{Hz}$.
+  \item[\textbf{4e [5 p].}] Escriba $v_{\text{out}}(t)$ y explique cómo cambian magnitud y fase relativa al aumentar mucho la frecuencia. Distinga fase absoluta de fase respecto a la entrada.
+\end{enumerate}
+
+
+% =========================================================================
+% P5 — DECISIÓN DE DISEÑO Y EVIDENCIA (10 PTS; 10 MIN)
+% =========================================================================
+\section*{P5 — Decisión de diseño y evidencia \hfill {\normalsize\normalfont(10 puntos; 10 min)}}
+
+\textbf{Circuito F, mismas condiciones ideales de P4.} Dos opciones para el resistor del filtro, con $C = 0.50\,\mu\mathrm{F}$: \textbf{A:} $R = 1.50\,\mathrm{k\Omega}$; \textbf{B:} $R = 3.00\,\mathrm{k\Omega}$. Requisitos simultáneos: componente útil a $200\,\mathrm{Hz}$ con $|H(200\,\mathrm{Hz})| \ge 0.65$ y componente no deseada a $1000\,\mathrm{Hz}$ con $|H(1000\,\mathrm{Hz})| \le 0.25$.
+
+\textbf{Datos de comprobación solo para P5} (utilizables aun si P4 quedó incorrecto):
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+  \toprule
+  \textbf{Frecuencia} & \textbf{Opción A ($R = 1.50\,\mathrm{k\Omega}$)} & \textbf{Opción B ($R = 3.00\,\mathrm{k\Omega}$)} & \textbf{Requisito} \\
+  \midrule
+  $200\,\mathrm{Hz}$ (señal útil) & $|H_A(200\,\mathrm{Hz})| = 0.728$ & $|H_B(200\,\mathrm{Hz})| = 0.469$ & $|H| \ge 0.65$ \\
+  $1000\,\mathrm{Hz}$ (no deseada) & $|H_A(1000\,\mathrm{Hz})| = 0.208$ & $|H_B(1000\,\mathrm{Hz})| = 0.106$ & $|H| \le 0.25$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item[\textbf{5a [5 p].}] Evalúe ambas opciones frente a ambos requisitos y seleccione justificadamente una.
+  \item[\textbf{5b [3 p].}] Indique cómo comprobaría la selección mediante una \textbf{simulación} y mediante una \textbf{medición física futura}, mencionando al menos una limitación realista. No realizar la simulación ni la medición.
+  \item[\textbf{5c [2 p].}] Clasifique los cuatro valores de ganancia entregados como predicción o medición y justifique.
+\end{enumerate}
+
+
+\vspace{4pt}
+\begin{center}\textbf{--- Final del examen estudiantil ---}\end{center}
+
+\end{document}

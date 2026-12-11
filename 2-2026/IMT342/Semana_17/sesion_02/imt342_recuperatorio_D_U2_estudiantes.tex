@@ -1,0 +1,171 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage{tgcursor}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath, amssymb}
+\usepackage[margin=1.75cm, top=2.0cm, bottom=1.9cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\refname}{Referencias}
+
+\definecolor{ucbblue}{RGB}{0, 51, 102}
+\definecolor{offcolor}{RGB}{235, 242, 250}
+\definecolor{readcolor}{RGB}{255, 248, 225}
+\definecolor{acccolor}{RGB}{240, 248, 235}
+\definecolor{alertred}{RGB}{170, 25, 25}
+\definecolor{warnamber}{RGB}{185, 110, 0}
+\definecolor{siggreen}{RGB}{0, 105, 55}
+\definecolor{bordergray}{RGB}{150, 160, 175}
+
+\AtEndDocument{\label{LastPage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\lhead{\small\textbf{IMT-342} $\mid$ Robótica}
+\chead{\small Recuperatorio Integrado U1 + U2 — Cuadernillo U2}
+\rhead{\small\textbf{Versión D}}
+\lfoot{\footnotesize Universidad Católica Boliviana ``San Pablo'' — Sede Tarija}
+\rfoot{\footnotesize Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\newcommand{\ucbbox}[4]{%
+  \vspace{4pt}\noindent
+  \fcolorbox{#1}{#2}{%
+    \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+      \vspace{2pt}%
+      {\small\textbf{\textcolor{#1}{#3}}}\\[2pt]
+      {\footnotesize #4}%
+      \vspace{2pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\newcommand{\espacio}[1]{%
+  \vspace{3pt}\noindent
+  \fcolorbox{bordergray}{white}{%
+    \parbox[t][#1][t]{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+      {\scriptsize\textcolor{bordergray}{\textit{Desarrollo, unidades, verificaciones y justificación:}}}%
+    }%
+  }\vspace{4pt}%
+}
+
+\begin{document}
+
+% ============================================================================
+% PORTADA / CABECERA CUADERNILLO U2 (45 MIN — CON CALCULADORA Y FORMULARIO EC2)
+% ============================================================================
+\begin{center}
+    {\large\textbf{\textcolor{ucbblue}{UNIVERSIDAD CATÓLICA BOLIVIANA ``SAN PABLO'' — SEDE TARIJA}}}\\[2pt]
+    {\small Departamento de Ciencias de la Tecnología e Innovación $\mid$ Ingeniería Mecatrónica}\\[5pt]
+    \rule{\textwidth}{1.2pt}\\[5pt]
+    {\LARGE\textbf{\textcolor{ucbblue}{IMT-342 — Robótica $\mid$ Recuperatorio Integrado U1 + U2}}}\\[2pt]
+    {\large\textbf{Cuadernillo ETAPA II (Unidad II) — Versión D}}\\[4pt]
+    \rule{\textwidth}{1.2pt}
+\end{center}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.45}
+\noindent\begin{tabularx}{\textwidth}{|>{\hsize=1.25\hsize\raggedright\arraybackslash}X|>{\hsize=0.75\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Nombre:} \rule{7.8cm}{0.2pt} & \textbf{Fecha:} \rule{3.8cm}{0.2pt} \\ \hline
+\textbf{Modalidad:} individual, escrita (entregar U1 primero) & \textbf{Versión:} \textbf{\textcolor{ucbblue}{D}} (Bloque U2) \\ \hline
+\textbf{Duración bloque U2:} \textbf{45 minutos} {\scriptsize(reloj total del examen: 90 min netos)} & \textbf{Puntaje U2:} \textbf{50 puntos} ($\text{nota\_U2} = 2\times\text{pts\_U2}$ / 100) \\ \hline
+\end{tabularx}
+\endgroup
+
+\ucbbox{siggreen}{acccolor}{Recursos autorizados y alcance — Etapa II (Unidad II)}{%
+    \textbf{Recursos autorizados:} \textbf{calculadora científica no programable y formulario oficial EC2 impreso}. No se admiten apuntes, calculadoras CAS, teléfonos ni computadoras.\\[2pt]
+    \textbf{Aviso de alcance:} robot planar didáctico 2R ($a_1 = 2\,\mathrm{m}$, $a_2 = 1\,\mathrm{m}$), \textbf{no geometría ABB IRB120 real}; en la sección II.4 se emplea el \textbf{modelo dinámico equivalente 1R}. Explique decisiones, operaciones y verificaciones.
+}
+
+% ============================================================================
+% CHECKPOINT DE CONTINUIDAD — ENTRADA OBLIGATORIA A LA ETAPA II
+% ============================================================================
+\ucbbox{warnamber}{readcolor}{CHECKPOINT DE CONTINUIDAD — Entrada obligatoria a la Etapa II}{%
+    Para todas las preguntas de U2 utilice, \textbf{aunque haya obtenido otro resultado en U1} (emplear valores de continuidad evita que un error en U1 anule U2, sin conceder puntos de U1):
+    \[{}^0\mathbf{p}_{2B} = \begin{bmatrix} 1 \\ 2 \\ 0 \end{bmatrix}\,\mathrm{m}, \qquad \mathbf{q}_B = \begin{bmatrix} \pi/2 \\ -\pi/2 \end{bmatrix}.\]
+    Para el 2R planar ($a_1 = 2\,\mathrm{m}$, $a_2 = 1\,\mathrm{m}$) se proporciona la relación geométrica (no se evalúa su memorización):
+    \[x = a_1\cos q_1 + a_2\cos(q_1 + q_2), \qquad y = a_1\sin q_1 + a_2\sin(q_1 + q_2), \qquad \cos q_2 = \frac{x^2 + y^2 - a_1^2 - a_2^2}{2a_1a_2}.\]
+}
+
+% ============================================================================
+% ETAPA II — PREGUNTAS II.1 A II.4 (50 PUNTOS)
+% ============================================================================
+\section*{ETAPA II — Unidad II: IK, Jacobiano, singularidad, LSPB y dinámica \hfill {\normalsize\normalfont(50 pts; 45 min)}}
+
+\subsection*{II.1 — Recuperar y validar una configuración \hfill {\normalsize\normalfont(10 puntos)}}
+La herramienta debe alcanzar $(x_d, y_d) = (1, 2)\,\mathrm{m}$.
+\begin{enumerate}
+    \renewcommand{\labelenumi}{\textbf{\alph{enumi})}}
+    \setlength{\itemsep}{2pt}
+    \item \textbf{(5 pts)} Con la relación dada, determine $\cos q_2$, los \textbf{dos valores principales} de $q_2$ y explique por qué conservar ambas ramas inicialmente.
+    \item \textbf{(5 pts)} Un compañero afirma que basta con que el solucionador entregue números $(q_1, q_2)$ para aceptar su IK. Explique cómo \textbf{verificaría} las ramas utilizando FK y límites articulares documentados. Muestre que $\mathbf{q}_B$ es un candidato válido para la posición objetivo.
+\end{enumerate}
+
+\subsection*{II.2 — Velocidad instantánea y singularidad \hfill {\normalsize\normalfont(15 puntos)}}
+Analice el robot en la \textbf{postura de referencia} $\mathbf{q}_B$. Para construir el Jacobiano planar, use:
+\[\mathbf{o}_0 = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}, \qquad \mathbf{o}_1 = \begin{bmatrix} 0 \\ 2 \\ 0 \end{bmatrix}, \qquad \mathbf{o}_n = \begin{bmatrix} 1 \\ 2 \\ 0 \end{bmatrix}, \qquad \mathbf{z}_0 = \mathbf{z}_1 = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}.\]
+\begin{enumerate}
+    \renewcommand{\labelenumi}{\textbf{\alph{enumi})}}
+    \setlength{\itemsep}{2pt}
+    \item \textbf{(7 pts)} Construya el Jacobiano geométrico $J$ (seis filas, dos columnas) y explique qué representan sus tres primeras y sus tres últimas filas.
+    \item \textbf{(3 pts)} Para una \textbf{velocidad articular hipotética de diagnóstico} $\dot{\mathbf{q}} = [0.2,\; -0.2]^T\,\mathrm{rad/s}$ evaluada en $\mathbf{q}_B$, calcule $\mathbf{v}_e = J\dot{\mathbf{q}}$. ¿Es necesariamente distinta de cero la velocidad angular cuando ambas juntas giran?
+    \item \textbf{(5 pts)} En \textbf{otra} configuración, el Jacobiano de la tarea planar de posición es
+    \[J_p = \begin{bmatrix} 0 & 0 \\ 3 & 1 \end{bmatrix}.\]
+    Determine el rango, si existe singularidad para la tarea de posición 2D, y \textbf{qué dirección cartesiana instantánea no se puede producir}. Explique por qué ``singular'' no significa ``inmóvil''.
+\end{enumerate}
+
+\subsection*{II.3 — Planificar el desplazamiento articular \hfill {\normalsize\normalfont(13 puntos)}}
+La articulación 1 se mueve desde
+\[q_{1A} = \frac{\pi}{2} - 1\,\mathrm{rad} \qquad \text{hasta} \qquad q_{1B} = \frac{\pi}{2}\,\mathrm{rad},\]
+con reposo inicial y final, $t_f = 4\,\mathrm{s}$ y aceleración propuesta en la fase inicial $\ddot{q}_c = 0.50\,\mathrm{rad/s^2}$. Se utiliza LSPB.
+\begin{enumerate}
+    \renewcommand{\labelenumi}{\textbf{\alph{enumi})}}
+    \setlength{\itemsep}{2pt}
+    \item \textbf{(4 pts)} Determine la aceleración mínima y decida si el perfil es factible.
+    \item \textbf{(4 pts)} Calcule tiempo de \textit{blend} $t_c$ y velocidad de crucero $\dot{q}_c$.
+    \item \textbf{(5 pts)} En $t^* = 3.50\,\mathrm{s}$, identifique primero la fase y calcule $q_1(t^*)$, $\dot{q}_1(t^*)$, $\ddot{q}_1(t^*)$. Explique por qué una aceleración cero durante crucero \textbf{no} equivale a una articulación detenida.
+\end{enumerate}
+
+\ucbbox{warnamber}{readcolor}{CHECKPOINT CINEMÁTICO PARA DINÁMICA}{%
+    Si no obtuvo correctamente la etapa II.3, continúe en II.4 usando (sin conceder puntos de II.3):
+    \[q_1(t^*) = \frac{\pi}{2} - 0.0625\,\mathrm{rad}, \qquad \dot{q}_1(t^*) = 0.25\,\mathrm{rad/s}, \qquad \ddot{q}_1(t^*) = -0.50\,\mathrm{rad/s^2}.\]
+}
+
+\subsection*{II.4 — Esfuerzo y conclusión de ingeniería \hfill {\normalsize\normalfont(12 puntos)}}
+Para estudiar únicamente la articulación 1, se usa el \textbf{modelo equivalente didáctico 1R}, no la dinámica completa del 2R:
+\[T = \frac{1}{2}J\dot{q}_1^2, \qquad V = mg\ell_c(1 - \cos q_1),\]
+con $J = 0.20\,\mathrm{kg\,m^2}$, $m = 1\,\mathrm{kg}$, $\ell_c = 0.50\,\mathrm{m}$, $g = 10\,\mathrm{m/s^2}$.
+\begin{enumerate}
+    \renewcommand{\labelenumi}{\textbf{\alph{enumi})}}
+    \setlength{\itemsep}{2pt}
+    \item \textbf{(6 pts)} Obtenga mediante Euler--Lagrange la ecuación de torque; muestre las derivadas principales (no basta con citar la fórmula final).
+    \item \textbf{(4 pts)} Usando el estado en $t^*$, calcule el torque inercial, gravitacional y total; explique el signo del término inercial.
+    \item \textbf{(2 pts)} Un estudiante concluye: ``si el robot alcanza el objetivo por IK, entonces la trayectoria es viable, no habrá singularidades y el motor tendrá esfuerzo admisible''. Identifique por qué la conclusión no está justificada y qué herramientas vistas en U2 se requieren para evaluarla.
+\end{enumerate}
+
+\vspace{2pt}
+\begin{center}
+    \rule{0.68\textwidth}{0.6pt}\\[3pt]
+    {\small\textbf{FIN DEL EXAMEN.}}
+\end{center}
+
+\end{document}
